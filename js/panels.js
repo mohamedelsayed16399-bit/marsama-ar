@@ -402,6 +402,15 @@
     };
     $('fd-dec').onclick = () => setDelay(-1);
     $('fd-inc').onclick = () => setDelay(1);
+    $('fd-all').onclick = () => {
+      const s = M.state;
+      if (s.frames.length < 2) { M.toast('مفيش غير فريم واحد'); return; }
+      M.pushUndo({ label: 'مدة موحدة لكل الفريمات', type: 'project', data: M.serialize() });
+      const d = M.frame().delay || 1;
+      s.frames.forEach(f => f.delay = d);
+      M.renderFramesStrip(); M.autosave();
+      M.toast('كل الفريمات بقت بمدة ' + M.ltr(d + '×') + ' — Ctrl+Z للتراجع');
+    };
     $('anim-play').onclick = () => M.togglePlay();
     $('anim-fps').oninput = ev => {
       M.fps = +ev.target.value;
