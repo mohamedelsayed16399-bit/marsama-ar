@@ -45,12 +45,12 @@
       <div class="mrow"><label>اسم المشروع</label><input type="text" id="np-name" value="رسمتى"></div>
       <h3>الحجم (بكسل)</h3>
       <div class="size-presets" id="np-presets">
-        <button data-w="16" data-h="16">16×16 أيقونة</button>
-        <button data-w="32" data-h="32" class="sel">32×32 شخصية</button>
-        <button data-w="48" data-h="48">48×48</button>
-        <button data-w="64" data-h="64">64×64 مشهد</button>
-        <button data-w="96" data-h="64">96×64 واسع</button>
-        <button data-w="128" data-h="128">128×128 كبير</button>
+        <button data-w="16" data-h="16"><bdi>16×16</bdi> أيقونة</button>
+        <button data-w="32" data-h="32" class="sel"><bdi>32×32</bdi> شخصية</button>
+        <button data-w="48" data-h="48"><bdi>48×48</bdi></button>
+        <button data-w="64" data-h="64"><bdi>64×64</bdi> مشهد</button>
+        <button data-w="96" data-h="64"><bdi>96×64</bdi> واسع</button>
+        <button data-w="128" data-h="128"><bdi>128×128</bdi> كبير</button>
       </div>
       <div class="mrow"><label>العرض</label><input type="number" id="np-w" value="32" min="4" max="256">
       <label>الارتفاع</label><input type="number" id="np-h" value="32" min="4" max="256"></div>
@@ -303,7 +303,7 @@
       meta.innerHTML = '<div class="g-name"></div><div class="g-date"></div>';
       meta.querySelector('.g-name').textContent = item.name;
       meta.querySelector('.g-date').textContent =
-        new Date(item.date).toLocaleDateString('ar-EG') + ' — ' + item.w + '×' + item.h +
+        new Date(item.date).toLocaleDateString('ar-EG') + ' — ' + M.ltr(item.w + '×' + item.h) +
         (item.frames > 1 ? ' — ' + item.frames + ' فريم' : '');
       const btns = document.createElement('div');
       btns.className = 'g-btns';
@@ -445,7 +445,7 @@
       s.w = nw; s.h = nh;
       M.sel = null; M.fitZoom(); M.renderAll();
       closeModal();
-      M.toast('اتقصّت اللوحة على ' + nw + '×' + nh + ' — Ctrl+Z للتراجع');
+      M.toast('اتقصّت اللوحة على ' + M.ltr(nw + '×' + nh) + ' — Ctrl+Z للتراجع');
     };
     $('tl-history').onclick = () => {
       const label = e => e.label ? (e.type === 'project' ? '🏗 ' : '🖌 ') + e.label
@@ -651,7 +651,7 @@
       target.canvas.getContext('2d').drawImage(prev, 0, 0);
       M.renderAll();
       closeModal();
-      M.toast(resized ? `اتحولت الصورة لبكسل آرت على لوحة ${tw}×${th}` : 'اتحولت الصورة لبكسل آرت');
+      M.toast(resized ? `اتحولت الصورة لبكسل آرت على لوحة ${ltr(tw + '×' + th)}` : 'اتحولت الصورة لبكسل آرت');
     };
   }
 
@@ -659,7 +659,7 @@
     const s = M.state;
     openModal(`
       <h2>📐 حجم اللوحة</h2>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:8px">الحجم الحالي: ${s.w}×${s.h}</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:8px">الحجم الحالي: ${M.ltr(s.w + '×' + s.h)}</p>
       <div class="mrow"><label>العرض الجديد</label><input type="number" id="rs-w" value="${s.w}" min="4" max="256">
       <label>الارتفاع الجديد</label><input type="number" id="rs-h" value="${s.h}" min="4" max="256"></div>
       <div class="mrow"><label>الطريقة</label>
@@ -776,10 +776,10 @@
       <h2>⬇ تصدير</h2>
       <div class="mrow"><label>مقياس التكبير للصور</label>
         <select id="ex-scale" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
-          <option value="1">1× (الحجم الأصلي)</option>
-          <option value="4">4×</option>
-          <option value="8" selected>8× (للمشاركة)</option>
-          <option value="16">16× (كبير جدًا)</option>
+          <option value="1">${M.ltr('1×')} (الحجم الأصلي)</option>
+          <option value="4">${M.ltr('4×')}</option>
+          <option value="8" selected>${M.ltr('8×')} (للمشاركة)</option>
+          <option value="16">${M.ltr('16×')} (كبير جدًا)</option>
         </select></div>
       <div class="export-list">
         <button class="export-item" id="ex-png"><span class="ei">🖼</span><span class="et"><b>صورة PNG</b><span>الفريم الحالي بجودة كاملة وخلفية شفافة</span></span></button>
@@ -1029,7 +1029,7 @@
       ['Shift + ضغطة بالعصا', 'تحديد المنطقة المتصلة فقط من نفس اللون'],
       ['H / V مع تحديد عائم', 'قلبه أفقيًا / رأسيًا'], ['T مع تحديد عائم', 'تدويره 90°'],
       ['H / V من غير تحديد', 'قلب الطبقة كلها أفقيًا / رأسيًا'],
-      ['الأسهم مع تحديد عائم', 'نقله بكسل (Shift = 8 بكسل)'], ['+ / − مع تحديد عائم', 'تكبيره ×2 / تصغيره ÷2'],
+      ['الأسهم مع تحديد عائم', 'نقله بكسل (Shift = 8 بكسل)'], ['+ / − مع تحديد عائم', 'تكبيره <bdi>×2</bdi> / تصغيره <bdi>÷2</bdi>'],
       ['عجلة الفأرة / قرصة', 'تكبير وتصغير'],
     ];
     openModal(`

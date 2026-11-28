@@ -220,10 +220,10 @@
     const el = $('anim-dur');
     if (el && M.state) {
       const total = M.state.frames.reduce((a, f) => a + (f.delay || 1), 0);
-      el.textContent = '⏱ ' + (total / M.fps).toFixed(1) + ' ث';
+      el.textContent = '⏱ ' + M.ltr((total / M.fps).toFixed(1)) + ' ث';
     }
     const fd = $('fd-val');
-    if (fd && M.state) fd.textContent = (M.frame().delay || 1) + '×';
+    if (fd && M.state) fd.textContent = M.ltr((M.frame().delay || 1) + '×');
   };
   M.renderFramesStrip = function () {
     const strip = $('frames-strip');
@@ -255,7 +255,7 @@
         const bd = document.createElement('span');
         bd.className = 'fnum'; bd.style.right = 'auto'; bd.style.left = '2px';
         bd.textContent = '⏱' + f.delay;
-        bd.title = 'مدة الفريم: ' + f.delay + '×';
+        bd.title = 'مدة الفريم: ' + M.ltr(f.delay + '×');
         t.appendChild(bd);
       }
       t.onclick = () => { M.state.activeFrame = i; M.state.activeLayer = Math.min(s.activeLayer, f.layers.length - 1); M.renderAll(); };

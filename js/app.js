@@ -22,6 +22,7 @@ window.M = (function () {
   M.mirror = 'none';
   M.tile = false;
   M.perfect = true;
+  M.ltr = t => '\u2066' + t + '\u2069'; // عزل الأرقام والرموز LTR عشان ماتتقلبش في النص العربي
   M.showGrid = true;
   M.zoom = 16; // بكسل شاشة لكل بكسل رسم
   M.fps = 6;
@@ -124,7 +125,7 @@ window.M = (function () {
       c.width = M.state.w; c.height = M.state.h;
     });
     const zl = document.getElementById('zoom-label');
-    if (zl) zl.textContent = '×' + M.zoom;
+    if (zl) zl.textContent = M.ltr('×' + M.zoom);
     M.renderAll();
   };
 
@@ -728,7 +729,7 @@ window.M = (function () {
     f.x = Math.max(-w2 + 1, Math.min(s.w - 1, f.x));
     f.y = Math.max(-h2 + 1, Math.min(s.h - 1, f.y));
     drawSelOverlay();
-    M.toast(k > 1 ? 'كبّرت التحديد ×2' : 'صغّرت التحديد ÷2');
+    M.toast(k > 1 ? 'كبّرت التحديد \u2066×2\u2069' : 'صغّرت التحديد \u2066÷2\u2069');
     return true;
   };
 
