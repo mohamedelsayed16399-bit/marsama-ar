@@ -552,7 +552,7 @@ window.M = (function () {
   };
 
   // ---------- العصا السحرية: تحديد كل بكسلات نفس اللون ----------
-  M.wandPick = function (p) {
+  M.wandPick = function (p, contiguous) {
     if (M.selFloat) M.commitFloat();
     const s = M.state, l = M.layer(), ctx = l.canvas.getContext('2d');
     if (p.x < 0 || p.y < 0 || p.x >= s.w || p.y >= s.h) return;
@@ -562,17 +562,32 @@ window.M = (function () {
     const i0 = (p.y * s.w + p.x) * 4;
     const r0 = d[i0], g0 = d[i0 + 1], b0 = d[i0 + 2], a0 = d[i0 + 3];
     if (a0 === 0) { M.toast('لا يوجد لون هنا — اضغط على بكسل مرسوم'); return; }
-    let x0 = s.w, y0 = s.h, x1 = -1, y1 = -1, count = 0;
-    for (let y = 0; y < s.h; y++) {
-      for (let x = 0; x < s.w; x++) {
-        const i = (y * s.w + x) * 4;
-        if (d[i] === r0 && d[i + 1] === g0 && d[i + 2] === b0 && d[i + 3] === a0) {
-          if (x < x0) x0 = x; if (x > x1) x1 = x;
-          if (y < y0) y0 = y; if (y > y1) y1 = y;
-          count++;
-        }
+    const match = (x, y) => {
+      const i = (y * s.w + x) * 4;
+      return d[i] === r0 && d[i + 1] === g0 && d[i + 2] === b0 && d[i + 3] === a0;
+    };
+    const chosen = new Set();
+    if (contiguous) { // فيض من نقطة الضغط: المتصل فقط (4 اتجاهات)
+      const q = [[p.x, p.y]];
+      chosen.add(p.x + ',' + p.y);
+      while (q.length) {
+        const [qx, qy] = q.pop();
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+          const nx = qx + dx, ny = qy + dy, k = nx + ',' + ny;
+          if (nx < 0 || ny < 0 || nx >= s.w || ny >= s.h || chosen.has(k)) return;
+          if (match(nx, ny)) { chosen.add(k); q.push([nx, ny]); }
+        });
       }
+    } else {
+      for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (match(x, y)) chosen.add(x + ',' + y);
     }
+    let x0 = s.w, y0 = s.h, x1 = -1, y1 = -1, count = 0;
+    chosen.forEach(k => {
+      const [x, y] = k.split(',').map(Number);
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+      count++;
+    });
     const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
     const buf = document.createElement('canvas');
     buf.width = bw; buf.height = bh;
@@ -582,7 +597,7 @@ window.M = (function () {
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
         const i = (y * s.w + x) * 4;
-        if (d[i] === r0 && d[i + 1] === g0 && d[i + 2] === b0 && d[i + 3] === a0) {
+        if (chosen.has(x + ',' + y)) {
           const j = ((y - y0) * bw + (x - x0)) * 4;
           bd[j] = d[i]; bd[j + 1] = d[i + 1]; bd[j + 2] = d[i + 2]; bd[j + 3] = d[i + 3];
           d[i + 3] = 0; // يتشال من الطبقة لحد ما يتثبت
@@ -596,7 +611,7 @@ window.M = (function () {
     if (M.tool !== 'select') M.selectTool('select');
     drawSelOverlay();
     M.renderArt();
-    M.toast(`العصا السحرية حددت ${count} بكسل من نفس اللون — حرّكها أو Enter للتثبيت`);
+    M.toast(`العصا السحرية حددت ${count} بكسل ${contiguous ? 'متصل' : 'من نفس اللون'} — حرّكها أو Enter للتثبيت`);
   };
 
   // نقل وتكبير التحديد العائم بالأسهم و +/-
@@ -868,7 +883,7 @@ window.M = (function () {
         return;
       }
       if (M.tool === 'wand') {
-        M.wandPick(p);
+        M.wandPick(p, ev.shiftKey);
         return;
       }
       if (M.tool === 'select') {
