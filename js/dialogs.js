@@ -114,6 +114,31 @@
       ctx.fillRect(4, 10, 2, 2); ctx.fillRect(10, 10, 2, 2);
       ctx.fillStyle = '#fff'; ctx.fillRect(7, 7, 2, 2);
     }},
+    { name: 'شخصية تمشي (٤ فريمات)', w: 16, h: 32, frames: 4, draw: (ctx, fi) => {
+      // وضعيات الرجلين: مفتوحتين، متقاربتين، معكوستين، متقاربتين
+      const legs = [[-2, 2], [-1, 1], [2, -2], [1, -1]][fi % 4];
+      ctx.fillStyle = '#f4d58d'; ctx.fillRect(6, 3, 5, 5);                    // رأس
+      ctx.fillStyle = '#000'; ctx.fillRect(fi % 2 ? 9 : 7, 5, 1, 1);         // عين بتبص
+      ctx.fillStyle = '#b13e53'; ctx.fillRect(5, 8, 7, 9);                   // جسم
+      ctx.fillStyle = '#f4d58d';                                             // ذراعين عكس الرجلين
+      ctx.fillRect(4 - legs[0] / 2 | 0, 9, 1, 6); ctx.fillRect(12 + legs[0] / 2 | 0, 9, 1, 6);
+      ctx.fillStyle = '#29366f';                                             // رجلين
+      ctx.fillRect(7 + legs[0], 17, 2, 9); ctx.fillRect(9 + legs[1], 17, 2, 9);
+      ctx.fillStyle = '#566c86'; ctx.fillRect(6 + legs[0], 26, 3, 2); ctx.fillRect(8 + legs[1], 26, 3, 2); // جزمة
+    }},
+    { name: 'كورة بتنطط (٤ فريمات)', w: 24, h: 24, frames: 4, draw: (ctx, fi) => {
+      const ys = [4, 10, 15, 10];         // ارتفاع الكورة
+      const squash = [0, 0, 1, 0];        // تسطيح عند الأرض
+      const y = ys[fi % 4], sq = squash[fi % 4];
+      ctx.fillStyle = '#566c86'; ctx.fillRect(0, 21, 24, 3);                // أرض
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      const shw = 10 - (15 - y) / 2 | 0;
+      ctx.fillRect(12 - shw / 2, 22, shw, 1);                               // ظل
+      ctx.fillStyle = '#f77622';
+      if (sq) ctx.fillRect(8, y + 1, 9, 5);                                 // مسطحة
+      else { ctx.fillRect(9, y, 7, 1); ctx.fillRect(8, y + 1, 9, 5); ctx.fillRect(9, y + 6, 7, 1); }
+      ctx.fillStyle = '#fee761'; ctx.fillRect(10, y + 1 + (sq ? 0 : 0), 2, 2);
+    }},
     { name: 'نخلة', w: 32, h: 32, draw: ctx => {
       ctx.fillStyle = '#7a5c3e';
       ctx.fillRect(15, 18, 3, 12); ctx.fillRect(14, 22, 1, 3); ctx.fillRect(18, 25, 1, 3);

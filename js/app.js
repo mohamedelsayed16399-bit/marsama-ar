@@ -494,9 +494,21 @@ window.M = (function () {
 
   M.initInput = function () {
     const c = over();
+    // قرصة التكبير بإصبعين
+    const activePtrs = new Map();
+    let pinch = null;
+    const pDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     c.addEventListener('pointerdown', ev => {
       ev.preventDefault();
-      c.setPointerCapture(ev.pointerId);
+      try { c.setPointerCapture(ev.pointerId); } catch (e) {}
+      activePtrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (activePtrs.size === 2) {
+        drawing = false; selDragging = false; selMoving = false; strokeBefore = null;
+        clearOverlay();
+        const pts = [...activePtrs.values()];
+        pinch = { d0: pDist(pts[0], pts[1]), z0: M.zoom };
+        return;
+      }
       const p = canvasPos(ev);
       if (M.tool === 'picker') {
         const s = M.state;
@@ -540,6 +552,13 @@ window.M = (function () {
       }
     });
     c.addEventListener('pointermove', ev => {
+      if (activePtrs.has(ev.pointerId)) activePtrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pinch && activePtrs.size === 2) {
+        const pts = [...activePtrs.values()];
+        M.zoom = Math.max(2, Math.min(64, Math.round(pinch.z0 * pDist(pts[0], pts[1]) / Math.max(1, pinch.d0))));
+        M.applyZoom();
+        return;
+      }
       const p = canvasPos(ev);
       if (selMoving && M.selFloat) {
         M.selFloat.x = Math.max(-M.selFloat.canvas.width + 1, Math.min(M.state.w - 1, p.x - selGrab.dx));
@@ -571,6 +590,8 @@ window.M = (function () {
       lastPt = p;
     });
     const endStroke = ev => {
+      activePtrs.delete(ev.pointerId);
+      if (activePtrs.size < 2) pinch = null;
       if (selMoving) { selMoving = false; return; } // العائم يفضل لحد ما يتثبت
       if (selDragging) { selDragging = false; if (M.sel) drawSelOverlay(); return; }
       if (!drawing) return;
