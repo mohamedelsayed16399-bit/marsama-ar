@@ -16,26 +16,28 @@
     });
   };
 
-  function initColors() {
+  // إعادة بناء قائمة اللوحات (عند إضافة لوحة جديدة)
+  M.rebuildPaletteSelect = function (selectName) {
     const sel = $('palette-select');
+    if (!sel) return;
+    sel.innerHTML = '';
     Object.keys(M.PALETTES).forEach(name => {
       const o = document.createElement('option');
       o.value = name; o.textContent = name;
       sel.appendChild(o);
     });
-    sel.value = M.paletteName;
+    sel.value = selectName || M.paletteName;
+  };
+
+  function initColors() {
+    const sel = $('palette-select');
+    M.rebuildPaletteSelect();
     sel.onchange = () => M.setPalette(sel.value);
     $('palette-add').onclick = () => {
       if (!M.PALETTES['مخصصة']) M.PALETTES['مخصصة'] = [];
       if (!M.PALETTES['مخصصة'].includes(M.color)) M.PALETTES['مخصصة'].push(M.color);
       M.setPalette('مخصصة');
-      $('palette-select').innerHTML = '';
-      Object.keys(M.PALETTES).forEach(name => {
-        const o = document.createElement('option');
-        o.value = name; o.textContent = name;
-        sel.appendChild(o);
-      });
-      sel.value = 'مخصصة';
+      M.rebuildPaletteSelect('مخصصة');
       M.saveCustomPalette();
       M.toast('أُضيف اللون للوحة المخصصة');
     };

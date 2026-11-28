@@ -357,6 +357,7 @@
       <div class="export-list">
         <button class="export-item" id="tl-import"><span class="ei">🖼</span><span class="et"><b>استيراد صورة وتحويلها لبكسل</b><span>حوّل أي صورة من جهازك لبكسل آرت على مقاس لوحتك</span></span></button>
         <button class="export-item" id="tl-paste"><span class="ei">📋</span><span class="et"><b>لصق صورة من الحافظة</b><span>أو اضغط Ctrl+V في أي وقت — تتحول لبكسل آرت</span></span></button>
+        <button class="export-item" id="tl-extract"><span class="ei">🎯</span><span class="et"><b>استخراج لوحة ألوان من صورة</b><span>ارفع أي صورة وخد أجمل ألوانها لوحة جاهزة للرسم</span></span></button>
         <button class="export-item" id="tl-resize"><span class="ei">📐</span><span class="et"><b>تغيير حجم اللوحة</b><span>قص/توسيع أو تكبير/تصغير الرسم كله</span></span></button>
         <button class="export-item" id="tl-flipx"><span class="ei">↔</span><span class="et"><b>قلب الطبقة أفقيًا</b><span>مرآة يمين/شمال</span></span></button>
         <button class="export-item" id="tl-flipy"><span class="ei">↕</span><span class="et"><b>قلب الطبقة رأسيًا</b><span>مرآة فوق/تحت</span></span></button>
@@ -365,8 +366,43 @@
         <button class="export-item" id="tl-clear"><span class="ei">🧹</span><span class="et"><b>مسح الطبقة الحالية</b><span>يمسح كل اللي على الطبقة (يتحفظ في التراجع)</span></span></button>
       </div>
       <div class="mbtns"><button class="mbtn" id="tl-close">إغلاق</button></div>
-      <input type="file" id="tl-file" accept="image/*" class="hidden">`);
+      <input type="file" id="tl-file" accept="image/*" class="hidden">
+      <input type="file" id="tl-palfile" accept="image/*" class="hidden">`);
     $('tl-close').onclick = closeModal;
+    // استخراج لوحة ألوان من صورة
+    $('tl-extract').onclick = () => $('tl-palfile').click();
+    $('tl-palfile').onchange = ev => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        // نصغّر الصورة لتقليل الضوضاء ثم نجمّع الألوان المتقاربة
+        const tw = 24, th = Math.max(1, Math.round(24 * img.height / img.width));
+        const tmp = document.createElement('canvas');
+        tmp.width = tw; tmp.height = th;
+        const tctx = tmp.getContext('2d');
+        tctx.drawImage(img, 0, 0, tw, th);
+        const d = tctx.getImageData(0, 0, tw, th).data;
+        const buckets = new Map();
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 128) continue;
+          const r = Math.round(d[i] / 24) * 24, g = Math.round(d[i + 1] / 24) * 24, b = Math.round(d[i + 2] / 24) * 24;
+          const key = [r, g, b].map(v => Math.min(255, v).toString(16).padStart(2, '0')).join('');
+          buckets.set(key, (buckets.get(key) || 0) + 1);
+        }
+        const colors = [...buckets.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k]) => '#' + k);
+        if (!colors.length) { M.toast('لم أجد ألوانًا واضحة في الصورة'); return; }
+        if (!M.PALETTES['مخصصة']) M.PALETTES['مخصصة'] = [];
+        colors.forEach(c => { if (!M.PALETTES['مخصصة'].includes(c)) M.PALETTES['مخصصة'].push(c); });
+        M.setPalette('مخصصة');
+        M.rebuildPaletteSelect('مخصصة');
+        M.saveCustomPalette();
+        closeModal();
+        M.toast('استُخرجت ' + colors.length + ' لونًا من الصورة إلى لوحة «مخصصة»');
+      };
+      img.src = URL.createObjectURL(f);
+      ev.target.value = '';
+    };
     $('tl-clear').onclick = () => {
       const s = M.state, ctx = M.layer().canvas.getContext('2d');
       const before = ctx.getImageData(0, 0, s.w, s.h);
