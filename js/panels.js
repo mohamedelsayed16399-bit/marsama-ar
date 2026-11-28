@@ -231,6 +231,34 @@
       s.activeFrame = Math.min(s.activeFrame, s.frames.length - 1);
       M.renderAll();
     };
+    $('frame-rev').onclick = () => {
+      const s = M.state;
+      if (s.frames.length < 2) { M.toast('محتاج فريمين على الأقل'); return; }
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      s.frames.reverse();
+      s.activeFrame = s.frames.length - 1 - s.activeFrame;
+      M.renderAll();
+      M.toast('اتعكس ترتيب الفريمات');
+    };
+    $('frame-boom').onclick = () => {
+      const s = M.state;
+      if (s.frames.length < 2) { M.toast('محتاج فريمين على الأقل'); return; }
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      const clones = [];
+      for (let i = s.frames.length - 2; i >= 1; i--) {
+        const src = s.frames[i];
+        const layers = src.layers.map(l => {
+          const nl = M.makeLayer(l.name, s.w, s.h);
+          nl.visible = l.visible; nl.opacity = l.opacity;
+          nl.canvas.getContext('2d').drawImage(l.canvas, 0, 0);
+          return nl;
+        });
+        clones.push({ layers, delay: src.delay || 1 });
+      }
+      s.frames.push(...clones);
+      M.renderAll();
+      M.toast('اتعمل بوميرانج: الحركة هتلف رايح جاي 🔁');
+    };
     $('frame-right').onclick = () => moveFrame(1);
     $('frame-left').onclick = () => moveFrame(-1);
     function moveFrame(dir) {
