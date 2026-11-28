@@ -322,6 +322,84 @@ window.M = (function () {
     M.applyZoom();
   };
 
+  // ---------- التحديد والنقل ----------
+  M.sel = null;      // {x0,y0,x1,y1}
+  M.selFloat = null; // {canvas, x, y, homeX, homeY, before}
+  let selDragging = false, selMoving = false, selGrab = null;
+
+  function selNormalize(a, b) {
+    return { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) };
+  }
+  function inSel(p, r) { return r && p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1; }
+
+  function drawSelOverlay() {
+    clearOverlay();
+    const ctx = over().getContext('2d');
+    if (M.selFloat) {
+      ctx.save();
+      ctx.clearRect(0, 0, M.state.w, M.state.h);
+      ctx.drawImage(M.selFloat.canvas, M.selFloat.x, M.selFloat.y);
+      ctx.restore();
+      dashedRect(ctx, M.selFloat.x, M.selFloat.y, M.selFloat.x + M.selFloat.canvas.width - 1, M.selFloat.y + M.selFloat.canvas.height - 1);
+    } else if (M.sel) {
+      dashedRect(ctx, M.sel.x0, M.sel.y0, M.sel.x1, M.sel.y1);
+    }
+  }
+  function dashedRect(ctx, x0, y0, x1, y1) {
+    ctx.save();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(1 / M.zoom, 0.08);
+    ctx.setLineDash([4 / M.zoom, 3 / M.zoom]);
+    ctx.strokeRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    ctx.restore();
+  }
+
+  function cutToFloat() {
+    const s = M.state, l = M.layer(), ctx = l.canvas.getContext('2d');
+    const r = M.sel;
+    const buf = document.createElement('canvas');
+    buf.width = r.x1 - r.x0 + 1; buf.height = r.y1 - r.y0 + 1;
+    buf.getContext('2d').drawImage(l.canvas, r.x0, r.y0, buf.width, buf.height, 0, 0, buf.width, buf.height);
+    M.selFloat = {
+      canvas: buf, x: r.x0, y: r.y0, homeX: r.x0, homeY: r.y0,
+      before: ctx.getImageData(0, 0, s.w, s.h),
+    };
+    ctx.clearRect(r.x0, r.y0, buf.width, buf.height);
+    M.sel = null;
+    M.renderArt();
+  }
+
+  M.commitFloat = function () {
+    if (!M.selFloat) return;
+    const f = M.selFloat, ctx = M.layer().canvas.getContext('2d');
+    ctx.drawImage(f.canvas, f.x, f.y);
+    M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: f.before });
+    M.selFloat = null;
+    clearOverlay();
+    M.renderArt(); M.afterStroke();
+  };
+  M.cancelFloat = function () {
+    if (!M.selFloat) return;
+    const f = M.selFloat, ctx = M.layer().canvas.getContext('2d');
+    ctx.drawImage(f.canvas, f.homeX, f.homeY);
+    M.selFloat = null;
+    clearOverlay();
+    M.renderArt();
+  };
+  M.deleteSelection = function () {
+    if (M.selFloat) { // حذف المحتوى العائم = قص بلا لصق
+      M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: M.selFloat.before });
+      M.selFloat = null; clearOverlay(); M.renderArt(); M.afterStroke();
+      return;
+    }
+    if (!M.sel) return;
+    const s = M.state, ctx = M.layer().canvas.getContext('2d');
+    const before = ctx.getImageData(0, 0, s.w, s.h);
+    ctx.clearRect(M.sel.x0, M.sel.y0, M.sel.x1 - M.sel.x0 + 1, M.sel.y1 - M.sel.y0 + 1);
+    M.pushUndo({ type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+    M.sel = null; clearOverlay(); M.renderArt(); M.afterStroke();
+  };
+
   // ---------- إدخال المؤشر ----------
   let drawing = false, startPt = null, lastPt = null, strokeBefore = null, curPath = [];
 
@@ -430,6 +508,23 @@ window.M = (function () {
         else M.toast('لا يوجد لون هنا');
         return;
       }
+      if (M.tool === 'select') {
+        if (M.selFloat) {
+          const f = M.selFloat;
+          const fr = { x0: f.x, y0: f.y, x1: f.x + f.canvas.width - 1, y1: f.y + f.canvas.height - 1 };
+          if (inSel(p, fr)) { selMoving = true; selGrab = { dx: p.x - f.x, dy: p.y - f.y }; }
+          else M.commitFloat();
+          return;
+        }
+        if (M.sel && inSel(p, M.sel)) {
+          cutToFloat();
+          selMoving = true; selGrab = { dx: p.x - M.selFloat.x, dy: p.y - M.selFloat.y };
+          drawSelOverlay();
+          return;
+        }
+        selDragging = true; startPt = p; lastPt = p; M.sel = null; clearOverlay();
+        return;
+      }
       drawing = true; startPt = p; lastPt = p; curPath = [[p.x, p.y]];
       strokeBefore = snapshotLayer();
       M._shadeDir = ev.shiftKey ? -26 : 22;
@@ -445,8 +540,20 @@ window.M = (function () {
       }
     });
     c.addEventListener('pointermove', ev => {
-      if (!drawing) return;
       const p = canvasPos(ev);
+      if (selMoving && M.selFloat) {
+        M.selFloat.x = Math.max(-M.selFloat.canvas.width + 1, Math.min(M.state.w - 1, p.x - selGrab.dx));
+        M.selFloat.y = Math.max(-M.selFloat.canvas.height + 1, Math.min(M.state.h - 1, p.y - selGrab.dy));
+        drawSelOverlay();
+        return;
+      }
+      if (selDragging) {
+        M.sel = selNormalize(startPt, p);
+        drawSelOverlay();
+        lastPt = p;
+        return;
+      }
+      if (!drawing) return;
       if (p.x === lastPt.x && p.y === lastPt.y && M.tool !== 'spray') return;
       if (M.tool === 'line' || M.tool === 'rect' || M.tool === 'ellipse') {
         previewShape(p);
@@ -464,6 +571,8 @@ window.M = (function () {
       lastPt = p;
     });
     const endStroke = ev => {
+      if (selMoving) { selMoving = false; return; } // العائم يفضل لحد ما يتثبت
+      if (selDragging) { selDragging = false; if (M.sel) drawSelOverlay(); return; }
       if (!drawing) return;
       drawing = false;
       const p = lastPt;
@@ -532,6 +641,12 @@ window.M = (function () {
     if (!M.PALETTES[name]) return;
     M.paletteName = name; M.palette = M.PALETTES[name].slice();
     if (M.renderPalette) M.renderPalette();
+  };
+
+  M.leaveSelect = function () {
+    if (M.selFloat) M.commitFloat();
+    M.sel = null;
+    clearOverlay();
   };
 
   // ---------- حفظ تلقائي ----------

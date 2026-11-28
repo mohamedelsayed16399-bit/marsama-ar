@@ -113,6 +113,48 @@
       ctx.fillRect(4, 10, 2, 2); ctx.fillRect(10, 10, 2, 2);
       ctx.fillStyle = '#fff'; ctx.fillRect(7, 7, 2, 2);
     }},
+    { name: 'نخلة', w: 32, h: 32, draw: ctx => {
+      ctx.fillStyle = '#7a5c3e';
+      ctx.fillRect(15, 18, 3, 12); ctx.fillRect(14, 22, 1, 3); ctx.fillRect(18, 25, 1, 3);
+      ctx.fillStyle = '#2d6a4f';
+      ctx.fillRect(8, 10, 8, 3); ctx.fillRect(18, 10, 8, 3);   // سعف يمين وشمال
+      ctx.fillRect(10, 7, 6, 3); ctx.fillRect(17, 7, 6, 3);
+      ctx.fillRect(13, 4, 8, 4);                               // قمة
+      ctx.fillStyle = '#40916c';
+      ctx.fillRect(9, 11, 5, 1); ctx.fillRect(19, 11, 5, 1); ctx.fillRect(14, 5, 6, 1);
+      ctx.fillStyle = '#c09300'; ctx.fillRect(14, 13, 2, 2); ctx.fillRect(17, 14, 2, 2); // بلح
+      ctx.fillStyle = '#d4a373'; ctx.fillRect(0, 30, 32, 2);   // أرض
+    }},
+    { name: 'بيت', w: 32, h: 32, draw: ctx => {
+      ctx.fillStyle = '#e8c469'; ctx.fillRect(6, 15, 20, 13);  // حيطان
+      ctx.fillStyle = '#b13e53';                                // سقف
+      for (let i = 0; i < 11; i++) ctx.fillRect(4 + i, 14 - i, 24 - 2 * i, 1);
+      ctx.fillStyle = '#7a5c3e'; ctx.fillRect(14, 20, 5, 8);   // باب
+      ctx.fillStyle = '#41a6f6'; ctx.fillRect(8, 18, 4, 4); ctx.fillRect(21, 18, 4, 4); // شبابيك
+      ctx.fillStyle = '#fff'; ctx.fillRect(9, 19, 1, 1); ctx.fillRect(22, 19, 1, 1);
+      ctx.fillStyle = '#3e8948'; ctx.fillRect(0, 28, 32, 4);   // أرض
+    }},
+    { name: 'سيارة', w: 32, h: 32, draw: ctx => {
+      ctx.fillStyle = '#e43b44';
+      ctx.fillRect(4, 17, 24, 6); ctx.fillRect(8, 12, 15, 5);  // جسم
+      ctx.fillStyle = '#73eff7'; ctx.fillRect(10, 13, 5, 4); ctx.fillRect(17, 13, 5, 4); // زجاج
+      ctx.fillStyle = '#1a1c2c';
+      ctx.fillRect(7, 23, 5, 5); ctx.fillRect(21, 23, 5, 5);   // عجل
+      ctx.fillStyle = '#94b0c2'; ctx.fillRect(8, 24, 3, 3); ctx.fillRect(22, 24, 3, 3);
+      ctx.fillStyle = '#fee761'; ctx.fillRect(26, 18, 2, 2);   // نور
+      ctx.fillStyle = '#566c86'; ctx.fillRect(0, 28, 32, 1);   // طريق
+    }},
+    { name: 'زخرفة نجمية', w: 16, h: 16, draw: ctx => {
+      ctx.fillStyle = '#124e89'; ctx.fillRect(0, 0, 16, 16);
+      ctx.fillStyle = '#fee761';
+      ctx.fillRect(7, 1, 2, 14); ctx.fillRect(1, 7, 14, 2);
+      ctx.fillRect(3, 3, 2, 2); ctx.fillRect(11, 3, 2, 2);
+      ctx.fillRect(3, 11, 2, 2); ctx.fillRect(11, 11, 2, 2);
+      ctx.fillStyle = '#f77622'; ctx.fillRect(6, 6, 4, 4);
+      ctx.fillStyle = '#fff'; ctx.fillRect(7, 7, 2, 2);
+      ctx.fillStyle = '#0099db';
+      ctx.fillRect(0, 0, 2, 2); ctx.fillRect(14, 0, 2, 2); ctx.fillRect(0, 14, 2, 2); ctx.fillRect(14, 14, 2, 2);
+    }},
     { name: 'هرم وشمس', w: 32, h: 32, draw: ctx => {
       ctx.fillStyle = '#0d3b66'; ctx.fillRect(0, 0, 32, 32);
       ctx.fillStyle = '#fee761'; ctx.fillRect(22, 4, 6, 6);
@@ -253,6 +295,162 @@
     };
   }
 
+  // ---------- أدوات إضافية ----------
+  function toolsDialog() {
+    openModal(`
+      <h2>⋯ أدوات إضافية</h2>
+      <div class="export-list">
+        <button class="export-item" id="tl-import"><span class="ei">🖼</span><span class="et"><b>استيراد صورة وتحويلها لبكسل</b><span>حوّل أي صورة من جهازك لبكسل آرت على مقاس لوحتك</span></span></button>
+        <button class="export-item" id="tl-resize"><span class="ei">📐</span><span class="et"><b>تغيير حجم اللوحة</b><span>قص/توسيع أو تكبير/تصغير الرسم كله</span></span></button>
+        <button class="export-item" id="tl-clear"><span class="ei">🧹</span><span class="et"><b>مسح الطبقة الحالية</b><span>يمسح كل اللي على الطبقة (يتحفظ في التراجع)</span></span></button>
+      </div>
+      <div class="mbtns"><button class="mbtn" id="tl-close">إغلاق</button></div>
+      <input type="file" id="tl-file" accept="image/*" class="hidden">`);
+    $('tl-close').onclick = closeModal;
+    $('tl-clear').onclick = () => {
+      const s = M.state, ctx = M.layer().canvas.getContext('2d');
+      const before = ctx.getImageData(0, 0, s.w, s.h);
+      ctx.clearRect(0, 0, s.w, s.h);
+      M.pushUndo({ type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+      M.renderAll();
+      closeModal();
+      M.toast('اتمسحت الطبقة');
+    };
+    $('tl-resize').onclick = resizeDialog;
+    $('tl-import').onclick = () => $('tl-file').click();
+    $('tl-file').onchange = ev => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => importImageDialog(img);
+      img.src = URL.createObjectURL(f);
+    };
+  }
+
+  function importImageDialog(img) {
+    const s = M.state;
+    openModal(`
+      <h2>🖼 استيراد صورة</h2>
+      <div class="mrow"><label>طريقة الملاءمة على اللوحة (${s.w}×${s.h})</label>
+        <select id="im-fit" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
+          <option value="contain">ملاءمة كاملة (مع فراغات)</option>
+          <option value="cover">تغطية (مع قص)</option>
+          <option value="stretch">تمديد على اللوحة</option>
+        </select></div>
+      <div class="mrow"><label class="chk"><input type="checkbox" id="im-quant" checked> قلّل الألوان لأقرب لون في اللوحة الحالية</label></div>
+      <div class="mrow"><label class="chk"><input type="checkbox" id="im-newlayer" checked> ضعها في طبقة جديدة</label></div>
+      <h3>معاينة</h3>
+      <div style="text-align:center"><canvas id="im-preview" style="image-rendering:pixelated;max-width:220px;max-height:220px;background:repeating-conic-gradient(#2a2a40 0% 25%,#202033 0% 50%) 0 0/12px 12px;border-radius:10px;border:1px solid var(--line)"></canvas></div>
+      <div class="mbtns">
+        <button class="mbtn" id="im-cancel">إلغاء</button>
+        <button class="mbtn primary" id="im-go">استيراد</button>
+      </div>`);
+    const prev = document.getElementById('im-preview');
+    prev.width = s.w; prev.height = s.h;
+
+    function render() {
+      const fit = document.getElementById('im-fit').value;
+      const quant = document.getElementById('im-quant').checked;
+      const ctx = prev.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.clearRect(0, 0, s.w, s.h);
+      let dw = s.w, dh = s.h, dx = 0, dy = 0;
+      const ir = img.width / img.height, cr = s.w / s.h;
+      if (fit === 'contain') {
+        if (ir > cr) { dh = Math.max(1, Math.round(s.w / ir)); dy = Math.round((s.h - dh) / 2); }
+        else { dw = Math.max(1, Math.round(s.h * ir)); dx = Math.round((s.w - dw) / 2); }
+      } else if (fit === 'cover') {
+        // نرسم على كانفس مؤقت أكبر ثم نقص
+        const tw = ir > cr ? Math.round(s.h * ir) : s.w;
+        const th = ir > cr ? s.h : Math.round(s.w / ir);
+        const tmp = document.createElement('canvas');
+        tmp.width = tw; tmp.height = th;
+        tmp.getContext('2d').drawImage(img, 0, 0, tw, th);
+        ctx.drawImage(tmp, Math.round((tw - s.w) / 2), Math.round((th - s.h) / 2), s.w, s.h, 0, 0, s.w, s.h);
+        if (quant) quantize(ctx);
+        return;
+      }
+      ctx.drawImage(img, dx, dy, dw, dh);
+      if (quant) quantize(ctx);
+    }
+    function quantize(ctx) {
+      const img2 = ctx.getImageData(0, 0, s.w, s.h);
+      const d = img2.data;
+      const pal = M.palette.map(M.hexToRgb);
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 40) { d[i + 3] = 0; continue; }
+        let best = 0, bd = 1e9;
+        for (let p = 0; p < pal.length; p++) {
+          const dr = d[i] - pal[p][0], dg = d[i + 1] - pal[p][1], db = d[i + 2] - pal[p][2];
+          const dist = dr * dr + dg * dg + db * db;
+          if (dist < bd) { bd = dist; best = p; }
+        }
+        d[i] = pal[best][0]; d[i + 1] = pal[best][1]; d[i + 2] = pal[best][2]; d[i + 3] = 255;
+      }
+      ctx.putImageData(img2, 0, 0);
+    }
+    document.getElementById('im-fit').onchange = render;
+    document.getElementById('im-quant').onchange = render;
+    render();
+    $('im-cancel').onclick = closeModal;
+    $('im-go').onclick = () => {
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      const s2 = M.state;
+      let target;
+      if (document.getElementById('im-newlayer').checked) {
+        target = M.makeLayer('صورة مستوردة', s2.w, s2.h);
+        M.frame().layers.push(target);
+        s2.activeLayer = M.frame().layers.length - 1;
+      } else {
+        target = M.layer();
+      }
+      target.canvas.getContext('2d').drawImage(prev, 0, 0);
+      M.renderAll();
+      closeModal();
+      M.toast('اتحولت الصورة لبكسل آرت');
+    };
+  }
+
+  function resizeDialog() {
+    const s = M.state;
+    openModal(`
+      <h2>📐 حجم اللوحة</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:8px">الحجم الحالي: ${s.w}×${s.h}</p>
+      <div class="mrow"><label>العرض الجديد</label><input type="number" id="rs-w" value="${s.w}" min="4" max="256">
+      <label>الارتفاع الجديد</label><input type="number" id="rs-h" value="${s.h}" min="4" max="256"></div>
+      <div class="mrow"><label>الطريقة</label>
+        <select id="rs-mode" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
+          <option value="crop">قص/توسيع (الرسم يفضل من فوق على اليمين)</option>
+          <option value="scale">تكبير/تصغير الرسم للحجم الجديد</option>
+        </select></div>
+      <div class="mbtns">
+        <button class="mbtn" id="rs-cancel">إلغاء</button>
+        <button class="mbtn primary" id="rs-go">طبّق على كل الفريمات</button>
+      </div>`);
+    $('rs-cancel').onclick = closeModal;
+    $('rs-go').onclick = () => {
+      const w = Math.max(4, Math.min(256, +$('rs-w').value || s.w));
+      const h = Math.max(4, Math.min(256, +$('rs-h').value || s.h));
+      if (w === s.w && h === s.h) { closeModal(); return; }
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      const mode = $('rs-mode').value;
+      s.frames.forEach(f => f.layers.forEach(l => {
+        const nc = document.createElement('canvas');
+        nc.width = w; nc.height = h;
+        const nctx = nc.getContext('2d');
+        nctx.imageSmoothingEnabled = false;
+        if (mode === 'scale') nctx.drawImage(l.canvas, 0, 0, w, h);
+        else nctx.drawImage(l.canvas, 0, 0);
+        l.canvas = nc;
+      }));
+      s.w = w; s.h = h;
+      M.fitZoom();
+      M.renderAll();
+      closeModal();
+      M.toast('اتغيّر حجم اللوحة');
+    };
+  }
+
   // ---------- التصدير ----------
   function exportDialog() {
     openModal(`
@@ -277,6 +475,12 @@
       <div class="mbtns"><button class="mbtn" id="ex-close">إغلاق</button></div>`);
     $('ex-close').onclick = closeModal;
     const scale = () => +$('ex-scale').value;
+    // خلفية الـ GIF
+    const scaleRow = $('ex-scale').closest('.mrow');
+    const bgRow = document.createElement('div');
+    bgRow.className = 'mrow';
+    bgRow.innerHTML = '<label class="chk"><input type="checkbox" id="ex-bg"> خلفية بيضاء للـ GIF (بدل الشفافية)</label>';
+    scaleRow.after(bgRow);
     $('ex-png').onclick = () => {
       flatCanvas(M.state.activeFrame, scale(), true).toBlob(b => {
         download(b, M.state.name + '.png');
@@ -302,10 +506,11 @@
         workers: 2, quality: 10,
         width: s.w * sc, height: s.h * sc,
         workerScript: 'js/gif.worker.js',
-        transparent: 0x000000,
+        transparent: document.getElementById('ex-bg') && document.getElementById('ex-bg').checked ? null : 0x000000,
       });
+      const bgWhite = document.getElementById('ex-bg') && document.getElementById('ex-bg').checked;
       s.frames.forEach((f, i) => {
-        gif.addFrame(flatCanvas(i, sc, true), { delay: Math.round(1000 / M.fps), copy: true });
+        gif.addFrame(flatCanvas(i, sc, !bgWhite), { delay: Math.round(1000 / M.fps), copy: true });
       });
       gif.on('progress', p => {
         const pct = Math.round(p * 100) + '%';
@@ -363,6 +568,7 @@
 
   M.initDialogs = function () {
     document.getElementById('btn-new').onclick = newProjectDialog;
+    document.getElementById('btn-tools').onclick = toolsDialog;
     document.getElementById('btn-templates').onclick = templatesDialog;
     document.getElementById('btn-gallery').onclick = galleryDialog;
     document.getElementById('btn-save').onclick = () => M.saveToGallery();
