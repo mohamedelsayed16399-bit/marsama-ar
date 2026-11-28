@@ -464,6 +464,31 @@ window.M = (function () {
     return true;
   };
 
+  // قلب/تدوير التحديد العائم (H / V / T)
+  M.flipFloat = function (mode) {
+    const f = M.selFloat;
+    if (!f) return false;
+    const tmp = document.createElement('canvas');
+    if (mode === 'rot') { tmp.width = f.canvas.height; tmp.height = f.canvas.width; }
+    else { tmp.width = f.canvas.width; tmp.height = f.canvas.height; }
+    const tctx = tmp.getContext('2d');
+    tctx.imageSmoothingEnabled = false;
+    tctx.save();
+    if (mode === 'x') { tctx.translate(tmp.width, 0); tctx.scale(-1, 1); }
+    else if (mode === 'y') { tctx.translate(0, tmp.height); tctx.scale(1, -1); }
+    else {
+      tctx.translate(tmp.width / 2, tmp.height / 2);
+      tctx.rotate(Math.PI / 2);
+      tctx.translate(-f.canvas.width / 2, -f.canvas.height / 2);
+    }
+    tctx.drawImage(f.canvas, 0, 0);
+    tctx.restore();
+    f.canvas = tmp;
+    drawSelOverlay();
+    M.toast(mode === 'rot' ? 'اتدوّر التحديد 90°' : 'اتقلب التحديد');
+    return true;
+  };
+
   M.deleteSelection = function () {
     if (M.selFloat) { // حذف المحتوى العائم = قص بلا لصق
       M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: M.selFloat.before });

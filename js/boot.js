@@ -77,6 +77,12 @@
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'v') {
         if (M.pasteFloat && M.pasteFloat()) { ev.preventDefault(); return; }
       }
+      if (M.selFloat) {
+        const fk = ev.key.toLowerCase();
+        if (fk === 'h') { M.flipFloat('x'); return; }
+        if (fk === 'v') { M.flipFloat('y'); return; }
+        if (fk === 't') { M.flipFloat('rot'); return; }
+      }
       if (ev.key === '[') { M.setBrush(M.brush - 1); return; }
       if (ev.key === ']') { M.setBrush(M.brush + 1); return; }
       if (ev.key === '?' || ev.key === '؟') { document.getElementById('btn-keys').click(); return; }
