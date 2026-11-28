@@ -102,6 +102,8 @@
       if (ev.key === '[') { M.setBrush(M.brush - 1); return; }
       if (ev.key === ']') { M.setBrush(M.brush + 1); return; }
       if (ev.key === '?' || ev.key === '؟') { document.getElementById('btn-keys').click(); return; }
+      if (!M.selFloat && (ev.key === '=' || ev.key === '+')) { M.zoom = Math.min(64, M.zoom + 1); M.applyZoom(); return; }
+      if (!M.selFloat && ev.key === '-') { M.zoom = Math.max(2, M.zoom - 1); M.applyZoom(); return; }
       const t = map[ev.key.toLowerCase()];
       if (t) M.selectTool(t);
       if (ev.key === ',' || ev.key === '،') { M.stepFrame(-1); return; }

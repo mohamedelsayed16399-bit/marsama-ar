@@ -181,12 +181,17 @@
     };
     $('layer-up').onclick = () => moveLayer(1);
     $('layer-down').onclick = () => moveLayer(-1);
+    let opacityBefore = null;
+    $('layer-opacity').onpointerdown = () => { opacityBefore = M.serialize(); };
     $('layer-opacity').oninput = ev => {
       M.layer().opacity = +ev.target.value;
       $('opacity-label').textContent = ev.target.value + '%';
       M.renderArt();
     };
-    $('layer-opacity').onchange = () => M.autosave();
+    $('layer-opacity').onchange = () => {
+      if (opacityBefore) { M.pushUndo({ label: 'شفافية طبقة', type: 'project', data: opacityBefore }); opacityBefore = null; }
+      M.autosave();
+    };
   }
 
   // ---------- شريط الفريمات ----------
