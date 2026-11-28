@@ -537,14 +537,29 @@
 
   function importImageDialog(img) {
     const s = M.state;
+    // مقاسات مقترحة للوحة بنسبة أبعاد الصورة الأصلية
+    const ir0 = img.width / img.height;
+    const sugg = [];
+    for (const L of [48, 64, 96]) {
+      let w2, h2;
+      if (ir0 >= 1) { w2 = L; h2 = Math.max(4, Math.round(L / ir0)); }
+      else { h2 = L; w2 = Math.max(4, Math.round(L * ir0)); }
+      if (w2 <= 256 && h2 <= 256 && (w2 !== s.w || h2 !== s.h) && !sugg.some(g => g[0] === w2 && g[1] === h2)) sugg.push([w2, h2]);
+    }
+    let tw = s.w, th = s.h;
     openModal(`
       <h2>🖼 استيراد صورة</h2>
-      <div class="mrow"><label>طريقة الملاءمة على اللوحة (${s.w}×${s.h})</label>
+      <div class="mrow"><label>طريقة الملاءمة على اللوحة (<span id="im-dims">${s.w}×${s.h}</span>)</label>
         <select id="im-fit" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
           <option value="contain">ملاءمة كاملة (مع فراغات)</option>
           <option value="cover">تغطية (مع قص)</option>
           <option value="stretch">تمديد على اللوحة</option>
         </select></div>
+      ${sugg.length ? `<div class="mrow"><label>مقاس اللوحة (الصورة الأصلية ${img.width}×${img.height})</label>
+        <select id="im-size" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
+          <option value="${s.w}x${s.h}">الحالي ${s.w}×${s.h}</option>
+          ${sugg.map(([w2, h2]) => `<option value="${w2}x${h2}">مقترح ${w2}×${h2} — بنسبة الصورة</option>`).join('')}
+        </select></div>` : ''}
       <div class="mrow"><label class="chk"><input type="checkbox" id="im-quant" checked> قلّل الألوان لأقرب لون في اللوحة الحالية</label></div>
       <div class="mrow"><label class="chk"><input type="checkbox" id="im-newlayer" checked> ضعها في طبقة جديدة</label></div>
       <h3>معاينة</h3>
@@ -554,27 +569,27 @@
         <button class="mbtn primary" id="im-go">استيراد</button>
       </div>`);
     const prev = document.getElementById('im-preview');
-    prev.width = s.w; prev.height = s.h;
+    prev.width = tw; prev.height = th;
 
     function render() {
       const fit = document.getElementById('im-fit').value;
       const quant = document.getElementById('im-quant').checked;
       const ctx = prev.getContext('2d');
       ctx.imageSmoothingEnabled = true;
-      ctx.clearRect(0, 0, s.w, s.h);
-      let dw = s.w, dh = s.h, dx = 0, dy = 0;
-      const ir = img.width / img.height, cr = s.w / s.h;
+      ctx.clearRect(0, 0, tw, th);
+      let dw = tw, dh = th, dx = 0, dy = 0;
+      const ir = img.width / img.height, cr = tw / th;
       if (fit === 'contain') {
-        if (ir > cr) { dh = Math.max(1, Math.round(s.w / ir)); dy = Math.round((s.h - dh) / 2); }
-        else { dw = Math.max(1, Math.round(s.h * ir)); dx = Math.round((s.w - dw) / 2); }
+        if (ir > cr) { dh = Math.max(1, Math.round(tw / ir)); dy = Math.round((th - dh) / 2); }
+        else { dw = Math.max(1, Math.round(th * ir)); dx = Math.round((tw - dw) / 2); }
       } else if (fit === 'cover') {
         // نرسم على كانفس مؤقت أكبر ثم نقص
-        const tw = ir > cr ? Math.round(s.h * ir) : s.w;
-        const th = ir > cr ? s.h : Math.round(s.w / ir);
+        const cw = ir > cr ? Math.round(th * ir) : tw;
+        const ch = ir > cr ? th : Math.round(tw / ir);
         const tmp = document.createElement('canvas');
-        tmp.width = tw; tmp.height = th;
-        tmp.getContext('2d').drawImage(img, 0, 0, tw, th);
-        ctx.drawImage(tmp, Math.round((tw - s.w) / 2), Math.round((th - s.h) / 2), s.w, s.h, 0, 0, s.w, s.h);
+        tmp.width = cw; tmp.height = ch;
+        tmp.getContext('2d').drawImage(img, 0, 0, cw, ch);
+        ctx.drawImage(tmp, Math.round((cw - tw) / 2), Math.round((ch - th) / 2), tw, th, 0, 0, tw, th);
         if (quant) quantize(ctx);
         return;
       }
@@ -582,7 +597,7 @@
       if (quant) quantize(ctx);
     }
     function quantize(ctx) {
-      const img2 = ctx.getImageData(0, 0, s.w, s.h);
+      const img2 = ctx.getImageData(0, 0, tw, th);
       const d = img2.data;
       const pal = M.palette.map(M.hexToRgb);
       for (let i = 0; i < d.length; i += 4) {
@@ -599,14 +614,34 @@
     }
     document.getElementById('im-fit').onchange = render;
     document.getElementById('im-quant').onchange = render;
+    const sizeSel = document.getElementById('im-size');
+    if (sizeSel) sizeSel.onchange = () => {
+      [tw, th] = sizeSel.value.split('x').map(Number);
+      prev.width = tw; prev.height = th;
+      document.getElementById('im-dims').textContent = tw + '×' + th;
+      render();
+    };
     render();
     $('im-cancel').onclick = closeModal;
     $('im-go').onclick = () => {
       M.pushUndo({ label: 'استيراد صورة', type: 'project', data: M.serialize() });
       const s2 = M.state;
+      const resized = tw !== s2.w || th !== s2.h;
+      if (resized) { // غيّر مقاس اللوحة للمقترح (تكبير/تصغير الرسم الحالي زي حوار الحجم)
+        s2.frames.forEach(f => f.layers.forEach(l => {
+          const nc = document.createElement('canvas');
+          nc.width = tw; nc.height = th;
+          const nctx = nc.getContext('2d');
+          nctx.imageSmoothingEnabled = false;
+          nctx.drawImage(l.canvas, 0, 0, tw, th);
+          l.canvas = nc;
+        }));
+        s2.w = tw; s2.h = th;
+        M.fitZoom();
+      }
       let target;
       if (document.getElementById('im-newlayer').checked) {
-        target = M.makeLayer('صورة مستوردة', s2.w, s2.h);
+        target = M.makeLayer('صورة مستوردة', tw, th);
         M.frame().layers.push(target);
         s2.activeLayer = M.frame().layers.length - 1;
       } else {
@@ -615,7 +650,7 @@
       target.canvas.getContext('2d').drawImage(prev, 0, 0);
       M.renderAll();
       closeModal();
-      M.toast('اتحولت الصورة لبكسل آرت');
+      M.toast(resized ? `اتحولت الصورة لبكسل آرت على لوحة ${tw}×${th}` : 'اتحولت الصورة لبكسل آرت');
     };
   }
 
