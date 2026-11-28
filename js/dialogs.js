@@ -364,11 +364,13 @@
         <button class="export-item" id="tl-rot"><span class="ei">⟳</span><span class="et"><b>تدوير الطبقة 90°</b><span>اللوحة لازم تكون مربعة عشان الشكل يفضل مظبوط</span></span></button>
         <button class="export-item" id="tl-replace"><span class="ei">🎨</span><span class="et"><b>استبدال لون</b><span>غيّر كل بكسل من لون للون الحالي في الطبقة</span></span></button>
         <button class="export-item" id="tl-clear"><span class="ei">🧹</span><span class="et"><b>مسح الطبقة الحالية</b><span>يمسح كل اللي على الطبقة (يتحفظ في التراجع)</span></span></button>
+        <button class="export-item" id="tl-ref"><span class="ei">📌</span><span class="et"><b>صورة مرجعية</b><span>ثبّت صورة تحت اللوحة ترسم عليها زي الكالك — لا تدخل في التصدير</span></span></button>
       </div>
       <div class="mbtns"><button class="mbtn" id="tl-close">إغلاق</button></div>
       <input type="file" id="tl-file" accept="image/*" class="hidden">
       <input type="file" id="tl-palfile" accept="image/*" class="hidden">`);
     $('tl-close').onclick = closeModal;
+    $('tl-ref').onclick = refImageDialog;
     // استخراج لوحة ألوان من صورة
     $('tl-extract').onclick = () => $('tl-palfile').click();
     $('tl-palfile').onchange = ev => {
@@ -591,6 +593,39 @@
       closeModal();
       M.toast('اتغيّر حجم اللوحة');
     };
+  }
+
+  // نافذة الصورة المرجعية: تثبيت صورة تحت اللوحة للرسم عليها
+  function refImageDialog() {
+    const has = M.hasRefImage();
+    openModal(`
+      <h2>📌 صورة مرجعية</h2>
+      <p style="font-size:13px;color:var(--muted);line-height:1.9">ثبّت أي صورة تحت لوحتك وارسم عليها زي ورق الكالك. بتظهر في المحرر بس، ومش بتدخل في التصدير ولا المشاركة ولا الحفظ.</p>
+      <div class="mrow"><button class="mbtn primary" id="rf-pick">${has ? 'تغيير الصورة' : 'اختيار صورة من جهازك'}</button></div>
+      ${has ? `
+      <div class="mrow"><label>الشفافية</label><input type="range" id="rf-op" min="10" max="100" value="${Math.round(M.refOpacity * 100)}" style="flex:1"></div>
+      <div class="mrow"><label class="chk"><input type="checkbox" id="rf-vis" ${M.refVisible ? 'checked' : ''}> إظهار الصورة تحت اللوحة</label></div>
+      <div class="mrow"><button class="mbtn" id="rf-clear">إزالة الصورة المرجعية</button></div>` : ''}
+      <div class="mbtns"><button class="mbtn" id="rf-close">إغلاق</button></div>
+      <input type="file" id="rf-file" accept="image/*" class="hidden">`);
+    $('rf-close').onclick = closeModal;
+    $('rf-pick').onclick = () => $('rf-file').click();
+    $('rf-file').onchange = ev => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        M.setRefImage(rd.result);
+        M.toast('الصورة المرجعية جاهزة تحت اللوحة');
+        refImageDialog();
+      };
+      rd.readAsDataURL(f);
+    };
+    if (has) {
+      $('rf-op').oninput = ev => M.setRefOpacity(ev.target.value / 100);
+      $('rf-vis').onchange = ev => M.setRefVisible(ev.target.checked);
+      $('rf-clear').onclick = () => { M.clearRefImage(); M.toast('اتشالت الصورة المرجعية'); closeModal(); };
+    }
   }
 
   function replaceColorDialog() {

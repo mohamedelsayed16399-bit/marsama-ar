@@ -93,6 +93,7 @@ input, select { font-family: inherit; }
 #canvas-holder canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; }
 #grid-canvas { z-index: 3; pointer-events: none; }
 #art-canvas { z-index: 1; }
+#ref-image { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; z-index: 0; pointer-events: none; }
 #overlay-canvas { z-index: 4; cursor: crosshair; }
 
 #stage-footer {

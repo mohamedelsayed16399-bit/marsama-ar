@@ -98,6 +98,38 @@ window.M = (function () {
     });
   };
 
+  // ---------- الصورة المرجعية: تظهر تحت اللوحة في المحرر فقط ----------
+  M.refVisible = true;
+  M.refOpacity = 0.5;
+  M.setRefImage = function (url) {
+    let img = document.getElementById('ref-image');
+    if (!img) {
+      img = document.createElement('img');
+      img.id = 'ref-image';
+      img.alt = '';
+      const holder = document.getElementById('canvas-holder');
+      holder.insertBefore(img, holder.firstChild);
+    }
+    img.src = url;
+    img.style.opacity = M.refOpacity;
+    img.style.display = M.refVisible ? 'block' : 'none';
+  };
+  M.hasRefImage = function () { return !!document.getElementById('ref-image'); };
+  M.setRefOpacity = function (v) {
+    M.refOpacity = v;
+    const i = document.getElementById('ref-image');
+    if (i) i.style.opacity = v;
+  };
+  M.setRefVisible = function (b) {
+    M.refVisible = b;
+    const i = document.getElementById('ref-image');
+    if (i) i.style.display = b ? 'block' : 'none';
+  };
+  M.clearRefImage = function () {
+    const i = document.getElementById('ref-image');
+    if (i) i.remove();
+  };
+
   M.renderArt = function () {
     const ctx = art().getContext('2d');
     ctx.imageSmoothingEnabled = false;
