@@ -68,6 +68,15 @@
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
         ev.preventDefault(); M.saveToGallery(); return;
       }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'c') {
+        if (M.copySelection && M.copySelection()) { ev.preventDefault(); return; }
+      }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'x') {
+        if (M.cutSelection && M.cutSelection()) { ev.preventDefault(); return; }
+      }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'v') {
+        if (M.pasteFloat && M.pasteFloat()) { ev.preventDefault(); return; }
+      }
       if (ev.key === '[') { M.setBrush(M.brush - 1); return; }
       if (ev.key === ']') { M.setBrush(M.brush + 1); return; }
       if (ev.key === '?' || ev.key === '؟') { document.getElementById('btn-keys').click(); return; }

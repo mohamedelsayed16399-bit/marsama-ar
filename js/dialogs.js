@@ -816,6 +816,7 @@
 
   // لصق صورة من الحافظة في أي وقت (Ctrl+V) → حوار الاستيراد
   window.addEventListener('paste', ev => {
+    if (M._suppressImagePaste) { M._suppressImagePaste = false; return; } // لصق تحديد داخلي
     const t = ev.target;
     if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')) return;
     const items = ev.clipboardData && ev.clipboardData.items;
@@ -843,7 +844,9 @@
       ['Shift + تظليل', 'تغميق بدل التفتيح'],
       ['زر أيمن على اللوحة', 'التقاط لون سريع'],
       ['Ctrl + Z', 'تراجع'], ['Ctrl + Shift + Z أو Ctrl + Y', 'إعادة'],
-      ['Ctrl + S', 'حفظ في المعرض'], ['Ctrl + V', 'لصق صورة من الحافظة'],
+      ['Ctrl + S', 'حفظ في المعرض'],
+      ['Ctrl + C', 'نسخ التحديد'], ['Ctrl + X', 'قص التحديد'],
+      ['Ctrl + V', 'لصق التحديد المنسوخ (أو صورة من الحافظة)'],
       ['مسافة', 'تشغيل/إيقاف الحركة'],
       ['Delete', 'حذف المحدد'], ['Enter', 'تثبيت المحدد'], ['Esc', 'إلغاء التحديد'],
       ['عجلة الفأرة / قرصة', 'تكبير وتصغير'],

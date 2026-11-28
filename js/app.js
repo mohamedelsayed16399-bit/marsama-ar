@@ -418,6 +418,52 @@ window.M = (function () {
     clearOverlay();
     M.renderArt();
   };
+  // ---------- نسخ/قص/لصق التحديد ----------
+  M.selClipboard = null;
+  M.copySelection = function () {
+    if (M.selFloat) {
+      const buf = document.createElement('canvas');
+      buf.width = M.selFloat.canvas.width; buf.height = M.selFloat.canvas.height;
+      buf.getContext('2d').drawImage(M.selFloat.canvas, 0, 0);
+      M.selClipboard = buf;
+      M.toast('اتنسخ التحديد');
+      return true;
+    }
+    if (!M.sel) return false;
+    const s = M.state, l = M.layer(), r = M.sel;
+    const buf = document.createElement('canvas');
+    buf.width = r.x1 - r.x0 + 1; buf.height = r.y1 - r.y0 + 1;
+    buf.getContext('2d').drawImage(l.canvas, r.x0, r.y0, buf.width, buf.height, 0, 0, buf.width, buf.height);
+    M.selClipboard = buf;
+    M.toast('اتنسخ التحديد — Ctrl+V للصق');
+    return true;
+  };
+  M.cutSelection = function () {
+    if (!M.copySelection()) return false;
+    M.deleteSelection();
+    return true;
+  };
+  M.pasteFloat = function () {
+    if (!M.selClipboard) return false;
+    if (M.selFloat) M.commitFloat();
+    const s = M.state;
+    const buf = document.createElement('canvas');
+    buf.width = M.selClipboard.width; buf.height = M.selClipboard.height;
+    buf.getContext('2d').drawImage(M.selClipboard, 0, 0);
+    const x = Math.max(0, Math.min(s.w - buf.width, 2));
+    const y = Math.max(0, Math.min(s.h - buf.height, 2));
+    M.selFloat = {
+      canvas: buf, x, y, homeX: x, homeY: y,
+      before: M.layer().canvas.getContext('2d').getImageData(0, 0, s.w, s.h),
+    };
+    M.sel = null;
+    if (M.tool !== 'select') M.selectTool('select');
+    M._suppressImagePaste = true; // منع حوار استيراد الصورة لو الحافظة فيها صورة كمان
+    drawSelOverlay();
+    M.toast('اتلصق — حرّكه واضغط Enter للتثبيت');
+    return true;
+  };
+
   M.deleteSelection = function () {
     if (M.selFloat) { // حذف المحتوى العائم = قص بلا لصق
       M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: M.selFloat.before });
@@ -434,6 +480,7 @@ window.M = (function () {
 
   // ---------- إدخال المؤشر ----------
   let drawing = false, startPt = null, lastPt = null, strokeBefore = null, curPath = [], shiftDraw = false;
+  M._suppressImagePaste = false;
 
   // معاينة خط مستقيم أثناء الرسم الحر (Shift)
   function previewShiftLine(p) {
