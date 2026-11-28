@@ -25,6 +25,7 @@ window.M = (function () {
   M.ltr = t => '\u2066' + t + '\u2069'; // عزل الأرقام والرموز LTR عشان ماتتقلبش في النص العربي
   M.fillShape = false; // أشكال ممتلئة (مستطيل/بيضاوي) من شريط الخيارات
   M.showGrid = true;
+  M.gridStep = 1; // خطوة الخطوط الأقوى في الشبكة (بالبكسل)
   M.zoom = 16; // بكسل شاشة لكل بكسل رسم
   M.fps = 6;
   M.onion = false;
@@ -237,6 +238,13 @@ window.M = (function () {
       for (let x = 1; x < s.w; x++) { ctx.moveTo(x, 0); ctx.lineTo(x, s.h); }
       for (let y = 1; y < s.h; y++) { ctx.moveTo(0, y); ctx.lineTo(s.w, y); }
       ctx.stroke();
+      // خطوط أقوى كل خطوة شبكة (مفيدة للبلاطات 8×8 مثلًا) — عمود/صف بكسل مظلل عند كل حد
+      const step = M.gridStep || 1;
+      if (step > 1) {
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        for (let x = step; x < s.w; x += step) ctx.fillRect(x - 1, 0, 1, s.h);
+        for (let y = step; y < s.h; y += step) ctx.fillRect(0, y - 1, s.w, 1);
+      }
     }
     // خط المرآة
     if (M.mirror !== 'none') {

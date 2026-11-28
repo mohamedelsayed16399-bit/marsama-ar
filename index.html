@@ -96,6 +96,11 @@
       </div>
       <div class="stage-opts">
         <label class="chk"><input type="checkbox" id="opt-grid" checked> الشبكة</label>
+        <label class="chk" title="خطوة الشبكة: كل كام بكسل خط أقوى — مفيدة للبلاطات 8×8 مثلًا">خطوة
+          <select id="opt-gridstep" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:2px 4px;font-size:11px">
+            <option value="1" selected>1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="16">16</option>
+          </select>
+        </label>
         <label class="chk"><input type="checkbox" id="opt-perfect" checked> بكسل مثالي</label>
         <label class="chk" title="المستطيل والبيضاوي يترسموا ممتلئين بدل المحيط بس"><input type="checkbox" id="opt-fillshape"> أشكال ممتلئة</label>
         <label class="chk">مرآة:
