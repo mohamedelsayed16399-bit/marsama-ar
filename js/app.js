@@ -495,6 +495,7 @@ window.M = (function () {
       app: 'marsama', v: 1, name: s.name, w: s.w, h: s.h,
       activeFrame: s.activeFrame, activeLayer: s.activeLayer,
       paletteName: M.paletteName,
+      view: { grid: M.showGrid, gridStep: M.gridStep || 1, mirror: M.mirror || 'none', tol: M.fillTolerance || 0, fps: M.fps || 6 },
       frames: s.frames.map(f => ({
         name: f.name || '',
         delay: f.delay || 1,
@@ -526,6 +527,24 @@ window.M = (function () {
       })),
     };
     if (obj.paletteName && M.PALETTES[obj.paletteName]) M.setPalette(obj.paletteName);
+    // إعدادات العرض المحفوظة مع المشروع (الشبكة/خطوتها/المرآة/تسامح التعبئة/سرعة العرض)
+    if (obj.view) {
+      const v = obj.view;
+      M.showGrid = v.grid !== false;
+      M.gridStep = v.gridStep || 1;
+      if (v.mirror) M.mirror = v.mirror;
+      M.fillTolerance = v.tol || 0;
+      if (v.fps) M.fps = v.fps;
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setChk('opt-grid', M.showGrid);
+      setVal('opt-gridstep', String(M.gridStep));
+      setVal('opt-mirror', M.mirror);
+      setVal('opt-tol', String(M.fillTolerance));
+      setVal('anim-fps', String(M.fps));
+      const tl = document.getElementById('tol-label'); if (tl) tl.textContent = String(M.fillTolerance);
+      const fl = document.getElementById('fps-label'); if (fl) fl.textContent = String(M.fps);
+    }
     M.state = s;
     M.applyZoom();
   };
