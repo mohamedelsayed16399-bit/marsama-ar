@@ -1053,6 +1053,7 @@ window.M = (function () {
     if (M.renderFramesStrip) M.renderFramesStrip();
     if (M.renderLayersList) M.renderLayersList();
     M.pushRecent(M.color);
+    if (M.renderUsedColors) M.renderUsedColors();
     M.autosave();
   };
 

@@ -45,8 +45,34 @@
     $('fg-swatch').onclick = () => $('color-input').click();
   }
 
+  // ألوان مستخدمة في الطبقة الحالية — اضغط لاختيارها
+  M.renderUsedColors = function () {
+    const box = $('used-colors');
+    if (!box) return;
+    const s = M.state, ctx = M.layer().canvas.getContext('2d');
+    const d = ctx.getImageData(0, 0, s.w, s.h).data;
+    const freq = new Map();
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      const hex = '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
+      freq.set(hex, (freq.get(hex) || 0) + 1);
+    }
+    const top = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+    box.innerHTML = '';
+    top.forEach(([c, n]) => {
+      const b = document.createElement('button');
+      b.className = 'swatch' + (c === M.color.toLowerCase() ? ' active' : '');
+      b.style.background = c; b.title = c + ' (' + n + ' بكسل)';
+      b.onclick = () => M.setColor(c);
+      box.appendChild(b);
+    });
+    if (!top.length) box.innerHTML = '<span class="muted">الطبقة فاضية</span>';
+  };
+  M.refreshUsedColors = M.renderUsedColors;
+
   // ---------- قائمة الطبقات ----------
   M.renderLayersList = function () {
+    setTimeout(() => M.renderUsedColors && M.renderUsedColors(), 0);
     const list = $('layers-list');
     const f = M.frame();
     list.innerHTML = '';
