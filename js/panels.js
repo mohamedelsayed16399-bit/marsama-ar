@@ -415,6 +415,7 @@
   }
   M.selectTool = function (t) {
     if (t !== 'select' && M.tool === 'select') M.leaveSelect();
+    if (M.cancelCurve) M.cancelCurve();
     M.tool = t;
     document.querySelectorAll('#toolbar .tool[data-tool]').forEach(b =>
       b.classList.toggle('active', b.dataset.tool === t));

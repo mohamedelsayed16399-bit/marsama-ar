@@ -55,7 +55,7 @@
   }
 
   function shortcuts() {
-    const map = { b: 'pencil', e: 'eraser', l: 'line', r: 'rect', o: 'ellipse', g: 'fill', i: 'picker', s: 'spray', d: 'shade', m: 'select', x: 'text', n: 'dither', a: 'gradient', w: 'wand' };
+    const map = { b: 'pencil', e: 'eraser', l: 'line', r: 'rect', o: 'ellipse', g: 'fill', i: 'picker', s: 'spray', d: 'shade', m: 'select', x: 'text', n: 'dither', a: 'gradient', w: 'wand', c: 'curve' };
     document.addEventListener('keydown', ev => {
       const tag = (ev.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
@@ -116,7 +116,7 @@
       if (ev.key === ' ') { ev.preventDefault(); M.togglePlay(); }
       if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); M.deleteSelection(); }
       if (ev.key === 'Enter' && M.selFloat) { ev.preventDefault(); M.commitFloat(); }
-      if (ev.key === 'Escape') { M.cancelFloat(); M.sel = null; }
+      if (ev.key === 'Escape') { if (M.cancelCurve) M.cancelCurve(); M.cancelFloat(); M.sel = null; }
     });
   }
 

@@ -825,6 +825,48 @@ window.M = (function () {
 
   // ---------- إدخال المؤشر ----------
   let drawing = false, startPt = null, lastPt = null, strokeBefore = null, curPath = [], shiftDraw = false;
+  let curve = null; // المرحلة التانية من أداة المنحنى: {ax, ay, bx, by, before}
+
+  // نقاط منحنى بيزيه تربيعي من A عبر نقطة التحكم C إلى B، متصلة بلا فجوات
+  function bezierPoints(ax, ay, cx, cy, bx, by) {
+    const dist = Math.abs(bx - ax) + Math.abs(by - ay) + Math.abs(cx - ax) + Math.abs(cy - ay);
+    const steps = Math.max(24, dist * 2);
+    const pts = [], set = new Set();
+    let prev = null;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, u = 1 - t;
+      const x = Math.round(u * u * ax + 2 * u * t * cx + t * t * bx);
+      const y = Math.round(u * u * ay + 2 * u * t * cy + t * t * by);
+      if (prev && (prev[0] !== x || prev[1] !== y)) {
+        linePoints(prev[0], prev[1], x, y).forEach(([lx, ly]) => {
+          const k = lx + ',' + ly;
+          if (!set.has(k)) { set.add(k); pts.push([lx, ly]); }
+        });
+      } else if (!prev) {
+        const k = x + ',' + y;
+        if (!set.has(k)) { set.add(k); pts.push([x, y]); }
+      }
+      prev = [x, y];
+    }
+    return pts;
+  }
+
+  function previewCurve(cp) { // معاينة حية أثناء اختيار نقطة التحكم
+    clearOverlay();
+    const ctx = over().getContext('2d');
+    ctx.save();
+    ctx.globalAlpha = 0.75;
+    bezierPoints(curve.ax, curve.ay, cp.x, cp.y, curve.bx, curve.by).forEach(([x, y]) =>
+      mirrorPoints(x, y).forEach(([mx, my]) => putPixel(ctx, mx, my, M.color, M.brush)));
+    ctx.restore();
+  }
+
+  M.cancelCurve = function () {
+    if (!curve) return false;
+    curve = null; clearOverlay();
+    M.toast('اتلغى المنحنى');
+    return true;
+  };
   M._suppressImagePaste = false;
 
   // معاينة خط مستقيم أثناء الرسم الحر (Shift)
@@ -914,7 +956,7 @@ window.M = (function () {
       return;
     }
     const pts = [];
-    if (M.tool === 'line') {
+    if (M.tool === 'line' || M.tool === 'curve') {
       linePoints(startPt.x, startPt.y, p.x, p.y).forEach(([x, y]) => pts.push([x, y]));
     } else if (M.tool === 'rect' || M.tool === 'ellipse') {
       shapePts(M.tool, startPt.x, startPt.y, p.x, p.y).forEach(([x, y]) => pts.push([x, y]));
@@ -1003,6 +1045,22 @@ window.M = (function () {
         selDragging = true; startPt = p; lastPt = p; M.sel = null; clearOverlay();
         return;
       }
+      if (M.tool === 'curve') {
+        if (curve) { // الضغطة التانية: تثبيت نقطة التحكم ورسم المنحنى
+          const ctx = M.layer().canvas.getContext('2d');
+          bezierPoints(curve.ax, curve.ay, p.x, p.y, curve.bx, curve.by).forEach(([x, y]) =>
+            mirrorPoints(x, y).forEach(([mx, my]) => putPixel(ctx, mx, my, M.color, M.brush)));
+          M.pushUndo({ label: 'منحنى', type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: curve.before });
+          curve = null;
+          clearOverlay();
+          M.renderArt(); M.afterStroke();
+          M.toast('اترسم المنحنى');
+          return;
+        }
+        drawing = true; startPt = p; lastPt = p;
+        strokeBefore = snapshotLayer();
+        return;
+      }
       drawing = true; startPt = p; lastPt = p; curPath = [[p.x, p.y]];
       strokeBefore = snapshotLayer();
       M._shadeDir = ev.shiftKey ? -26 : 22;
@@ -1048,10 +1106,15 @@ window.M = (function () {
         lastPt = p;
         return;
       }
+      if (M.tool === 'curve' && curve) { // مرحلة نقطة التحكم: معاينة حية من غير زرار
+        previewCurve(p);
+        lastPt = p;
+        return;
+      }
       if (!drawing) return;
       if (shiftDraw) { previewShiftLine(p); lastPt = p; return; }
       if (p.x === lastPt.x && p.y === lastPt.y && M.tool !== 'spray') return;
-      if (M.tool === 'line' || M.tool === 'rect' || M.tool === 'ellipse' || M.tool === 'gradient') {
+      if (M.tool === 'line' || M.tool === 'rect' || M.tool === 'ellipse' || M.tool === 'gradient' || M.tool === 'curve') {
         previewShape(p);
       } else {
         const ctx = M.layer().canvas.getContext('2d');
@@ -1074,6 +1137,13 @@ window.M = (function () {
       if (!drawing) return;
       drawing = false;
       const p = lastPt;
+      if (M.tool === 'curve') { // أول سحبة: ثبّت الطرفين واستنى نقطة التحكم
+        curve = { ax: startPt.x, ay: startPt.y, bx: p.x, by: p.y, before: strokeBefore };
+        strokeBefore = null;
+        M.renderArt();
+        M.toast('حرّك المؤشر واضغط نقطة التحكم عشان تثني المنحنى — Esc للإلغاء');
+        return;
+      }
       if (shiftDraw) {
         const ctx = M.layer().canvas.getContext('2d');
         linePoints(startPt.x, startPt.y, p.x, p.y).forEach(([x, y]) =>
