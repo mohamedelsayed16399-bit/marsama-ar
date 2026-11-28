@@ -363,6 +363,7 @@
         <button class="export-item" id="tl-flipy"><span class="ei">↕</span><span class="et"><b>قلب الطبقة رأسيًا</b><span>مرآة فوق/تحت</span></span></button>
         <button class="export-item" id="tl-rot"><span class="ei">⟳</span><span class="et"><b>تدوير الطبقة 90°</b><span>اللوحة لازم تكون مربعة عشان الشكل يفضل مظبوط</span></span></button>
         <button class="export-item" id="tl-replace"><span class="ei">🎨</span><span class="et"><b>استبدال لون</b><span>غيّر كل بكسل من لون للون الحالي في الطبقة</span></span></button>
+        <button class="export-item" id="tl-history"><span class="ei">🕘</span><span class="et"><b>سجل التراجع</b><span>كل خطواتك الأخيرة — ارجع لأي نقطة بضغطة</span></span></button>
         <button class="export-item" id="tl-trim"><span class="ei">✂</span><span class="et"><b>اقتصاص حول الرسم</b><span>يشيل الحواف الفاضية ويصغّر اللوحة على قد المحتوى — لكل الفريمات والطبقات</span></span></button>
         <button class="export-item" id="tl-clear"><span class="ei">🧹</span><span class="et"><b>مسح الطبقة الحالية</b><span>يمسح كل اللي على الطبقة (يتحفظ في التراجع)</span></span></button>
         <button class="export-item" id="tl-grad"><span class="ei">🌈</span><span class="et"><b>لون التدرج الثاني</b><span>التدرج (A) يمتد من لونك الحالي لهذا اللون</span></span></button>
@@ -445,6 +446,27 @@
       M.sel = null; M.fitZoom(); M.renderAll();
       closeModal();
       M.toast('اتقصّت اللوحة على ' + nw + '×' + nh + ' — Ctrl+Z للتراجع');
+    };
+    $('tl-history').onclick = () => {
+      const label = e => e.type === 'project' ? '🏗 تغيير هيكلي (حجم/طبقات/فريمات)'
+        : e.type === 'pixels' ? '🖌 رسم/تعديل بكسلات' : '• ' + e.type;
+      const rows = M.undoStack.map((e, i) =>
+        `<button class="export-item hist-row" data-i="${i}"><span class="ei">${i + 1}</span><span class="et"><b>${label(e)}</b></span></button>`).reverse().join('');
+      openModal(`
+        <h2>🕘 سجل التراجع</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:8px">${M.undoStack.length ? 'الأحدث فوق — اضغط أي خطوة للرجوع لما قبلها' : 'لا توجد خطوات بعد — ارسم حاجة الأول'}</p>
+        <div class="export-list" style="max-height:320px;overflow:auto">${rows}</div>
+        <div class="mbtns"><button class="mbtn" id="hist-close">إغلاق</button></div>`);
+      $('hist-close').onclick = closeModal;
+      document.querySelectorAll('.hist-row').forEach(b => {
+        b.onclick = () => {
+          const target = +b.dataset.i; // ارجع حتى يصير طول المكدس = target
+          let n = 0;
+          while (M.undoStack.length > target && n < 100) { M.undo(); n++; }
+          closeModal();
+          M.toast('رجعنا ' + n + ' خطوة');
+        };
+      });
     };
     $('tl-clear').onclick = () => {
       const s = M.state, ctx = M.layer().canvas.getContext('2d');
