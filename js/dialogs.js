@@ -23,13 +23,13 @@
   }
   M.download = download;
 
-  function flatCanvas(fi, scale, transparent) {
+  function flatCanvas(fi, scale, transparent, bgColor) {
     const s = M.state;
     const c = document.createElement('canvas');
     c.width = s.w * scale; c.height = s.h * scale;
     const ctx = c.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    if (!transparent) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+    if (!transparent) { ctx.fillStyle = bgColor || '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
     const tmp = document.createElement('canvas');
     tmp.width = s.w; tmp.height = s.h;
     M.flatten(tmp.getContext('2d'), fi, true);
@@ -849,7 +849,7 @@
     const scaleRow = $('ex-scale').closest('.mrow');
     const bgRow = document.createElement('div');
     bgRow.className = 'mrow';
-    bgRow.innerHTML = '<label class="chk"><input type="checkbox" id="ex-bg"> خلفية بيضاء للـ GIF (بدل الشفافية)</label>';
+    bgRow.innerHTML = '<label class="chk"><input type="checkbox" id="ex-bg"> خلفية للـ GIF (بدل الشفافية):</label> <input type="color" id="ex-bg-color" value="#ffffff" style="width:44px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--bg3);padding:2px">';
     scaleRow.after(bgRow);
     $('ex-png').onclick = () => {
       flatCanvas(M.state.activeFrame, scale(), true).toBlob(b => {
@@ -878,9 +878,10 @@
         workerScript: 'js/gif.worker.js',
         transparent: document.getElementById('ex-bg') && document.getElementById('ex-bg').checked ? null : 0x000000,
       });
-      const bgWhite = document.getElementById('ex-bg') && document.getElementById('ex-bg').checked;
+      const bgOn = document.getElementById('ex-bg') && document.getElementById('ex-bg').checked;
+      const bgCol = (document.getElementById('ex-bg-color') || {}).value || '#ffffff';
       s.frames.forEach((f, i) => {
-        gif.addFrame(flatCanvas(i, sc, !bgWhite), { delay: Math.round(1000 / M.fps * (f.delay || 1)), copy: true });
+        gif.addFrame(flatCanvas(i, sc, !bgOn, bgCol), { delay: Math.round(1000 / M.fps * (f.delay || 1)), copy: true });
       });
       gif.on('progress', p => {
         const pct = Math.round(p * 100) + '%';
