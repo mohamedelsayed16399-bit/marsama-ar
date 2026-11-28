@@ -157,7 +157,12 @@
   // مدة الحركة الكلية بالثواني
   M.updateAnimDur = function () {
     const el = $('anim-dur');
-    if (el && M.state) el.textContent = '⏱ ' + (M.state.frames.length / M.fps).toFixed(1) + ' ث';
+    if (el && M.state) {
+      const total = M.state.frames.reduce((a, f) => a + (f.delay || 1), 0);
+      el.textContent = '⏱ ' + (total / M.fps).toFixed(1) + ' ث';
+    }
+    const fd = $('fd-val');
+    if (fd && M.state) fd.textContent = (M.frame().delay || 1) + '×';
   };
   M.renderFramesStrip = function () {
     const strip = $('frames-strip');
@@ -178,6 +183,13 @@
       const num = document.createElement('span');
       num.className = 'fnum'; num.textContent = i + 1;
       t.append(c, num);
+      if ((f.delay || 1) > 1) {
+        const bd = document.createElement('span');
+        bd.className = 'fnum'; bd.style.right = 'auto'; bd.style.left = '2px';
+        bd.textContent = '⏱' + f.delay;
+        bd.title = 'مدة الفريم: ' + f.delay + '×';
+        t.appendChild(bd);
+      }
       t.onclick = () => { M.state.activeFrame = i; M.state.activeLayer = Math.min(s.activeLayer, f.layers.length - 1); M.renderAll(); };
       strip.appendChild(t);
     });
@@ -205,7 +217,7 @@
         nl.canvas.getContext('2d').drawImage(l.canvas, 0, 0);
         return nl;
       });
-      s.frames.splice(s.activeFrame + 1, 0, { layers });
+      s.frames.splice(s.activeFrame + 1, 0, { layers, delay: src.delay || 1 });
       s.activeFrame++;
       M.renderAll();
     };
@@ -227,6 +239,14 @@
       s.activeFrame = j;
       M.renderAll();
     }
+    const setDelay = d => {
+      const f = M.frame();
+      f.delay = Math.max(1, Math.min(8, (f.delay || 1) + d));
+      M.renderFramesStrip();
+      M.autosave();
+    };
+    $('fd-dec').onclick = () => setDelay(-1);
+    $('fd-inc').onclick = () => setDelay(1);
     $('anim-play').onclick = () => M.togglePlay();
     $('anim-fps').oninput = ev => {
       M.fps = +ev.target.value;

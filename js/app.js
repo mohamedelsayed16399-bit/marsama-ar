@@ -322,6 +322,7 @@ window.M = (function () {
       activeFrame: s.activeFrame, activeLayer: s.activeLayer,
       paletteName: M.paletteName,
       frames: s.frames.map(f => ({
+        delay: f.delay || 1,
         layers: f.layers.map(l => ({
           name: l.name, visible: l.visible, opacity: l.opacity,
           data: l.canvas.toDataURL('image/png'),
@@ -335,6 +336,7 @@ window.M = (function () {
       name: obj.name || 'بدون عنوان', w: obj.w, h: obj.h,
       activeFrame: obj.activeFrame || 0, activeLayer: obj.activeLayer || 0,
       frames: obj.frames.map(f => ({
+        delay: f.delay || 1,
         layers: f.layers.map(l => {
           const nl = M.makeLayer(l.name, obj.w, obj.h);
           nl.visible = l.visible !== false; nl.opacity = l.opacity == null ? 100 : l.opacity;
@@ -789,6 +791,7 @@ window.M = (function () {
       const ctx = pc.getContext('2d');
       ctx.imageSmoothingEnabled = false;
       M.flatten(ctx, M._playIdx, true);
+      const held = s.frames[M._playIdx].delay || 1; // مدة عرض الفريم الحالي
       if (M.pingpong) {
         M._playIdx += M._playDir;
         if (M._playIdx >= n) { M._playIdx = n - 2; M._playDir = -1; }
@@ -796,9 +799,9 @@ window.M = (function () {
       } else {
         M._playIdx = (M._playIdx + 1) % n;
       }
+      M._playTimer = setTimeout(step, (1000 / M.fps) * held);
     };
     step();
-    M._playTimer = setInterval(step, 1000 / M.fps);
   };
 
   return M;

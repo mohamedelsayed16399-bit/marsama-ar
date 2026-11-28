@@ -660,7 +660,7 @@
       });
       const bgWhite = document.getElementById('ex-bg') && document.getElementById('ex-bg').checked;
       s.frames.forEach((f, i) => {
-        gif.addFrame(flatCanvas(i, sc, !bgWhite), { delay: Math.round(1000 / M.fps), copy: true });
+        gif.addFrame(flatCanvas(i, sc, !bgWhite), { delay: Math.round(1000 / M.fps * (f.delay || 1)), copy: true });
       });
       gif.on('progress', p => {
         const pct = Math.round(p * 100) + '%';
@@ -704,7 +704,7 @@
             ctx.clearRect(0, 0, c.width, c.height);
             ctx.drawImage(flatCanvas(i, sc, true), 0, 0);
             if (track.requestFrame) track.requestFrame();
-            await new Promise(r => setTimeout(r, delay));
+            await new Promise(r => setTimeout(r, delay * (s.frames[i].delay || 1)));
           }
         }
         rec.stop();
