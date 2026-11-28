@@ -41,6 +41,19 @@
       M.saveCustomPalette();
       M.toast('أُضيف اللون للوحة المخصصة');
     };
+    $('palette-ramp').onclick = () => {
+      if (!M.PALETTES['مخصصة']) M.PALETTES['مخصصة'] = [];
+      const steps = [-40, -20, 0, 20, 40];
+      let added = 0;
+      steps.forEach(a => {
+        const c = M.shadeHex(M.color, a);
+        if (!M.PALETTES['مخصصة'].includes(c)) { M.PALETTES['مخصصة'].push(c); added++; }
+      });
+      M.setPalette('مخصصة');
+      M.rebuildPaletteSelect('مخصصة');
+      M.saveCustomPalette();
+      M.toast(added ? 'أُضيفت ' + added + ' درجات للوحة المخصصة' : 'الدرجات موجودة بالفعل');
+    };
     $('color-input').oninput = ev => { M.setColor(ev.target.value); M.pushRecent(ev.target.value); };
     $('fg-swatch').onclick = () => $('color-input').click();
   }
