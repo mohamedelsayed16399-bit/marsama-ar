@@ -96,6 +96,21 @@ input, select { font-family: inherit; }
 #ref-image { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; z-index: 0; pointer-events: none; }
 #overlay-canvas { z-index: 4; cursor: crosshair; }
 
+#float-bar {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 6px; z-index: 30;
+  background: var(--panel, #1e1e2e); border: 1px solid rgba(255,255,255,.15);
+  border-radius: 999px; padding: 4px 8px; box-shadow: 0 4px 14px rgba(0,0,0,.35);
+}
+#float-bar[hidden] { display: none; }
+#float-bar button {
+  border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06);
+  color: inherit; border-radius: 999px; padding: 3px 10px; font-size: 13px;
+  cursor: pointer; font-family: inherit;
+}
+#float-bar button:hover { background: rgba(255,255,255,.16); }
+#float-bar .fb-ok { background: rgba(60,180,90,.25); border-color: rgba(60,180,90,.5); }
+#float-bar .fb-no { background: rgba(220,70,70,.22); border-color: rgba(220,70,70,.5); }
 #stage-footer {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 6px 12px; background: var(--bg2); border-top: 1px solid var(--line);

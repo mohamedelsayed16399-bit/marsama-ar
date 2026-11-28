@@ -309,6 +309,14 @@
       btn.onclick = () => M.selectTool(btn.dataset.tool);
     });
     $('btn-undo').onclick = () => M.undo();
+    const fb = (id, fn) => { const b = $(id); if (b) b.onclick = ev => { ev.preventDefault(); fn(); }; };
+    fb('fb-stamp', () => M.stampFloat());
+    fb('fb-flipx', () => M.flipFloat('x'));
+    fb('fb-flipy', () => M.flipFloat('y'));
+    fb('fb-rot', () => M.flipFloat('rot'));
+    fb('fb-commit', () => M.commitFloat());
+    fb('fb-cancel', () => { M.cancelFloat(); M.sel = null; });
+
     $('btn-redo').onclick = () => M.redo();
   }
   M.selectTool = function (t) {

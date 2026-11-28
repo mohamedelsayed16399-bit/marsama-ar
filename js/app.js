@@ -173,6 +173,8 @@ window.M = (function () {
     const ctx = art().getContext('2d');
     ctx.imageSmoothingEnabled = false;
     M.flatten(ctx, M.state.activeFrame);
+    const fb = document.getElementById('float-bar');
+    if (fb) fb.hidden = !M.selFloat;
   };
 
   M.renderGrid = function () {
@@ -573,6 +575,7 @@ window.M = (function () {
     M.sel = null;
     if (M.tool !== 'select') M.selectTool('select');
     M._suppressImagePaste = true; // منع حوار استيراد الصورة لو الحافظة فيها صورة كمان
+    M.renderArt();
     drawSelOverlay();
     M.toast('اتلصق — حرّكه واضغط Enter للتثبيت');
     return true;
@@ -713,6 +716,7 @@ window.M = (function () {
     };
     M.sel = null;
     if (M.tool !== 'select') M.selectTool('select');
+    M.renderArt();
     drawSelOverlay();
     M.toast('حرّك النص واضغط Enter للتثبيت');
     return true;
