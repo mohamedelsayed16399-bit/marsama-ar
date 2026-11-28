@@ -551,6 +551,54 @@ window.M = (function () {
     return true;
   };
 
+  // ---------- العصا السحرية: تحديد كل بكسلات نفس اللون ----------
+  M.wandPick = function (p) {
+    if (M.selFloat) M.commitFloat();
+    const s = M.state, l = M.layer(), ctx = l.canvas.getContext('2d');
+    if (p.x < 0 || p.y < 0 || p.x >= s.w || p.y >= s.h) return;
+    const before = ctx.getImageData(0, 0, s.w, s.h);
+    const img = ctx.getImageData(0, 0, s.w, s.h);
+    const d = img.data;
+    const i0 = (p.y * s.w + p.x) * 4;
+    const r0 = d[i0], g0 = d[i0 + 1], b0 = d[i0 + 2], a0 = d[i0 + 3];
+    if (a0 === 0) { M.toast('لا يوجد لون هنا — اضغط على بكسل مرسوم'); return; }
+    let x0 = s.w, y0 = s.h, x1 = -1, y1 = -1, count = 0;
+    for (let y = 0; y < s.h; y++) {
+      for (let x = 0; x < s.w; x++) {
+        const i = (y * s.w + x) * 4;
+        if (d[i] === r0 && d[i + 1] === g0 && d[i + 2] === b0 && d[i + 3] === a0) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x;
+          if (y < y0) y0 = y; if (y > y1) y1 = y;
+          count++;
+        }
+      }
+    }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    const buf = document.createElement('canvas');
+    buf.width = bw; buf.height = bh;
+    const bctx = buf.getContext('2d');
+    const bimg = bctx.createImageData(bw, bh);
+    const bd = bimg.data;
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const i = (y * s.w + x) * 4;
+        if (d[i] === r0 && d[i + 1] === g0 && d[i + 2] === b0 && d[i + 3] === a0) {
+          const j = ((y - y0) * bw + (x - x0)) * 4;
+          bd[j] = d[i]; bd[j + 1] = d[i + 1]; bd[j + 2] = d[i + 2]; bd[j + 3] = d[i + 3];
+          d[i + 3] = 0; // يتشال من الطبقة لحد ما يتثبت
+        }
+      }
+    }
+    bctx.putImageData(bimg, 0, 0);
+    ctx.putImageData(img, 0, 0);
+    M.selFloat = { canvas: buf, x: x0, y: y0, homeX: x0, homeY: y0, before };
+    M.sel = null;
+    if (M.tool !== 'select') M.selectTool('select');
+    drawSelOverlay();
+    M.renderArt();
+    M.toast(`العصا السحرية حددت ${count} بكسل من نفس اللون — حرّكها أو Enter للتثبيت`);
+  };
+
   // نقل وتكبير التحديد العائم بالأسهم و +/-
   M.nudgeFloat = function (dx, dy, big) {
     const f = M.selFloat; if (!f) return false;
@@ -817,6 +865,10 @@ window.M = (function () {
       if (M.tool === 'text') {
         if (M.selFloat) M.commitFloat();
         if (M.textDialog) M.textDialog(p.x, p.y);
+        return;
+      }
+      if (M.tool === 'wand') {
+        M.wandPick(p);
         return;
       }
       if (M.tool === 'select') {
