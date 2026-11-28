@@ -355,6 +355,24 @@ window.M = (function () {
     ctx.putImageData(img, 0, 0);
   }
 
+  function replaceColorAll(ctx, sx, sy, color) { // استبدال شامل بلمسة Alt
+    const s = M.state, w = s.w, h = s.h;
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    const i0 = (sy * w + sx) * 4;
+    const tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2], ta = d[i0 + 3];
+    const [fr, fg, fb] = hexToRgb(color);
+    if (tr === fr && tg === fg && tb === fb && ta === 255) return 0;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] === tr && d[i + 1] === tg && d[i + 2] === tb && d[i + 3] === ta) {
+        d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255; n++;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return n;
+  }
+
   // ---------- التراجع والإعادة ----------
   M.undoStack = []; M.redoStack = [];
   function snapshotLayer() {
@@ -924,7 +942,13 @@ window.M = (function () {
           M.renderArt();
         }
       } else if (M.tool === 'fill') {
-        floodFill(M.layer().canvas.getContext('2d'), p.x, p.y, M.color);
+        const fctx = M.layer().canvas.getContext('2d');
+        if (ev.altKey) {
+          const n = replaceColorAll(fctx, p.x, p.y, M.color);
+          if (n) M.toast('استُبدل ' + n + ' بكسل في الطبقة كلها');
+        } else {
+          floodFill(fctx, p.x, p.y, M.color);
+        }
         M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: strokeBefore });
         drawing = false;
         M.renderArt(); M.afterStroke();
