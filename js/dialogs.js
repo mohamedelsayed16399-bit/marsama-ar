@@ -181,6 +181,35 @@
       ctx.fillStyle = '#0099db';
       ctx.fillRect(0, 0, 2, 2); ctx.fillRect(14, 0, 2, 2); ctx.fillRect(0, 14, 2, 2); ctx.fillRect(14, 14, 2, 2);
     }},
+    { name: 'نار مخيم (٤ فريمات)', w: 24, h: 24, frames: 4, draw: (ctx, fi) => {
+      ctx.fillStyle = '#566c86'; ctx.fillRect(0, 22, 24, 2);                    // أرض
+      ctx.fillStyle = '#7a5c3e';                                              // جذوع متقاطعة
+      ctx.fillRect(6, 19, 12, 2); ctx.fillRect(8, 21, 9, 2);
+      ctx.fillStyle = '#5d4037'; ctx.fillRect(5, 20, 3, 2); ctx.fillRect(16, 18, 3, 2);
+      const fh = [8, 10, 7, 9][fi % 4];                                       // ارتفاع اللهب
+      const fx = [0, 1, -1, 0][fi % 4];                                       // ميل اللهب
+      ctx.fillStyle = '#f77622'; ctx.fillRect(9 + fx, 19 - fh, 6, fh);        // لهب خارجي
+      ctx.fillStyle = '#feae34'; ctx.fillRect(10 - fx, 19 - fh + 3, 4, fh - 4); // لهب وسط
+      ctx.fillStyle = '#fee761'; ctx.fillRect(11 + fx, 19 - fh + 5, 2, 3);    // قلب اللهب
+      // شرر يطلع
+      ctx.fillStyle = '#fee761';
+      const sparks = [[7, 9], [17, 7], [13, 5], [9, 4]];
+      const [sx, sy] = sparks[fi % 4];
+      ctx.fillRect(sx, sy, 1, 1); ctx.fillRect(24 - sx, sy + 3, 1, 1);
+    }},
+    { name: 'مطر (٤ فريمات)', w: 24, h: 24, frames: 4, draw: (ctx, fi) => {
+      ctx.fillStyle = '#1a1c2c'; ctx.fillRect(0, 0, 24, 24);                  // سماء ليل
+      ctx.fillStyle = '#fee761'; ctx.fillRect(19, 2, 2, 2);                   // قمر
+      ctx.fillStyle = '#566c86'; ctx.fillRect(4, 4, 15, 4); ctx.fillRect(7, 3, 9, 2); // سحابة
+      ctx.fillStyle = '#41a6f6';                                              // قطرات مطر
+      for (let k = 0; k < 5; k++) {
+        const x = 4 + k * 4 + (k % 2);
+        const y = 10 + ((k * 3 + fi * 3) % 11);
+        ctx.fillRect(x, y, 1, 3);
+      }
+      ctx.fillStyle = '#124e89'; ctx.fillRect(0, 21, 24, 3);                  // بركة
+      ctx.fillStyle = '#41a6f6'; ctx.fillRect(2 + (fi * 6) % 18, 22, 4, 1);   // لمعة البركة
+    }},
     { name: 'هرم وشمس', w: 32, h: 32, draw: ctx => {
       ctx.fillStyle = '#0d3b66'; ctx.fillRect(0, 0, 32, 32);
       ctx.fillStyle = '#fee761'; ctx.fillRect(22, 4, 6, 6);
@@ -563,6 +592,7 @@
         <button class="export-item" id="ex-png"><span class="ei">🖼</span><span class="et"><b>صورة PNG</b><span>الفريم الحالي بجودة كاملة وخلفية شفافة</span></span></button>
         <button class="export-item" id="ex-sheet"><span class="ei">🎞</span><span class="et"><b>ورقة سبرايتات PNG</b><span>كل الفريمات في صورة واحدة بجانب بعض</span></span></button>
         <button class="export-item" id="ex-gif"><span class="ei">✨</span><span class="et"><b>صورة متحركة GIF</b><span>كل الفريمات كحركة — مثالية للمشاركة</span></span></button>
+        <button class="export-item" id="ex-video"><span class="ei">🎬</span><span class="et"><b>فيديو WebM</b><span>حركتك كفيديو حقيقي بجودة عالية — مثالي لتويتر والريلز</span></span></button>
         <button class="export-item" id="ex-json"><span class="ei">📦</span><span class="et"><b>ملف مشروع</b><span>احتفظ بكل الطبقات والفريمات وارجع له لاحقًا</span></span></button>
       </div>
       <div class="progress-wrap hidden" id="ex-progress">
@@ -620,6 +650,48 @@
         M.toast('نزّلت الصورة المتحركة');
       });
       gif.render();
+    };
+    $('ex-video').onclick = async () => {
+      if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
+        M.toast('متصفحك لا يدعم تسجيل الفيديو — جرّب كروم أو إيدج'); return;
+      }
+      const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+        .find(m => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } });
+      if (!mime) { M.toast('متصفحك لا يدعم تسجيل الفيديو'); return; }
+      const s = M.state, sc = scale();
+      const c = document.createElement('canvas');
+      c.width = s.w * sc; c.height = s.h * sc;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const stream = c.captureStream(0);
+      const track = stream.getVideoTracks()[0];
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 });
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const stopped = new Promise(res => { rec.onstop = res; });
+      const btn = $('ex-video');
+      btn.disabled = true; btn.style.opacity = '0.5';
+      M.toast('جارٍ تسجيل الفيديو…');
+      try {
+        rec.start();
+        const delay = 1000 / M.fps;
+        // دورتان كاملتان عشان الفيديو يطلع ناعم ويكفي زمن التسجيل
+        for (let cycle = 0; cycle < 2; cycle++) {
+          for (let i = 0; i < s.frames.length; i++) {
+            ctx.clearRect(0, 0, c.width, c.height);
+            ctx.drawImage(flatCanvas(i, sc, true), 0, 0);
+            if (track.requestFrame) track.requestFrame();
+            await new Promise(r => setTimeout(r, delay));
+          }
+        }
+        rec.stop();
+        await stopped;
+        download(new Blob(chunks, { type: 'video/webm' }), s.name + '.webm');
+        M.toast('نزّل الفيديو');
+      } catch (err) {
+        M.toast('حصلت مشكلة أثناء تسجيل الفيديو');
+      }
+      btn.disabled = false; btn.style.opacity = '';
     };
     $('ex-json').onclick = () => {
       const blob = new Blob([JSON.stringify(M.serialize())], { type: 'application/json' });
