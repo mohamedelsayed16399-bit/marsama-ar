@@ -23,6 +23,7 @@ window.M = (function () {
   M.tile = false;
   M.perfect = true;
   M.ltr = t => '\u2066' + t + '\u2069'; // عزل الأرقام والرموز LTR عشان ماتتقلبش في النص العربي
+  M.fillShape = false; // أشكال ممتلئة (مستطيل/بيضاوي) من شريط الخيارات
   M.showGrid = true;
   M.zoom = 16; // بكسل شاشة لكل بكسل رسم
   M.fps = 6;
@@ -853,6 +854,44 @@ window.M = (function () {
     over().getContext('2d').clearRect(0, 0, s.w, s.h);
   }
 
+  // نقاط المستطيل/البيضاوي — محيط أو ممتلئ حسب M.fillShape
+  function shapePts(tool, sx, sy, px, py) {
+    const pts = [];
+    const x0 = Math.min(sx, px), x1 = Math.max(sx, px);
+    const y0 = Math.min(sy, py), y1 = Math.max(sy, py);
+    if (tool === 'rect') {
+      if (M.fillShape) {
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) pts.push([x, y]);
+      } else {
+        for (let x = x0; x <= x1; x++) { pts.push([x, y0], [x, y1]); }
+        for (let y = y0; y <= y1; y++) { pts.push([x0, y], [x1, y]); }
+      }
+      return pts;
+    }
+    const rx = (x1 - x0) / 2, ry = (y1 - y0) / 2, cx = x0 + rx, cy = y0 + ry;
+    if (M.fillShape) {
+      if (rx < 0.5 || ry < 0.5) { // بيضاوي رفيع جدًا: املأ المستطيل
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) pts.push([x, y]);
+        return pts;
+      }
+      for (let y = y0; y <= y1; y++) {
+        const t = (y - cy) / ry;
+        const w = rx * Math.sqrt(Math.max(0, 1 - t * t));
+        for (let x = Math.ceil(cx - w); x <= Math.floor(cx + w); x++) pts.push([x, y]);
+      }
+      return pts;
+    }
+    const steps = Math.max(24, (x1 - x0 + y1 - y0) * 2);
+    const set = new Set();
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      const x = Math.round(cx + rx * Math.cos(a)), y = Math.round(cy + ry * Math.sin(a));
+      const k = x + ',' + y;
+      if (!set.has(k)) { set.add(k); pts.push([x, y]); }
+    }
+    return pts;
+  }
+
   function previewShape(p) {
     clearOverlay();
     if (!p) return;
@@ -878,22 +917,7 @@ window.M = (function () {
     if (M.tool === 'line') {
       linePoints(startPt.x, startPt.y, p.x, p.y).forEach(([x, y]) => pts.push([x, y]));
     } else if (M.tool === 'rect' || M.tool === 'ellipse') {
-      const x0 = Math.min(startPt.x, p.x), x1 = Math.max(startPt.x, p.x);
-      const y0 = Math.min(startPt.y, p.y), y1 = Math.max(startPt.y, p.y);
-      if (M.tool === 'rect') {
-        for (let x = x0; x <= x1; x++) { pts.push([x, y0], [x, y1]); }
-        for (let y = y0; y <= y1; y++) { pts.push([x0, y], [x1, y]); }
-      } else {
-        const rx = (x1 - x0) / 2, ry = (y1 - y0) / 2, cx = x0 + rx, cy = y0 + ry;
-        const steps = Math.max(24, (x1 - x0 + y1 - y0) * 2);
-        const set = new Set();
-        for (let i = 0; i <= steps; i++) {
-          const a = (i / steps) * Math.PI * 2;
-          const x = Math.round(cx + rx * Math.cos(a)), y = Math.round(cy + ry * Math.sin(a));
-          const k = x + ',' + y;
-          if (!set.has(k)) { set.add(k); pts.push([x, y]); }
-        }
-      }
+      shapePts(M.tool, startPt.x, startPt.y, p.x, p.y).forEach(([x, y]) => pts.push([x, y]));
     }
     pts.forEach(([x, y]) => {
       mirrorPoints(x, y).forEach(([mx, my]) => putPixel(ctx, mx, my, col, M.tool === 'eraser' ? 1 : M.brush));
@@ -916,23 +940,7 @@ window.M = (function () {
       const tctx = tmp.getContext('2d');
       const bakTool = M.tool;
       // حساب النقاط بنفس منطق المعاينة
-      const pts = [];
-      const x0 = Math.min(startPt.x, p.x), x1 = Math.max(startPt.x, p.x);
-      const y0 = Math.min(startPt.y, p.y), y1 = Math.max(startPt.y, p.y);
-      if (bakTool === 'rect') {
-        for (let x = x0; x <= x1; x++) { pts.push([x, y0], [x, y1]); }
-        for (let y = y0; y <= y1; y++) { pts.push([x0, y], [x1, y]); }
-      } else {
-        const rx = (x1 - x0) / 2, ry = (y1 - y0) / 2, cx = x0 + rx, cy = y0 + ry;
-        const steps = Math.max(24, (x1 - x0 + y1 - y0) * 2);
-        const set = new Set();
-        for (let i = 0; i <= steps; i++) {
-          const a = (i / steps) * Math.PI * 2;
-          const x = Math.round(cx + rx * Math.cos(a)), y = Math.round(cy + ry * Math.sin(a));
-          const k = x + ',' + y;
-          if (!set.has(k)) { set.add(k); pts.push([x, y]); }
-        }
-      }
+      const pts = shapePts(bakTool, startPt.x, startPt.y, p.x, p.y);
       pts.forEach(([x, y]) => mirrorPoints(x, y).forEach(([mx, my]) =>
         erase ? tctx.fillRect(mx, my, 1, 1) : putPixel(tctx, mx, my, erase ? '#000' : M.color, M.brush)));
       if (erase) { ctx.fillStyle = '#000'; }

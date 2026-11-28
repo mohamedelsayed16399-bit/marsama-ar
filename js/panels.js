@@ -390,6 +390,7 @@
     window.addEventListener('resize', () => { if (M.state) M.fitZoom(); });
     $('opt-grid').onchange = ev => { M.showGrid = ev.target.checked; M.renderGrid(); };
     $('opt-perfect').onchange = ev => { M.perfect = ev.target.checked; };
+    $('opt-fillshape').onchange = ev => { M.fillShape = ev.target.checked; M.toast(M.fillShape ? 'المستطيل والبيضاوي هترسم ممتلئة' : 'المستطيل والبيضاوي هترسم محيط بس'); };
     $('opt-mirror').onchange = ev => { M.mirror = ev.target.value; M.renderGrid(); };
     $('opt-tile').onchange = ev => { M.tile = ev.target.checked; if (M.tile) M.toast('وضع البلاطة: الرسم يلف حوالين الحواف'); };
     $('opt-tileview').onchange = ev => { M.tileView = ev.target.checked; M.renderTileView(); };
