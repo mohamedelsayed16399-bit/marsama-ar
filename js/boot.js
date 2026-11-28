@@ -82,6 +82,7 @@
         if (fk === 'h') { M.flipFloat('x'); return; }
         if (fk === 'v') { M.flipFloat('y'); return; }
         if (fk === 't') { M.flipFloat('rot'); return; }
+        if (fk === 's') { M.stampFloat(); return; }
         if (fk === 'arrowleft') { ev.preventDefault(); M.nudgeFloat(-1, 0, ev.shiftKey); return; }
         if (fk === 'arrowright') { ev.preventDefault(); M.nudgeFloat(1, 0, ev.shiftKey); return; }
         if (fk === 'arrowup') { ev.preventDefault(); M.nudgeFloat(0, -1, ev.shiftKey); return; }

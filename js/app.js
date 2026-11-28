@@ -497,6 +497,15 @@ window.M = (function () {
     clearOverlay();
     M.renderArt(); M.afterStroke();
   };
+  M.stampFloat = function () {
+    if (!M.selFloat) return;
+    const f = M.selFloat, ctx = M.layer().canvas.getContext('2d');
+    const before = ctx.getImageData(0, 0, M.state.w, M.state.h);
+    ctx.drawImage(f.canvas, f.x, f.y);
+    M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before });
+    M.renderArt(); M.afterStroke();
+    M.toast('خُتم في مكانه — حرّك واختم تاني (S)');
+  };
   M.cancelFloat = function () {
     if (!M.selFloat) return;
     const f = M.selFloat, ctx = M.layer().canvas.getContext('2d');
