@@ -547,18 +547,19 @@
       if (w2 <= 256 && h2 <= 256 && (w2 !== s.w || h2 !== s.h) && !sugg.some(g => g[0] === w2 && g[1] === h2)) sugg.push([w2, h2]);
     }
     let tw = s.w, th = s.h;
+    const ltr = t => '\u2066' + t + '\u2069'; // عزل الأرقام LTR عشان ماتتقلبش في النص العربي
     openModal(`
       <h2>🖼 استيراد صورة</h2>
-      <div class="mrow"><label>طريقة الملاءمة على اللوحة (<span id="im-dims">${s.w}×${s.h}</span>)</label>
+      <div class="mrow"><label>طريقة الملاءمة على اللوحة (<span id="im-dims">${ltr(s.w + '×' + s.h)}</span>)</label>
         <select id="im-fit" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
           <option value="contain">ملاءمة كاملة (مع فراغات)</option>
           <option value="cover">تغطية (مع قص)</option>
           <option value="stretch">تمديد على اللوحة</option>
         </select></div>
-      ${sugg.length ? `<div class="mrow"><label>مقاس اللوحة (الصورة الأصلية ${img.width}×${img.height})</label>
+      ${sugg.length ? `<div class="mrow"><label>مقاس اللوحة (الصورة الأصلية ${ltr(img.width + '×' + img.height)})</label>
         <select id="im-size" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
-          <option value="${s.w}x${s.h}">الحالي ${s.w}×${s.h}</option>
-          ${sugg.map(([w2, h2]) => `<option value="${w2}x${h2}">مقترح ${w2}×${h2} — بنسبة الصورة</option>`).join('')}
+          <option value="${s.w}x${s.h}">الحالي ${ltr(s.w + '×' + s.h)}</option>
+          ${sugg.map(([w2, h2]) => `<option value="${w2}x${h2}">مقترح ${ltr(w2 + '×' + h2)} — بنسبة الصورة</option>`).join('')}
         </select></div>` : ''}
       <div class="mrow"><label class="chk"><input type="checkbox" id="im-quant" checked> قلّل الألوان لأقرب لون في اللوحة الحالية</label></div>
       <div class="mrow"><label class="chk"><input type="checkbox" id="im-newlayer" checked> ضعها في طبقة جديدة</label></div>
@@ -618,7 +619,7 @@
     if (sizeSel) sizeSel.onchange = () => {
       [tw, th] = sizeSel.value.split('x').map(Number);
       prev.width = tw; prev.height = th;
-      document.getElementById('im-dims').textContent = tw + '×' + th;
+      document.getElementById('im-dims').textContent = ltr(tw + '×' + th);
       render();
     };
     render();
