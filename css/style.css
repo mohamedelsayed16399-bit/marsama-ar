@@ -151,6 +151,12 @@ input, select { font-family: inherit; }
   position: absolute; bottom: 1px; right: 3px; font-size: 9px; color: #fff;
   background: rgba(0,0,0,.55); border-radius: 4px; padding: 0 4px;
 }
+.frame-thumb .fname {
+  position: absolute; top: 1px; left: 2px; right: 2px; font-size: 9px; color: #ffe9a8;
+  background: rgba(0,0,0,.55); border-radius: 4px; padding: 0 3px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+  pointer-events: none;
+}
 #anim-controls { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
 #anim-play {
   width: 34px; height: 30px; border-radius: 8px; background: var(--accent);

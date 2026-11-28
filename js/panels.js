@@ -244,6 +244,13 @@
       const num = document.createElement('span');
       num.className = 'fnum'; num.textContent = i + 1;
       t.append(c, num);
+      if (f.name) {
+        const nm = document.createElement('span');
+        nm.className = 'fname'; nm.textContent = f.name;
+        t.appendChild(nm);
+      }
+      t.title = (f.name ? f.name + ' — ' : '') + 'دبل كليك لتسمية الفريم';
+      t.ondblclick = () => renameFrameDialog(i);
       if ((f.delay || 1) > 1) {
         const bd = document.createElement('span');
         bd.className = 'fnum'; bd.style.right = 'auto'; bd.style.left = '2px';
@@ -255,6 +262,33 @@
       strip.appendChild(t);
     });
   };
+
+  function renameFrameDialog(i) { // تسمية الفريم بدبل كليك على الصورة المصغّرة
+    const f = M.state.frames[i];
+    M.openModal(`
+      <h2>✏️ تسمية الفريم ${i + 1}</h2>
+      <div class="mrow"><input id="fr-name" type="text" maxlength="24" placeholder="مثال: وقوف، جري ١، قفزة..." style="width:100%;box-sizing:border-box;background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:14px"></div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.8">الاسم بيظهر على الفريم في الشريط تحت، وبيتحفظ مع المشروع (حد أقصى ٢٤ حرف).</div>
+      <div class="mbtns">
+        <button class="mbtn" id="fr-clear">مسح الاسم</button>
+        <button class="mbtn" id="fr-cancel">إلغاء</button>
+        <button class="mbtn primary" id="fr-save">حفظ</button>
+      </div>`);
+    const inp = document.getElementById('fr-name');
+    inp.value = f.name || '';
+    inp.focus(); inp.select();
+    const save = () => {
+      f.name = inp.value.trim().slice(0, 24);
+      M.renderFramesStrip();
+      M.autosave();
+      M.closeModal();
+      M.toast(f.name ? `الفريم ${i + 1} اسمه الآن «${f.name}»` : `اتمسح اسم الفريم ${i + 1}`);
+    };
+    document.getElementById('fr-save').onclick = save;
+    inp.onkeydown = e => { if (e.key === 'Enter') save(); };
+    document.getElementById('fr-clear').onclick = () => { inp.value = ''; save(); };
+    document.getElementById('fr-cancel').onclick = () => M.closeModal();
+  }
 
   function syncLayerCount(dirFrame) { // كل الفريمات لها نفس عدد الطبقات عند الإضافة؟ لا: نسمح بالاختلاف لكن نبقي المؤشر سليمًا
     M.state.activeLayer = Math.min(M.state.activeLayer, dirFrame.layers.length - 1);

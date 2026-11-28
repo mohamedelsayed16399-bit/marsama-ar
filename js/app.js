@@ -478,6 +478,7 @@ window.M = (function () {
       activeFrame: s.activeFrame, activeLayer: s.activeLayer,
       paletteName: M.paletteName,
       frames: s.frames.map(f => ({
+        name: f.name || '',
         delay: f.delay || 1,
         layers: f.layers.map(l => ({
           name: l.name, visible: l.visible, opacity: l.opacity,
@@ -492,6 +493,7 @@ window.M = (function () {
       name: obj.name || 'بدون عنوان', w: obj.w, h: obj.h,
       activeFrame: obj.activeFrame || 0, activeLayer: obj.activeLayer || 0,
       frames: obj.frames.map(f => ({
+        name: f.name || '',
         delay: f.delay || 1,
         layers: f.layers.map(l => {
           const nl = M.makeLayer(l.name, obj.w, obj.h);
