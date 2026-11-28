@@ -114,7 +114,25 @@
     document.getElementById('stage-footer').appendChild(btn);
   }
 
+  function initTheme() {
+    const btn = document.getElementById('btn-theme');
+    let light = false;
+    try { light = localStorage.getItem('marsama:theme') === 'light'; } catch (e) {}
+    const apply = () => {
+      document.body.classList.toggle('light', light);
+      btn.textContent = light ? '🌙' : '☀️';
+      btn.title = light ? 'التبديل للمظهر الداكن' : 'التبديل للمظهر الفاتح';
+    };
+    btn.onclick = () => {
+      light = !light;
+      try { localStorage.setItem('marsama:theme', light ? 'light' : 'dark'); } catch (e) {}
+      apply();
+    };
+    apply();
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     M.initPanels();
     M.initDialogs();
     const shared = loadFromHash();
