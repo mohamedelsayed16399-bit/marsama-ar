@@ -20,6 +20,7 @@ window.M = (function () {
   M.color = '#e43b44';
   M.brush = 1;
   M.mirror = 'none';
+  M.tile = false;
   M.perfect = true;
   M.showGrid = true;
   M.zoom = 16; // بكسل شاشة لكل بكسل رسم
@@ -147,13 +148,21 @@ window.M = (function () {
   }
   M.shadeHex = shadeHex;
 
-  // نقاط المرآة
+  // نقاط المرآة (+ التكرار البلاطي: الرسم يلف حوالين الحواف)
   function mirrorPoints(x, y) {
     const s = M.state, pts = [[x, y]];
     const mx = s.w - 1 - x, my = s.h - 1 - y;
     if (M.mirror === 'x' || M.mirror === 'xy') pts.push([mx, y]);
     if (M.mirror === 'y' || M.mirror === 'xy') pts.push([x, my]);
     if (M.mirror === 'xy') pts.push([mx, my]);
+    if (M.tile) {
+      const base = pts.slice();
+      base.forEach(([px, py]) => {
+        for (const dx of [-s.w, 0, s.w]) for (const dy of [-s.h, 0, s.h]) {
+          if (dx || dy) pts.push([px + dx, py + dy]);
+        }
+      });
+    }
     return pts;
   }
 
@@ -170,6 +179,7 @@ window.M = (function () {
         ctx.clearRect(Math.round(px - half), Math.round(py - half), M.brush, M.brush);
       } else if (M.tool === 'shade') {
         // تظليل: يفتّح/يغمّق البكسل الموجود
+        if (px < 0 || py < 0 || px >= M.state.w || py >= M.state.h) return;
         const img = ctx.getImageData(px, py, 1, 1).data;
         if (img[3] > 0) {
           const cur = '#' + [img[0], img[1], img[2]].map(v => v.toString(16).padStart(2, '0')).join('');

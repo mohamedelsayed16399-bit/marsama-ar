@@ -615,6 +615,7 @@
         <button class="export-item" id="ex-sheet"><span class="ei">🎞</span><span class="et"><b>ورقة سبرايتات PNG</b><span>كل الفريمات في صورة واحدة بجانب بعض</span></span></button>
         <button class="export-item" id="ex-gif"><span class="ei">✨</span><span class="et"><b>صورة متحركة GIF</b><span>كل الفريمات كحركة — مثالية للمشاركة</span></span></button>
         <button class="export-item" id="ex-video"><span class="ei">🎬</span><span class="et"><b>فيديو WebM</b><span>حركتك كفيديو حقيقي بجودة عالية — مثالي لتويتر والريلز</span></span></button>
+        <button class="export-item" id="ex-sticker"><span class="ei">🟢</span><span class="et"><b>ستيكر واتساب</b><span>الفريم الحالي بحجم 512×512 بخلفية شفافة — جاهز لتطبيقات الستيكرز</span></span></button>
         <button class="export-item" id="ex-json"><span class="ei">📦</span><span class="et"><b>ملف مشروع</b><span>احتفظ بكل الطبقات والفريمات وارجع له لاحقًا</span></span></button>
       </div>
       <div class="progress-wrap hidden" id="ex-progress">
@@ -714,6 +715,18 @@
         M.toast('حصلت مشكلة أثناء تسجيل الفيديو');
       }
       btn.disabled = false; btn.style.opacity = '';
+    };
+    $('ex-sticker').onclick = () => {
+      const s = M.state;
+      const flat = flatCanvas(s.activeFrame, 1, true);
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const sc = Math.floor(Math.min(512 / s.w, 512 / s.h)) || 1;
+      const dw = s.w * sc, dh = s.h * sc;
+      ctx.drawImage(flat, Math.round((512 - dw) / 2), Math.round((512 - dh) / 2), dw, dh);
+      c.toBlob(b => { download(b, s.name + '-sticker.png'); M.toast('نزّل الستيكر 512×512'); });
     };
     $('ex-json').onclick = () => {
       const blob = new Blob([JSON.stringify(M.serialize())], { type: 'application/json' });
