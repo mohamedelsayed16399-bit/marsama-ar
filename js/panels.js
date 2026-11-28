@@ -257,6 +257,7 @@
       if (M.playing) { M.stopPlay(); M.togglePlay(); }
     };
     $('anim-onion').onchange = ev => { M.onion = ev.target.checked; M.renderArt(); };
+    $('anim-onion-next').onchange = ev => { M.onionNext = ev.target.checked; M.renderArt(); };
     $('anim-pingpong').onchange = ev => { M.pingpong = ev.target.checked; };
   }
 

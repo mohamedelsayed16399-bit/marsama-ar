@@ -26,6 +26,7 @@ window.M = (function () {
   M.zoom = 16; // بكسل شاشة لكل بكسل رسم
   M.fps = 6;
   M.onion = false;
+  M.onionNext = false;
   M.pingpong = false;
   M.playing = false;
   M._playTimer = null;
@@ -83,12 +84,19 @@ window.M = (function () {
   M.flatten = function (ctx, fi, skipOnion) {
     const s = M.state, f = s.frames[fi];
     ctx.clearRect(0, 0, s.w, s.h);
-    // جلد البصل: الفريم السابق باهت
+    // جلد البصل: السابق أحمر والتالي أزرق، شبه شفافين
     if (!skipOnion && M.onion && fi === s.activeFrame && s.frames.length > 1) {
-      const prev = s.frames[(fi - 1 + s.frames.length) % s.frames.length];
-      ctx.save(); ctx.globalAlpha = 0.25;
-      prev.layers.forEach(l => { if (l.visible) ctx.drawImage(l.canvas, 0, 0); });
-      ctx.restore();
+      const n = s.frames.length;
+      const tinted = (fr, color) => {
+        const t = document.createElement('canvas'); t.width = s.w; t.height = s.h;
+        const tc = t.getContext('2d');
+        fr.layers.forEach(l => { if (l.visible) tc.drawImage(l.canvas, 0, 0); });
+        tc.globalCompositeOperation = 'source-in';
+        tc.fillStyle = color; tc.fillRect(0, 0, s.w, s.h);
+        ctx.save(); ctx.globalAlpha = 0.3; ctx.drawImage(t, 0, 0); ctx.restore();
+      };
+      tinted(s.frames[(fi - 1 + n) % n], '#ff4444');
+      if (M.onionNext) tinted(s.frames[(fi + 1) % n], '#44aaff');
     }
     f.layers.forEach(l => {
       if (!l.visible) return;
