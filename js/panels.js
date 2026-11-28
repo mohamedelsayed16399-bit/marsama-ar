@@ -316,6 +316,38 @@
       s.activeFrame++;
       M.renderAll();
     };
+    $('frame-dupn').onclick = () => {
+      M.openModal(`
+        <h2>⧉ⁿ تكرار الفريم عدة مرات</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:8px">انسخ الفريم الحالي نسخ متتالية — مفيدة لتثبيت وضعية في الأنيميشن (hold) بدل ما تكرر بإيدك</p>
+        <div class="mrow"><label>عدد النسخ (1–24)</label>
+          <input type="number" id="dupn-count" min="1" max="24" value="4" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px;width:90px"></div>
+        <div class="mbtns"><button class="mbtn" id="dupn-go">كرّر</button><button class="mbtn" id="dupn-cancel">إلغاء</button></div>`);
+      $('dupn-cancel').onclick = M.closeModal;
+      $('dupn-count').focus(); $('dupn-count').select();
+      $('dupn-go').onclick = () => {
+        const s = M.state;
+        const n = Math.max(1, Math.min(24, Math.round(+$('dupn-count').value) || 1));
+        M.pushUndo({ label: 'تكرار فريم ×' + n, type: 'project', data: M.serialize() });
+        const src = M.frame(), copies = [];
+        for (let k = 0; k < n; k++) {
+          copies.push({
+            name: src.name, delay: src.delay || 1,
+            layers: src.layers.map(l => {
+              const nl = M.makeLayer(l.name, s.w, s.h);
+              nl.visible = l.visible; nl.opacity = l.opacity;
+              nl.canvas.getContext('2d').drawImage(l.canvas, 0, 0);
+              return nl;
+            })
+          });
+        }
+        s.frames.splice(s.activeFrame + 1, 0, ...copies);
+        s.activeFrame += n;
+        M.renderAll();
+        M.closeModal();
+        M.toast('اتكرر الفريم ' + M.ltr('×' + n) + ' — Ctrl+Z للتراجع');
+      };
+    };
     $('frame-del').onclick = () => {
       const s = M.state;
       if (s.frames.length <= 1) { M.toast('لا يمكن حذف آخر فريم'); return; }
