@@ -364,6 +364,7 @@
         <button class="export-item" id="tl-rot"><span class="ei">⟳</span><span class="et"><b>تدوير الطبقة 90°</b><span>اللوحة لازم تكون مربعة عشان الشكل يفضل مظبوط</span></span></button>
         <button class="export-item" id="tl-replace"><span class="ei">🎨</span><span class="et"><b>استبدال لون</b><span>غيّر كل بكسل من لون للون الحالي في الطبقة</span></span></button>
         <button class="export-item" id="tl-history"><span class="ei">🕘</span><span class="et"><b>سجل التراجع</b><span>كل خطواتك الأخيرة — ارجع لأي نقطة بضغطة</span></span></button>
+        <button class="export-item" id="tl-stats"><span class="ei">📊</span><span class="et"><b>إحصائيات المشروع</b><span>بكسلات مرسومة، ألوان مستخدمة، وتفصيل لكل طبقة</span></span></button>
         <button class="export-item" id="tl-trim"><span class="ei">✂</span><span class="et"><b>اقتصاص حول الرسم</b><span>يشيل الحواف الفاضية ويصغّر اللوحة على قد المحتوى — لكل الفريمات والطبقات</span></span></button>
         <button class="export-item" id="tl-clear"><span class="ei">🧹</span><span class="et"><b>مسح الطبقة الحالية</b><span>يمسح كل اللي على الطبقة (يتحفظ في التراجع)</span></span></button>
         <button class="export-item" id="tl-grad"><span class="ei">🌈</span><span class="et"><b>لون التدرج الثاني</b><span>التدرج (A) يمتد من لونك الحالي لهذا اللون</span></span></button>
@@ -468,6 +469,53 @@
           M.toast('رجعنا ' + n + ' خطوة');
         };
       });
+    };
+    $('tl-stats').onclick = () => {
+      const s = M.state, total = s.w * s.h;
+      const perLayer = M.frame().layers.map(l => {
+        const d = l.canvas.getContext('2d').getImageData(0, 0, s.w, s.h).data;
+        let n = 0; const colors = new Map();
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] > 0) {
+            n++;
+            const key = ((d[i] << 24) | (d[i + 1] << 16) | (d[i + 2] << 8) | d[i + 3]) >>> 0;
+            colors.set(key, (colors.get(key) || 0) + 1);
+          }
+        }
+        return { name: l.name, visible: l.visible, pixels: n, colors };
+      });
+      // دمج ألوان الفريم الحالي عبر كل الطبقات
+      const merged = new Map();
+      perLayer.forEach(pl => pl.colors.forEach((cnt, key) => merged.set(key, (merged.get(key) || 0) + cnt)));
+      const drawn = perLayer.reduce((a, pl) => a + pl.pixels, 0);
+      let topKey = null, topCnt = 0;
+      merged.forEach((cnt, key) => { if (cnt > topCnt) { topCnt = cnt; topKey = key; } });
+      const hex = k => '#' + [(k >>> 24) & 255, (k >>> 16) & 255, (k >>> 8) & 255].map(v => v.toString(16).padStart(2, '0')).join('');
+      // مجموع البكسلات المرسومة في المشروع كله (كل الفريمات)
+      let projectDrawn = 0;
+      s.frames.forEach(f => f.layers.forEach(l => {
+        const d = l.canvas.getContext('2d').getImageData(0, 0, s.w, s.h).data;
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 0) projectDrawn++;
+      }));
+      const pct = drawn ? Math.round(drawn / total * 100) : 0;
+      const L = M.ltr;
+      const layerRows = perLayer.map((pl, i) =>
+        `<div class="stat-row" data-test="stat-layer"><span>${pl.visible ? '👁' : '🚫'} ${pl.name}</span><b>${L(pl.pixels.toLocaleString('en-US'))} <span class="stat-dim">(${L(Math.round(pl.pixels / total * 100) + '%')})</span></b></div>`
+      ).join('');
+      openModal(`
+        <h2>📊 إحصائيات المشروع</h2>
+        <div class="stat-grid">
+          <div class="stat-box"><b id="stat-size">${L(s.w + '×' + s.h)}</b><span>مقاس اللوحة</span></div>
+          <div class="stat-box"><b>${L(String(s.frames.length))}</b><span>${s.frames.length > 2 ? 'فريمات' : 'فريم'}</span></div>
+          <div class="stat-box"><b>${L(String(M.frame().layers.length))}</b><span>طبقات</span></div>
+          <div class="stat-box"><b id="stat-drawn">${L(drawn.toLocaleString('en-US'))}</b><span>بكسل مرسوم بالفريم (${L(pct + '%')})</span></div>
+          <div class="stat-box"><b id="stat-colors">${L(String(merged.size))}</b><span>لون مستخدم</span></div>
+          <div class="stat-box"><b id="stat-top">${topKey == null ? '—' : `<span class="stat-sw" style="background:${hex(topKey)}"></span> ${L(hex(topKey))}`}</b><span>أكثر لون (${L(topCnt.toLocaleString('en-US'))} بكسل)</span></div>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin:10px 0 4px">إجمالي المرسوم في المشروع كله: <b id="stat-project">${L(projectDrawn.toLocaleString('en-US'))}</b> بكسل عبر ${L(String(s.frames.length))} ${s.frames.length > 2 ? 'فريمات' : 'فريم'}</p>
+        <div class="stat-layers">${layerRows}</div>
+        <div class="mbtns"><button class="mbtn" id="stats-close">إغلاق</button></div>`);
+      $('stats-close').onclick = closeModal;
     };
     $('tl-clear').onclick = () => {
       const s = M.state, ctx = M.layer().canvas.getContext('2d');
