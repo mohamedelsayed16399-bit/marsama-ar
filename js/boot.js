@@ -99,6 +99,11 @@
         if (fk === '=' || fk === '+') { M.scaleFloat(2); return; }
         if (fk === '-') { M.scaleFloat(0.5); return; }
       }
+      if (!M.selFloat) { // H/V من غير تحديد: قلب الطبقة كلها
+        const lk = ev.key.toLowerCase();
+        if (lk === 'h') { M.flipLayer('x'); return; }
+        if (lk === 'v') { M.flipLayer('y'); return; }
+      }
       if (ev.key === '[') { M.setBrush(M.brush - 1); return; }
       if (ev.key === ']') { M.setBrush(M.brush + 1); return; }
       if (ev.key === '?' || ev.key === '؟') { document.getElementById('btn-keys').click(); return; }

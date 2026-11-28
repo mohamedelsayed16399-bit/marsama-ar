@@ -58,6 +58,26 @@ window.M = (function () {
     M.renderArt(); M.afterStroke();
   };
 
+  M.flipLayer = function (mode) { // قلب الطبقة كلها أفقيًا/رأسيًا بـ H/V لما مفيش تحديد عائم
+    if (M.selFloat) return false;
+    const s = M.state, l = M.layer();
+    const before = l.canvas.getContext('2d').getImageData(0, 0, s.w, s.h);
+    const tmp = document.createElement('canvas');
+    tmp.width = s.w; tmp.height = s.h;
+    const tctx = tmp.getContext('2d');
+    tctx.imageSmoothingEnabled = false;
+    if (mode === 'x') { tctx.translate(s.w, 0); tctx.scale(-1, 1); }
+    else { tctx.translate(0, s.h); tctx.scale(1, -1); }
+    tctx.drawImage(l.canvas, 0, 0);
+    const ctx = l.canvas.getContext('2d');
+    ctx.clearRect(0, 0, s.w, s.h);
+    ctx.drawImage(tmp, 0, 0);
+    M.pushUndo({ label: mode === 'x' ? 'قلب الطبقة أفقيًا' : 'قلب الطبقة رأسيًا', type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+    M.renderArt(); M.afterStroke();
+    M.toast(mode === 'x' ? 'اتقلبت الطبقة أفقيًا (H)' : 'اتقلبت الطبقة رأسيًا (V)');
+    return true;
+  };
+
   M.stepFrame = function (dir) { // تنقّل بين الفريمات بـ , و .
     const s = M.state, n = s.frames.length;
     if (n < 2) { M.toast('فريم واحد بس — زوّد فريمات من تحت'); return; }
