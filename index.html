@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مرسمة — استوديو رسم البكسل</title>
+<meta name="description" content="مرسمة: استوديو عربي لرسم البكسل آرت والرسوم المتحركة في المتصفح. طبقات، فريمات، تصدير GIF وPNG، ومعرض لمشاركة أعمالك. مجاني بالكامل.">
+<meta name="theme-color" content="#12121c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="شعار مرسمة" class="logo">
+    <div class="brand-text">
+      <h1>مرسمة</h1>
+      <span>استوديو البكسل آرت</span>
+    </div>
+  </div>
+  <nav class="top-actions">
+    <button id="btn-new" class="tbtn" title="مشروع جديد">✦ جديد</button>
+    <button id="btn-gallery" class="tbtn" title="معرض أعمالك">🖼 المعرض</button>
+    <button id="btn-templates" class="tbtn" title="قوالب جاهزة">▦ قوالب</button>
+    <button id="btn-save" class="tbtn" title="حفظ في المعرض">💾 حفظ</button>
+    <button id="btn-export" class="tbtn accent" title="تصدير الصورة أو الحركة">⬇ تصدير</button>
+    <button id="btn-share" class="tbtn accent2" title="لينك مشاركة لفنك">🔗 مشاركة</button>
+  </nav>
+</header>
+
+<main id="workspace">
+  <!-- شريط الأدوات -->
+  <aside id="toolbar" aria-label="الأدوات">
+    <button class="tool active" data-tool="pencil" title="قلم (B)">✏️<span>قلم</span></button>
+    <button class="tool" data-tool="eraser" title="ممحاة (E)">🧽<span>ممحاة</span></button>
+    <button class="tool" data-tool="line" title="خط مستقيم (L)">📏<span>خط</span></button>
+    <button class="tool" data-tool="rect" title="مستطيل (R)">⬜<span>مستطيل</span></button>
+    <button class="tool" data-tool="ellipse" title="دائرة/بيضاوي (O)">⭕<span>بيضاوي</span></button>
+    <button class="tool" data-tool="fill" title="تعبئة (G)">🪣<span>تعبئة</span></button>
+    <button class="tool" data-tool="picker" title="التقاط لون (I)">💉<span>قطّارة</span></button>
+    <button class="tool" data-tool="spray" title="بخاخ (S)">💨<span>بخاخ</span></button>
+    <button class="tool" data-tool="shade" title="تفتيح/تغميق (D)">🌗<span>تظليل</span></button>
+    <div class="tool-sep"></div>
+    <button id="btn-undo" class="tool util" title="تراجع (Ctrl+Z)">↩️<span>تراجع</span></button>
+    <button id="btn-redo" class="tool util" title="إعادة (Ctrl+Y)">↪️<span>إعادة</span></button>
+  </aside>
+
+  <!-- منطقة الرسم -->
+  <section id="stage">
+    <div id="canvas-wrap">
+      <div id="canvas-holder">
+        <canvas id="grid-canvas"></canvas>
+        <canvas id="art-canvas"></canvas>
+        <canvas id="overlay-canvas"></canvas>
+      </div>
+    </div>
+    <div id="stage-footer">
+      <div class="zoom-controls">
+        <button id="zoom-out" title="تصغير">−</button>
+        <span id="zoom-label">100%</span>
+        <button id="zoom-in" title="تكبير">+</button>
+        <button id="zoom-fit" title="ملاءمة العرض">ملاءمة</button>
+      </div>
+      <div class="stage-opts">
+        <label class="chk"><input type="checkbox" id="opt-grid" checked> الشبكة</label>
+        <label class="chk"><input type="checkbox" id="opt-perfect" checked> بكسل مثالي</label>
+        <label class="chk">مرآة:
+          <select id="opt-mirror">
+            <option value="none">بدون</option>
+            <option value="x">أفقي</option>
+            <option value="y">رأسي</option>
+            <option value="xy">كلاهما</option>
+          </select>
+        </label>
+        <label class="chk">حجم الفرشاة: <input type="range" id="opt-brush" min="1" max="6" value="1"><span id="brush-label">1</span></label>
+      </div>
+    </div>
+    <!-- شريط الفريمات -->
+    <div id="frames-bar">
+      <div class="panel-head">
+        <span>الفريمات</span>
+        <div class="mini-btns">
+          <button id="frame-add" title="فريم جديد">＋</button>
+          <button id="frame-dup" title="تكرار الفريم">⧉</button>
+          <button id="frame-del" title="حذف الفريم">🗑</button>
+        </div>
+      </div>
+      <div id="frames-strip"></div>
+      <div id="anim-controls">
+        <button id="anim-play" title="تشغيل/إيقاف">▶</button>
+        <label>السرعة <input type="range" id="anim-fps" min="1" max="24" value="6"> <span id="fps-label">6</span></label>
+        <label class="chk"><input type="checkbox" id="anim-onion"> جلد البصل</label>
+        <label class="chk"><input type="checkbox" id="anim-pingpong"> ذهاب وعودة</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- اللوح الجانبي: ألوان وطبقات -->
+  <aside id="sidepanel">
+    <div class="panel" id="color-panel">
+      <div class="panel-head"><span>الألوان</span>
+        <input type="color" id="color-input" value="#e43b44" title="اختر لونًا">
+      </div>
+      <div id="current-colors">
+        <div id="fg-swatch" title="اللون الحالي"></div>
+        <div class="color-meta">
+          <span id="color-hex">#E43B44</span>
+        </div>
+      </div>
+      <div id="palette-grid"></div>
+      <div class="palette-foot">
+        <select id="palette-select" title="لوحات جاهزة"></select>
+        <button id="palette-add" title="أضف اللون الحالي للوحة">＋ لون</button>
+      </div>
+      <div class="panel-sub">الأخيرة</div>
+      <div id="recent-colors"></div>
+    </div>
+
+    <div class="panel" id="layers-panel">
+      <div class="panel-head"><span>الطبقات</span>
+        <div class="mini-btns">
+          <button id="layer-add" title="طبقة جديدة">＋</button>
+          <button id="layer-dup" title="تكرار الطبقة">⧉</button>
+          <button id="layer-merge" title="دمج مع اللي تحتها">⤵</button>
+          <button id="layer-del" title="حذف الطبقة">🗑</button>
+        </div>
+      </div>
+      <div id="layers-list"></div>
+      <div class="opacity-row">
+        <label>الشفافية <input type="range" id="layer-opacity" min="5" max="100" value="100"> <span id="opacity-label">100%</span></label>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- معاينة الحركة -->
+<div id="preview-box" class="hidden">
+  <div class="preview-inner">
+    <canvas id="preview-canvas"></canvas>
+  </div>
+</div>
+
+<!-- نوافذ منبثقة -->
+<div id="modal-backdrop" class="hidden">
+  <div id="modal" role="dialog"></div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script src="js/lz-string.min.js"></script>
+<script src="js/gif.js"></script>
+<script src="js/app.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/dialogs.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

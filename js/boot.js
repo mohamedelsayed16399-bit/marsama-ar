@@ -1,0 +1,94 @@
+/* مرسمة — الإقلاع: تحميل، اختصارات، PWA */
+(function () {
+  const M = window.M;
+
+  function loadFromHash() {
+    if (!location.hash.startsWith('#p=')) return false;
+    try {
+      const json = LZString.decompressFromEncodedURIComponent(location.hash.slice(3));
+      const obj = JSON.parse(json);
+      if (obj.app !== 'marsama') return false;
+      M.deserialize(obj);
+      history.replaceState(null, '', location.pathname);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function loadAutosave() {
+    try {
+      const raw = localStorage.getItem('marsama:autosave');
+      if (!raw) return false;
+      const obj = JSON.parse(raw);
+      if (obj.app !== 'marsama') return false;
+      M.deserialize(obj);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function starterArt() {
+    // لوحة ترحيبية صغيرة تعلّم الأدوات
+    M.newProject(48, 32, 'أول رسمة');
+    const ctx = M.layer().canvas.getContext('2d');
+    // سماء متدرجة
+    const sky = ['#1a1c2c', '#29366f', '#3b5dc9'];
+    for (let y = 0; y < 20; y++) {
+      ctx.fillStyle = sky[Math.min(2, Math.floor(y / 7))];
+      ctx.fillRect(0, y, 48, 1);
+    }
+    ctx.fillStyle = '#fee761'; ctx.fillRect(36, 4, 5, 5); // شمس
+    ctx.fillStyle = '#fff'; ctx.fillRect(37, 5, 2, 2);
+    // أرض
+    ctx.fillStyle = '#3e8948'; ctx.fillRect(0, 20, 48, 12);
+    ctx.fillStyle = '#63c74d';
+    for (let x = 0; x < 48; x += 5) ctx.fillRect(x, 20, 2, 1);
+    // شجرة
+    ctx.fillStyle = '#7a5c3e'; ctx.fillRect(9, 16, 3, 5);
+    ctx.fillStyle = '#265c42'; ctx.fillRect(6, 8, 9, 8);
+    ctx.fillStyle = '#3e8948'; ctx.fillRect(8, 9, 3, 3);
+    // قطة بسيطة
+    ctx.fillStyle = '#f4f4f4';
+    ctx.fillRect(26, 22, 7, 4); ctx.fillRect(31, 20, 4, 4);
+    ctx.fillRect(31, 19, 1, 1); ctx.fillRect(34, 19, 1, 1); // ودن
+    ctx.fillStyle = '#000'; ctx.fillRect(32, 21, 1, 1); ctx.fillRect(34, 21, 1, 1);
+    ctx.fillStyle = '#f4f4f4'; ctx.fillRect(25, 21, 1, 4); // ذيل
+    M.renderAll();
+  }
+
+  function shortcuts() {
+    const map = { b: 'pencil', e: 'eraser', l: 'line', r: 'rect', o: 'ellipse', g: 'fill', i: 'picker', s: 'spray', d: 'shade' };
+    document.addEventListener('keydown', ev => {
+      const tag = (ev.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
+        ev.preventDefault();
+        ev.shiftKey ? M.redo() : M.undo();
+        return;
+      }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') { ev.preventDefault(); M.redo(); return; }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
+        ev.preventDefault(); M.saveToGallery(); return;
+      }
+      const t = map[ev.key.toLowerCase()];
+      if (t) M.selectTool(t);
+      if (ev.key === ' ') { ev.preventDefault(); M.togglePlay(); }
+    });
+  }
+
+  function registerSW() {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    M.initPanels();
+    M.initDialogs();
+    const shared = loadFromHash();
+    if (!shared && !loadAutosave()) starterArt();
+    else M.renderAll();
+    M.initInput();
+    if (shared) M.toast('فُتحت رسمة مشاركة — عدّل عليها براحتك');
+    shortcuts();
+    registerSW();
+  });
+})();

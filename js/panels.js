@@ -1,0 +1,247 @@
+/* مرسمة — اللوحات: طبقات، فريمات، لوحة ألوان */
+(function () {
+  const M = window.M;
+  const $ = id => document.getElementById(id);
+
+  // ---------- لوحة الألوان ----------
+  M.renderPalette = function () {
+    const g = $('palette-grid');
+    g.innerHTML = '';
+    M.palette.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'swatch' + (c === M.color ? ' active' : '');
+      b.style.background = c; b.dataset.c = c; b.title = c;
+      b.onclick = () => M.setColor(c);
+      g.appendChild(b);
+    });
+  };
+
+  function initColors() {
+    const sel = $('palette-select');
+    Object.keys(M.PALETTES).forEach(name => {
+      const o = document.createElement('option');
+      o.value = name; o.textContent = name;
+      sel.appendChild(o);
+    });
+    sel.value = M.paletteName;
+    sel.onchange = () => M.setPalette(sel.value);
+    $('palette-add').onclick = () => {
+      if (!M.PALETTES['مخصصة']) M.PALETTES['مخصصة'] = [];
+      if (!M.PALETTES['مخصصة'].includes(M.color)) M.PALETTES['مخصصة'].push(M.color);
+      M.setPalette('مخصصة');
+      $('palette-select').innerHTML = '';
+      Object.keys(M.PALETTES).forEach(name => {
+        const o = document.createElement('option');
+        o.value = name; o.textContent = name;
+        sel.appendChild(o);
+      });
+      sel.value = 'مخصصة';
+      M.toast('أُضيف اللون للوحة المخصصة');
+    };
+    $('color-input').oninput = ev => { M.setColor(ev.target.value); M.pushRecent(ev.target.value); };
+    $('fg-swatch').onclick = () => $('color-input').click();
+  }
+
+  // ---------- قائمة الطبقات ----------
+  M.renderLayersList = function () {
+    const list = $('layers-list');
+    const f = M.frame();
+    list.innerHTML = '';
+    // الأعلى في القائمة = آخر طبقة (ترسم فوق)
+    for (let i = f.layers.length - 1; i >= 0; i--) {
+      const l = f.layers[i];
+      const row = document.createElement('div');
+      row.className = 'layer-row' + (i === M.state.activeLayer ? ' active' : '');
+      const th = document.createElement('canvas');
+      th.width = M.state.w; th.height = M.state.h;
+      th.getContext('2d').drawImage(l.canvas, 0, 0);
+      const name = document.createElement('span');
+      name.className = 'lname'; name.textContent = l.name;
+      name.ondblclick = () => {
+        const nn = prompt('اسم الطبقة:', l.name);
+        if (nn) { l.name = nn; M.renderLayersList(); M.autosave(); }
+      };
+      const vis = document.createElement('button');
+      vis.className = 'lvis'; vis.textContent = l.visible ? '👁' : '🚫';
+      vis.title = 'إظهار/إخفاء';
+      vis.onclick = ev => { ev.stopPropagation(); l.visible = !l.visible; M.renderAll(); };
+      const up = document.createElement('button');
+      up.className = 'lup'; up.textContent = '▲'; up.title = 'لأعلى';
+      up.onclick = ev => {
+        ev.stopPropagation();
+        if (i < f.layers.length - 1) {
+          M.pushUndo({ type: 'project', data: M.serialize() });
+          [f.layers[i], f.layers[i + 1]] = [f.layers[i + 1], f.layers[i]];
+          M.state.activeLayer = i + 1; M.renderAll();
+        }
+      };
+      const down = document.createElement('button');
+      down.className = 'ldown'; down.textContent = '▼'; down.title = 'لأسفل';
+      down.onclick = ev => {
+        ev.stopPropagation();
+        if (i > 0) {
+          M.pushUndo({ type: 'project', data: M.serialize() });
+          [f.layers[i], f.layers[i - 1]] = [f.layers[i - 1], f.layers[i]];
+          M.state.activeLayer = i - 1; M.renderAll();
+        }
+      };
+      row.append(th, name, up, down, vis);
+      row.onclick = () => {
+        M.state.activeLayer = i;
+        $('layer-opacity').value = l.opacity;
+        $('opacity-label').textContent = l.opacity + '%';
+        M.renderLayersList();
+      };
+      list.appendChild(row);
+    }
+    $('layer-opacity').value = M.layer().opacity;
+    $('opacity-label').textContent = M.layer().opacity + '%';
+  };
+
+  function initLayers() {
+    $('layer-add').onclick = () => {
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      const f = M.frame();
+      f.layers.push(M.makeLayer('طبقة ' + (f.layers.length + 1), M.state.w, M.state.h));
+      M.state.activeLayer = f.layers.length - 1;
+      M.renderAll();
+    };
+    $('layer-dup').onclick = () => {
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      const f = M.frame(), src = M.layer();
+      const nl = M.makeLayer(src.name + ' نسخة', M.state.w, M.state.h);
+      nl.visible = src.visible; nl.opacity = src.opacity;
+      nl.canvas.getContext('2d').drawImage(src.canvas, 0, 0);
+      f.layers.splice(M.state.activeLayer + 1, 0, nl);
+      M.state.activeLayer++;
+      M.renderAll();
+    };
+    $('layer-merge').onclick = () => {
+      const f = M.frame();
+      if (M.state.activeLayer <= 0) { M.toast('لا توجد طبقة تحتها'); return; }
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      const top = M.layer(), below = f.layers[M.state.activeLayer - 1];
+      const bctx = below.canvas.getContext('2d');
+      bctx.save(); bctx.globalAlpha = top.opacity / 100;
+      bctx.drawImage(top.canvas, 0, 0); bctx.restore();
+      f.layers.splice(M.state.activeLayer, 1);
+      M.state.activeLayer--;
+      M.renderAll();
+      M.toast('تم الدمج');
+    };
+    $('layer-del').onclick = () => {
+      const f = M.frame();
+      if (f.layers.length <= 1) { M.toast('لا يمكن حذف آخر طبقة'); return; }
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      f.layers.splice(M.state.activeLayer, 1);
+      M.state.activeLayer = Math.min(M.state.activeLayer, f.layers.length - 1);
+      M.renderAll();
+    };
+    $('layer-opacity').oninput = ev => {
+      M.layer().opacity = +ev.target.value;
+      $('opacity-label').textContent = ev.target.value + '%';
+      M.renderArt();
+    };
+    $('layer-opacity').onchange = () => M.autosave();
+  }
+
+  // ---------- شريط الفريمات ----------
+  M.renderFramesStrip = function () {
+    const strip = $('frames-strip');
+    const s = M.state;
+    strip.innerHTML = '';
+    s.frames.forEach((f, i) => {
+      const t = document.createElement('div');
+      t.className = 'frame-thumb' + (i === s.activeFrame ? ' active' : '');
+      const c = document.createElement('canvas');
+      c.width = s.w; c.height = s.h;
+      const ctx = c.getContext('2d');
+      f.layers.forEach(l => {
+        if (!l.visible) return;
+        ctx.save(); ctx.globalAlpha = l.opacity / 100;
+        ctx.drawImage(l.canvas, 0, 0); ctx.restore();
+      });
+      const num = document.createElement('span');
+      num.className = 'fnum'; num.textContent = i + 1;
+      t.append(c, num);
+      t.onclick = () => { M.state.activeFrame = i; M.state.activeLayer = Math.min(s.activeLayer, f.layers.length - 1); M.renderAll(); };
+      strip.appendChild(t);
+    });
+  };
+
+  function syncLayerCount(dirFrame) { // كل الفريمات لها نفس عدد الطبقات عند الإضافة؟ لا: نسمح بالاختلاف لكن نبقي المؤشر سليمًا
+    M.state.activeLayer = Math.min(M.state.activeLayer, dirFrame.layers.length - 1);
+  }
+
+  function initFrames() {
+    $('frame-add').onclick = () => {
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      const s = M.state;
+      const layers = M.frame().layers.map((l, i) => M.makeLayer(l.name, s.w, s.h));
+      s.frames.splice(s.activeFrame + 1, 0, { layers });
+      s.activeFrame++;
+      M.renderAll();
+    };
+    $('frame-dup').onclick = () => {
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      const s = M.state, src = M.frame();
+      const layers = src.layers.map(l => {
+        const nl = M.makeLayer(l.name, s.w, s.h);
+        nl.visible = l.visible; nl.opacity = l.opacity;
+        nl.canvas.getContext('2d').drawImage(l.canvas, 0, 0);
+        return nl;
+      });
+      s.frames.splice(s.activeFrame + 1, 0, { layers });
+      s.activeFrame++;
+      M.renderAll();
+    };
+    $('frame-del').onclick = () => {
+      const s = M.state;
+      if (s.frames.length <= 1) { M.toast('لا يمكن حذف آخر فريم'); return; }
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      s.frames.splice(s.activeFrame, 1);
+      s.activeFrame = Math.min(s.activeFrame, s.frames.length - 1);
+      M.renderAll();
+    };
+    $('anim-play').onclick = () => M.togglePlay();
+    $('anim-fps').oninput = ev => {
+      M.fps = +ev.target.value;
+      $('fps-label').textContent = M.fps;
+      if (M.playing) { M.stopPlay(); M.togglePlay(); }
+    };
+    $('anim-onion').onchange = ev => { M.onion = ev.target.checked; M.renderArt(); };
+    $('anim-pingpong').onchange = ev => { M.pingpong = ev.target.checked; };
+  }
+
+  // ---------- التكبير ----------
+  function initZoom() {
+    $('zoom-in').onclick = () => { M.zoom = Math.min(64, M.zoom + 2); M.applyZoom(); };
+    $('zoom-out').onclick = () => { M.zoom = Math.max(2, M.zoom - 2); M.applyZoom(); };
+    $('zoom-fit').onclick = () => M.fitZoom();
+    window.addEventListener('resize', () => { if (M.state) M.fitZoom(); });
+    $('opt-grid').onchange = ev => { M.showGrid = ev.target.checked; M.renderGrid(); };
+    $('opt-perfect').onchange = ev => { M.perfect = ev.target.checked; };
+    $('opt-mirror').onchange = ev => { M.mirror = ev.target.value; M.renderGrid(); };
+    $('opt-brush').oninput = ev => { M.brush = +ev.target.value; $('brush-label').textContent = M.brush; };
+  }
+
+  // ---------- الأدوات ----------
+  function initTools() {
+    document.querySelectorAll('#toolbar .tool[data-tool]').forEach(btn => {
+      btn.onclick = () => M.selectTool(btn.dataset.tool);
+    });
+    $('btn-undo').onclick = () => M.undo();
+    $('btn-redo').onclick = () => M.redo();
+  }
+  M.selectTool = function (t) {
+    M.tool = t;
+    document.querySelectorAll('#toolbar .tool[data-tool]').forEach(b =>
+      b.classList.toggle('active', b.dataset.tool === t));
+  };
+
+  M.initPanels = function () {
+    initColors(); initLayers(); initFrames(); initZoom(); initTools();
+    M.renderPalette();
+    M.setColor(M.color);
+  };
+})();
