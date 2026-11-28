@@ -645,10 +645,18 @@
         : '<div class="share-link-box" id="sh-link"></div>'}
       <div class="mbtns">
         ${tooBig ? '' : '<button class="mbtn primary" id="sh-copy">📋 نسخ اللينك</button>'}
+        ${tooBig ? '' : '<button class="mbtn" id="sh-native">📤 إرسال</button>'}
         <button class="mbtn" id="sh-close">إغلاق</button>
       </div>`);
     if (!tooBig) {
       $('sh-link').textContent = link;
+      $('sh-native').onclick = () => {
+        if (navigator.share) {
+          navigator.share({ title: 'مرسمة — رسمتى بالبكسل آرت', text: 'شوف رسمتى بالبكسل آرت على مرسمة:', url: link }).catch(() => {});
+        } else {
+          M.toast('المتصفح ده مش بيدعم الإرسال المباشر — انسخ اللينك');
+        }
+      };
       $('sh-copy').onclick = () => {
         (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject())
           .then(() => M.toast('اتنسخ اللينك — ابعته لصحابك'))
