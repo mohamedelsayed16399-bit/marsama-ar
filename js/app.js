@@ -48,7 +48,7 @@ window.M = (function () {
     const ctx = l.canvas.getContext('2d');
     ctx.clearRect(0, 0, s.w, s.h);
     ctx.drawImage(tmp, 0, 0);
-    M.pushUndo({ type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+    M.pushUndo({ label: 'تحريك الطبقة', type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
     M.renderArt(); M.afterStroke();
   };
 
@@ -153,7 +153,7 @@ window.M = (function () {
       }
     }
     ctx.putImageData(img, rx0, ry0);
-    if (before) M.pushUndo({ type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+    if (before) M.pushUndo({ label: 'تدرج لوني', type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
     M.renderArt(); M.afterStroke();
     M.toast('اتعمل التدرج — Ctrl+Z للتراجع');
   };
@@ -533,7 +533,7 @@ window.M = (function () {
     if (!M.selFloat) return;
     const f = M.selFloat, ctx = M.layer().canvas.getContext('2d');
     ctx.drawImage(f.canvas, f.x, f.y);
-    M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: f.before });
+    M.pushUndo({ label: 'تثبيت تحديد', type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: f.before });
     M.selFloat = null;
     clearOverlay();
     M.renderArt(); M.afterStroke();
@@ -543,7 +543,7 @@ window.M = (function () {
     const f = M.selFloat, ctx = M.layer().canvas.getContext('2d');
     const before = ctx.getImageData(0, 0, M.state.w, M.state.h);
     ctx.drawImage(f.canvas, f.x, f.y);
-    M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before });
+    M.pushUndo({ label: 'ختم', type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before });
     M.renderArt(); M.afterStroke();
     M.toast('خُتم في مكانه — حرّك واختم تاني (S)');
   };
@@ -779,7 +779,7 @@ window.M = (function () {
 
   M.deleteSelection = function () {
     if (M.selFloat) { // حذف المحتوى العائم = قص بلا لصق
-      M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: M.selFloat.before });
+      M.pushUndo({ label: 'حذف المحدد', type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: M.selFloat.before });
       M.selFloat = null; clearOverlay(); M.renderArt(); M.afterStroke();
       return;
     }
@@ -787,7 +787,7 @@ window.M = (function () {
     const s = M.state, ctx = M.layer().canvas.getContext('2d');
     const before = ctx.getImageData(0, 0, s.w, s.h);
     ctx.clearRect(M.sel.x0, M.sel.y0, M.sel.x1 - M.sel.x0 + 1, M.sel.y1 - M.sel.y0 + 1);
-    M.pushUndo({ type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+    M.pushUndo({ label: 'حذف المحدد', type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
     M.sel = null; clearOverlay(); M.renderArt(); M.afterStroke();
   };
 
@@ -983,7 +983,7 @@ window.M = (function () {
         } else {
           floodFill(fctx, p.x, p.y, M.color);
         }
-        M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: strokeBefore });
+        M.pushUndo({ label: ev.altKey ? 'استبدال لون' : 'تعبئة', type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: strokeBefore });
         drawing = false;
         M.renderArt(); M.afterStroke();
       }
@@ -1054,7 +1054,8 @@ window.M = (function () {
         }
       }
       if (strokeBefore) {
-        M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: strokeBefore });
+        const TL = { pencil: 'قلم', eraser: 'ممحاة', spray: 'بخاخ', shade: 'تظليل', dither: 'تنقيط', line: 'خط', rect: 'مستطيل', ellipse: 'بيضاوي', gradient: 'تدرج لوني' };
+        M.pushUndo({ label: TL[M.tool] || 'رسم', type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: strokeBefore });
         strokeBefore = null;
       }
       M.renderArt(); M.afterStroke();

@@ -108,7 +108,7 @@
       if (ev.key === '.' || ev.key === '٫') { M.stepFrame(1); return; }
       if (ev.key === ' ') { ev.preventDefault(); M.togglePlay(); }
       if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); M.deleteSelection(); }
-      if (ev.key === 'Enter') M.commitFloat();
+      if (ev.key === 'Enter' && M.selFloat) { ev.preventDefault(); M.commitFloat(); }
       if (ev.key === 'Escape') { M.cancelFloat(); M.sel = null; }
     });
   }

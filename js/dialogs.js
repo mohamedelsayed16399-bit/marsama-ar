@@ -435,7 +435,7 @@
       if (x1 < 0) { M.toast('الرسمة فاضية — مفيش حاجة تتقص حواليها'); return; }
       const nw = x1 - x0 + 1, nh = y1 - y0 + 1;
       if (nw === s.w && nh === s.h) { M.toast('الرسم واصل للحواف بالفعل'); return; }
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'اقتصاص حول الرسم', type: 'project', data: M.serialize() });
       s.frames.forEach(f => f.layers.forEach(l => {
         const nc = document.createElement('canvas');
         nc.width = nw; nc.height = nh;
@@ -448,7 +448,8 @@
       M.toast('اتقصّت اللوحة على ' + nw + '×' + nh + ' — Ctrl+Z للتراجع');
     };
     $('tl-history').onclick = () => {
-      const label = e => e.type === 'project' ? '🏗 تغيير هيكلي (حجم/طبقات/فريمات)'
+      const label = e => e.label ? (e.type === 'project' ? '🏗 ' : '🖌 ') + e.label
+        : e.type === 'project' ? '🏗 تغيير هيكلي (حجم/طبقات/فريمات)'
         : e.type === 'pixels' ? '🖌 رسم/تعديل بكسلات' : '• ' + e.type;
       const rows = M.undoStack.map((e, i) =>
         `<button class="export-item hist-row" data-i="${i}"><span class="ei">${i + 1}</span><span class="et"><b>${label(e)}</b></span></button>`).reverse().join('');
@@ -472,7 +473,7 @@
       const s = M.state, ctx = M.layer().canvas.getContext('2d');
       const before = ctx.getImageData(0, 0, s.w, s.h);
       ctx.clearRect(0, 0, s.w, s.h);
-      M.pushUndo({ type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+      M.pushUndo({ label: 'مسح الطبقة', type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
       M.renderAll();
       closeModal();
       M.toast('اتمسحت الطبقة');
@@ -499,7 +500,7 @@
       const ctx = l.canvas.getContext('2d');
       ctx.clearRect(0, 0, s.w, s.h);
       ctx.drawImage(tmp, 0, 0);
-      M.pushUndo({ type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+      M.pushUndo({ label: 'قلب/تدوير الطبقة', type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
       M.renderAll();
       M.toast(mode === 'rot' ? 'اتدوّرت الطبقة' : 'اتقلبت الطبقة');
     }
@@ -601,7 +602,7 @@
     render();
     $('im-cancel').onclick = closeModal;
     $('im-go').onclick = () => {
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'استيراد صورة', type: 'project', data: M.serialize() });
       const s2 = M.state;
       let target;
       if (document.getElementById('im-newlayer').checked) {
@@ -639,7 +640,7 @@
       const w = Math.max(4, Math.min(256, +$('rs-w').value || s.w));
       const h = Math.max(4, Math.min(256, +$('rs-h').value || s.h));
       if (w === s.w && h === s.h) { closeModal(); return; }
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'تغيير حجم اللوحة', type: 'project', data: M.serialize() });
       const mode = $('rs-mode').value;
       s.frames.forEach(f => f.layers.forEach(l => {
         const nc = document.createElement('canvas');
@@ -712,7 +713,7 @@
       const [fr, fg, fb] = M.hexToRgb(from);
       const [tr, tg, tb] = M.hexToRgb(M.color);
       const all = document.getElementById('rc-all').checked;
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'استبدال لون', type: 'project', data: M.serialize() });
       const frames = all ? M.state.frames : [M.frame()];
       let changed = 0;
       frames.forEach(f => f.layers.forEach((l, li) => {

@@ -99,7 +99,7 @@
       up.onclick = ev => {
         ev.stopPropagation();
         if (i < f.layers.length - 1) {
-          M.pushUndo({ type: 'project', data: M.serialize() });
+          M.pushUndo({ label: 'ترتيب طبقة', type: 'project', data: M.serialize() });
           [f.layers[i], f.layers[i + 1]] = [f.layers[i + 1], f.layers[i]];
           M.state.activeLayer = i + 1; M.renderAll();
         }
@@ -109,7 +109,7 @@
       down.onclick = ev => {
         ev.stopPropagation();
         if (i > 0) {
-          M.pushUndo({ type: 'project', data: M.serialize() });
+          M.pushUndo({ label: 'ترتيب طبقة', type: 'project', data: M.serialize() });
           [f.layers[i], f.layers[i - 1]] = [f.layers[i - 1], f.layers[i]];
           M.state.activeLayer = i - 1; M.renderAll();
         }
@@ -129,14 +129,14 @@
 
   function initLayers() {
     $('layer-add').onclick = () => {
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'إضافة طبقة', type: 'project', data: M.serialize() });
       const f = M.frame();
       f.layers.push(M.makeLayer('طبقة ' + (f.layers.length + 1), M.state.w, M.state.h));
       M.state.activeLayer = f.layers.length - 1;
       M.renderAll();
     };
     $('layer-dup').onclick = () => {
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'تكرار طبقة', type: 'project', data: M.serialize() });
       const f = M.frame(), src = M.layer();
       const nl = M.makeLayer(src.name + ' نسخة', M.state.w, M.state.h);
       nl.visible = src.visible; nl.opacity = src.opacity;
@@ -148,7 +148,7 @@
     $('layer-merge').onclick = () => {
       const f = M.frame();
       if (M.state.activeLayer <= 0) { M.toast('لا توجد طبقة تحتها'); return; }
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'دمج طبقات', type: 'project', data: M.serialize() });
       const top = M.layer(), below = f.layers[M.state.activeLayer - 1];
       const bctx = below.canvas.getContext('2d');
       bctx.save(); bctx.globalAlpha = top.opacity / 100;
@@ -161,7 +161,7 @@
     $('layer-del').onclick = () => {
       const f = M.frame();
       if (f.layers.length <= 1) { M.toast('لا يمكن حذف آخر طبقة'); return; }
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'حذف طبقة', type: 'project', data: M.serialize() });
       f.layers.splice(M.state.activeLayer, 1);
       M.state.activeLayer = Math.min(M.state.activeLayer, f.layers.length - 1);
       M.renderAll();
@@ -169,7 +169,7 @@
     const moveLayer = dir => {
       const f = M.frame(), i = M.state.activeLayer, j = i + dir;
       if (j < 0 || j >= f.layers.length) { M.toast(dir > 0 ? 'دي أعلى طبقة' : 'دي أوطى طبقة'); return; }
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'ترتيب طبقة', type: 'project', data: M.serialize() });
       const t = f.layers[i]; f.layers[i] = f.layers[j]; f.layers[j] = t;
       M.state.activeLayer = j;
       M.renderAll();
@@ -240,7 +240,7 @@
 
   function initFrames() {
     $('frame-add').onclick = () => {
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'إضافة فريم', type: 'project', data: M.serialize() });
       const s = M.state;
       const layers = M.frame().layers.map((l, i) => M.makeLayer(l.name, s.w, s.h));
       s.frames.splice(s.activeFrame + 1, 0, { layers });
@@ -248,7 +248,7 @@
       M.renderAll();
     };
     $('frame-dup').onclick = () => {
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'تكرار فريم', type: 'project', data: M.serialize() });
       const s = M.state, src = M.frame();
       const layers = src.layers.map(l => {
         const nl = M.makeLayer(l.name, s.w, s.h);
@@ -263,7 +263,7 @@
     $('frame-del').onclick = () => {
       const s = M.state;
       if (s.frames.length <= 1) { M.toast('لا يمكن حذف آخر فريم'); return; }
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'حذف فريم', type: 'project', data: M.serialize() });
       s.frames.splice(s.activeFrame, 1);
       s.activeFrame = Math.min(s.activeFrame, s.frames.length - 1);
       M.renderAll();
@@ -271,7 +271,7 @@
     $('frame-rev').onclick = () => {
       const s = M.state;
       if (s.frames.length < 2) { M.toast('محتاج فريمين على الأقل'); return; }
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'عكس الفريمات', type: 'project', data: M.serialize() });
       s.frames.reverse();
       s.activeFrame = s.frames.length - 1 - s.activeFrame;
       M.renderAll();
@@ -280,7 +280,7 @@
     $('frame-boom').onclick = () => {
       const s = M.state;
       if (s.frames.length < 2) { M.toast('محتاج فريمين على الأقل'); return; }
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'بوميرانج', type: 'project', data: M.serialize() });
       const clones = [];
       for (let i = s.frames.length - 2; i >= 1; i--) {
         const src = s.frames[i];
@@ -301,7 +301,7 @@
     function moveFrame(dir) {
       const s = M.state, i = s.activeFrame, j = i + dir;
       if (j < 0 || j >= s.frames.length) return;
-      M.pushUndo({ type: 'project', data: M.serialize() });
+      M.pushUndo({ label: 'بوميرانج', type: 'project', data: M.serialize() });
       [s.frames[i], s.frames[j]] = [s.frames[j], s.frames[i]];
       s.activeFrame = j;
       M.renderAll();
