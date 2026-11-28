@@ -1331,5 +1331,38 @@ window.M = (function () {
     step();
   };
 
+  // ---------- وضع العرض بملء الشاشة ----------
+  M.present = function () {
+    const s = M.state;
+    if (!s) return;
+    if (s.frames.length < 2) { M.toast('أضف فريمًا ثانيًا أولًا'); return; }
+    const ov = document.getElementById('present-overlay');
+    const cv = document.getElementById('present-canvas');
+    const zoom = Math.max(1, Math.floor(Math.min((innerWidth - 40) / s.w, (innerHeight - 80) / s.h)));
+    cv.width = s.w; cv.height = s.h;
+    cv.style.width = s.w * zoom + 'px'; cv.style.height = s.h * zoom + 'px';
+    ov.classList.remove('hidden');
+    M._presenting = true;
+    if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
+    let idx = 0;
+    const ctx = cv.getContext('2d');
+    const step = () => {
+      if (!M._presenting) return;
+      ctx.imageSmoothingEnabled = false;
+      M.flatten(ctx, idx, true);
+      const held = s.frames[idx].delay || 1;
+      idx = (idx + 1) % s.frames.length;
+      M._presentTimer = setTimeout(step, (1000 / M.fps) * held);
+    };
+    step();
+  };
+  M.exitPresent = function () {
+    if (!M._presenting) return;
+    M._presenting = false;
+    clearTimeout(M._presentTimer);
+    document.getElementById('present-overlay').classList.add('hidden');
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+
   return M;
 })();

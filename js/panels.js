@@ -412,6 +412,11 @@
       M.toast('كل الفريمات بقت بمدة ' + M.ltr(d + '×') + ' — Ctrl+Z للتراجع');
     };
     $('anim-play').onclick = () => M.togglePlay();
+    $('anim-present').onclick = () => M.present();
+    $('present-overlay').onclick = () => M.exitPresent();
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && M._presenting) M.exitPresent();
+    });
     $('anim-fps').oninput = ev => {
       M.fps = +ev.target.value;
       $('fps-label').textContent = M.fps;

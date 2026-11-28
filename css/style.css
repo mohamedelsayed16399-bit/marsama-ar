@@ -354,3 +354,9 @@ input, select { font-family: inherit; }
 .stat-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg3); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
 .stat-dim { color: var(--muted); font-weight: normal; font-size: 11px; }
 @media (max-width: 520px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* وضع العرض بملء الشاشة */
+#present-overlay { position: fixed; inset: 0; z-index: 9999; background: rgba(4,4,10,0.97); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#present-overlay.hidden { display: none; }
+#present-canvas { image-rendering: pixelated; image-rendering: crisp-edges; box-shadow: 0 0 60px rgba(124,92,255,0.25); border-radius: 4px; }
+#present-hint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,0.45); font-size: 13px; pointer-events: none; }

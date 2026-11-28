@@ -116,7 +116,7 @@
       if (ev.key === ' ') { ev.preventDefault(); M.togglePlay(); }
       if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); M.deleteSelection(); }
       if (ev.key === 'Enter' && M.selFloat) { ev.preventDefault(); M.commitFloat(); }
-      if (ev.key === 'Escape') { if (M.cancelCurve) M.cancelCurve(); M.cancelFloat(); M.sel = null; }
+      if (ev.key === 'Escape') { if (M._presenting) { M.exitPresent(); return; } if (M.cancelCurve) M.cancelCurve(); M.cancelFloat(); M.sel = null; }
     });
   }
 

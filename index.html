@@ -137,6 +137,7 @@
       <div id="frames-strip"></div>
       <div id="anim-controls">
         <button id="anim-play" title="تشغيل/إيقاف">▶</button>
+        <button id="anim-present" title="عرض الأنيميشن بملء الشاشة">⛶</button>
         <label>السرعة <input type="range" id="anim-fps" min="1" max="24" value="6"> <span id="fps-label">6</span></label>
         <span id="anim-dur" style="font-size:11px;color:var(--muted)">⏱ 0.2 ث</span>
         <label style="font-size:12px">مدة الفريم <button id="fd-dec" title="أقصر">−</button> <span id="fd-val">1×</span> <button id="fd-inc" title="أطول">＋</button> <button id="fd-all" title="طبّق مدة الفريم الحالي على كل الفريمات دفعة واحدة">للكل</button></label>
@@ -211,5 +212,10 @@
 <script src="js/panels.js"></script>
 <script src="js/dialogs.js"></script>
 <script src="js/boot.js"></script>
+  <!-- وضع العرض بملء الشاشة -->
+  <div id="present-overlay" class="hidden">
+    <canvas id="present-canvas"></canvas>
+    <div id="present-hint">اضغط Esc أو اضغط في أي مكان للخروج</div>
+  </div>
 </body>
 </html>
