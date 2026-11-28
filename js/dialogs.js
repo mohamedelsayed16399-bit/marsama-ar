@@ -363,6 +363,8 @@
         <button class="export-item" id="tl-flipy"><span class="ei">↕</span><span class="et"><b>قلب الطبقة رأسيًا</b><span>مرآة فوق/تحت</span></span></button>
         <button class="export-item" id="tl-rot"><span class="ei">⟳</span><span class="et"><b>تدوير الطبقة 90°</b><span>اللوحة لازم تكون مربعة عشان الشكل يفضل مظبوط</span></span></button>
         <button class="export-item" id="tl-replace"><span class="ei">🎨</span><span class="et"><b>استبدال لون</b><span>غيّر كل بكسل من لون للون الحالي في الطبقة</span></span></button>
+        <button class="export-item" id="tl-invert"><span class="ei">◐</span><span class="et"><b>عكس ألوان الطبقة</b><span>كل لون يتحول لمتممه — الشفاف لا يتأثر</span></span></button>
+        <button class="export-item" id="tl-gray"><span class="ei">◑</span><span class="et"><b>تدرج رمادي للطبقة</b><span>حوّل الطبقة لأبيض وأسود بإضاءة طبيعية</span></span></button>
         <button class="export-item" id="tl-history"><span class="ei">🕘</span><span class="et"><b>سجل التراجع</b><span>كل خطواتك الأخيرة — ارجع لأي نقطة بضغطة</span></span></button>
         <button class="export-item" id="tl-stats"><span class="ei">📊</span><span class="et"><b>إحصائيات المشروع</b><span>بكسلات مرسومة، ألوان مستخدمة، وتفصيل لكل طبقة</span></span></button>
         <button class="export-item" id="tl-trim"><span class="ei">✂</span><span class="et"><b>اقتصاص حول الرسم</b><span>يشيل الحواف الفاضية ويصغّر اللوحة على قد المحتوى — لكل الفريمات والطبقات</span></span></button>
@@ -517,6 +519,19 @@
         <div class="mbtns"><button class="mbtn" id="stats-close">إغلاق</button></div>`);
       $('stats-close').onclick = closeModal;
     };
+    const effectLayer = (fn, label) => {
+      const s = M.state, ctx = M.layer().canvas.getContext('2d');
+      const before = ctx.getImageData(0, 0, s.w, s.h);
+      const img = ctx.getImageData(0, 0, s.w, s.h), d = img.data;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 0) fn(d, i);
+      ctx.putImageData(img, 0, 0);
+      M.pushUndo({ label, type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+      M.renderAll();
+      closeModal();
+      M.toast(label + ' — Ctrl+Z للتراجع');
+    };
+    $('tl-invert').onclick = () => effectLayer((d, i) => { d[i] = 255 - d[i]; d[i + 1] = 255 - d[i + 1]; d[i + 2] = 255 - d[i + 2]; }, 'اتعكست ألوان الطبقة');
+    $('tl-gray').onclick = () => effectLayer((d, i) => { const g = Math.round(d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114); d[i] = d[i + 1] = d[i + 2] = g; }, 'الطبقة بقت تدرج رمادي');
     $('tl-clear').onclick = () => {
       const s = M.state, ctx = M.layer().canvas.getContext('2d');
       const before = ctx.getImageData(0, 0, s.w, s.h);
