@@ -27,6 +27,7 @@ window.M = (function () {
   M.fps = 6;
   M.onion = false;
   M.onionNext = false;
+  M.gradColor2 = '#ffffff'; // اللون الثاني للتدرج
   M.pingpong = false;
   M.playing = false;
   M._playTimer = null;
@@ -104,6 +105,36 @@ window.M = (function () {
       ctx.drawImage(l.canvas, 0, 0);
       ctx.restore();
     });
+  };
+
+  // ---------- التدرج اللوني المنقّط (Bayer 4x4) ----------
+  M.applyGradient = function (x0, y0, x1, y1, before) {
+    const s = M.state, ctx = M.layer().canvas.getContext('2d');
+    const hex2rgb = h => { const m = /^#([0-9a-f]{6})$/i.exec(h); return m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)] : [255, 255, 255]; };
+    const colA = hex2rgb(M.color), colB = hex2rgb(M.gradColor2 || '#ffffff');
+    let rx0 = 0, ry0 = 0, rx1 = s.w - 1, ry1 = s.h - 1;
+    if (M.sel) { rx0 = M.sel.x0; ry0 = M.sel.y0; rx1 = M.sel.x1; ry1 = M.sel.y1; }
+    const dx = x1 - x0, dy = y1 - y0;
+    const len2 = dx * dx + dy * dy || 1;
+    const B = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+    const w = rx1 - rx0 + 1, h = ry1 - ry0 + 1;
+    const img = ctx.getImageData(rx0, ry0, w, h);
+    const d = img.data;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const gx = rx0 + x, gy = ry0 + y;
+        let t = ((gx - x0) * dx + (gy - y0) * dy) / len2;
+        t = Math.max(0, Math.min(1, t));
+        const th = (B[gy & 3][gx & 3] + 0.5) / 16;
+        const c = t > th ? colB : colA;
+        const i = (y * w + x) * 4;
+        d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, rx0, ry0);
+    if (before) M.pushUndo({ type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+    M.renderArt(); M.afterStroke();
+    M.toast('اتعمل التدرج — Ctrl+Z للتراجع');
   };
 
   // ---------- الصورة المرجعية: تظهر تحت اللوحة في المحرر فقط ----------
@@ -631,6 +662,20 @@ window.M = (function () {
     ctx.save();
     ctx.globalAlpha = 0.75;
     const col = M.tool === 'eraser' ? 'rgba(255,255,255,0.7)' : M.color;
+    if (M.tool === 'gradient') {
+      ctx.strokeStyle = M.color;
+      ctx.lineWidth = Math.max(1 / M.zoom, 0.15);
+      ctx.setLineDash([2 / M.zoom, 2 / M.zoom]);
+      ctx.beginPath();
+      ctx.moveTo(startPt.x + 0.5, startPt.y + 0.5);
+      ctx.lineTo(p.x + 0.5, p.y + 0.5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = M.gradColor2 || '#ffffff';
+      ctx.fillRect(p.x, p.y, 1, 1);
+      ctx.restore();
+      return;
+    }
     const pts = [];
     if (M.tool === 'line') {
       linePoints(startPt.x, startPt.y, p.x, p.y).forEach(([x, y]) => pts.push([x, y]));
@@ -790,7 +835,7 @@ window.M = (function () {
       if (!drawing) return;
       if (shiftDraw) { previewShiftLine(p); lastPt = p; return; }
       if (p.x === lastPt.x && p.y === lastPt.y && M.tool !== 'spray') return;
-      if (M.tool === 'line' || M.tool === 'rect' || M.tool === 'ellipse') {
+      if (M.tool === 'line' || M.tool === 'rect' || M.tool === 'ellipse' || M.tool === 'gradient') {
         previewShape(p);
       } else {
         const ctx = M.layer().canvas.getContext('2d');
@@ -823,6 +868,13 @@ window.M = (function () {
       if (M.tool === 'line' || M.tool === 'rect' || M.tool === 'ellipse') {
         commitShape(p);
         clearOverlay();
+      }
+      if (M.tool === 'gradient') {
+        clearOverlay();
+        if (p.x !== startPt.x || p.y !== startPt.y) {
+          const sb = strokeBefore; strokeBefore = null;
+          M.applyGradient(startPt.x, startPt.y, p.x, p.y, sb);
+        }
       }
       if (strokeBefore) {
         M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: strokeBefore });

@@ -364,12 +364,25 @@
         <button class="export-item" id="tl-rot"><span class="ei">⟳</span><span class="et"><b>تدوير الطبقة 90°</b><span>اللوحة لازم تكون مربعة عشان الشكل يفضل مظبوط</span></span></button>
         <button class="export-item" id="tl-replace"><span class="ei">🎨</span><span class="et"><b>استبدال لون</b><span>غيّر كل بكسل من لون للون الحالي في الطبقة</span></span></button>
         <button class="export-item" id="tl-clear"><span class="ei">🧹</span><span class="et"><b>مسح الطبقة الحالية</b><span>يمسح كل اللي على الطبقة (يتحفظ في التراجع)</span></span></button>
+        <button class="export-item" id="tl-grad"><span class="ei">🌈</span><span class="et"><b>لون التدرج الثاني</b><span>التدرج (A) يمتد من لونك الحالي لهذا اللون</span></span></button>
         <button class="export-item" id="tl-ref"><span class="ei">📌</span><span class="et"><b>صورة مرجعية</b><span>ثبّت صورة تحت اللوحة ترسم عليها زي الكالك — لا تدخل في التصدير</span></span></button>
       </div>
       <div class="mbtns"><button class="mbtn" id="tl-close">إغلاق</button></div>
       <input type="file" id="tl-file" accept="image/*" class="hidden">
       <input type="file" id="tl-palfile" accept="image/*" class="hidden">`);
     $('tl-close').onclick = closeModal;
+    $('tl-grad').onclick = () => {
+      openModal(`
+        <h2>🌈 لون التدرج الثاني</h2>
+        <p style="font-size:13px;color:var(--muted);line-height:1.9">أداة التدرج (A) بتمتلئ من اللون الحالي للون ده بنمط منقّط. اسحب خطًا على اللوحة والاتجاه يحدد مسار التدرج.</p>
+        <div class="mrow"><label>اللون الثاني</label><input type="color" id="gc2" value="${M.gradColor2 || '#ffffff'}" style="width:64px;height:36px;border:none;background:none"></div>
+        <div class="mbtns">
+          <button class="mbtn" id="gc-cancel">إلغاء</button>
+          <button class="mbtn primary" id="gc-ok">تم</button>
+        </div>`);
+      $('gc-ok').onclick = () => { M.gradColor2 = $('gc2').value; M.toast('لون التدرج الثاني اتحدّث'); closeModal(); };
+      $('gc-cancel').onclick = closeModal;
+    };
     $('tl-ref').onclick = refImageDialog;
     // استخراج لوحة ألوان من صورة
     $('tl-extract').onclick = () => $('tl-palfile').click();
@@ -914,6 +927,7 @@
       ['Delete', 'حذف المحدد'], ['Enter', 'تثبيت المحدد'], ['Esc', 'إلغاء التحديد'],
       ['X', 'أداة النص'],
       ['N', 'فرشاة التنقيط (نصف البكسلات بنمط شطرنجي)'],
+      ['A', 'تدرج لوني منقّط (اسحب لتحديد الاتجاه)'],
       ['H / V مع تحديد عائم', 'قلبه أفقيًا / رأسيًا'], ['T مع تحديد عائم', 'تدويره 90°'],
       ['عجلة الفأرة / قرصة', 'تكبير وتصغير'],
     ];
