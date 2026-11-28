@@ -147,9 +147,22 @@
   }
 
   // ---------- شريط الفريمات ----------
+  M.setBrush = function (v) {
+    M.brush = Math.max(1, Math.min(6, v));
+    const ob = $('opt-brush');
+    if (ob) ob.value = M.brush;
+    const bl = $('brush-label');
+    if (bl) bl.textContent = M.brush;
+  };
+  // مدة الحركة الكلية بالثواني
+  M.updateAnimDur = function () {
+    const el = $('anim-dur');
+    if (el && M.state) el.textContent = '⏱ ' + (M.state.frames.length / M.fps).toFixed(1) + ' ث';
+  };
   M.renderFramesStrip = function () {
     const strip = $('frames-strip');
     const s = M.state;
+    M.updateAnimDur();
     strip.innerHTML = '';
     s.frames.forEach((f, i) => {
       const t = document.createElement('div');
@@ -218,6 +231,7 @@
     $('anim-fps').oninput = ev => {
       M.fps = +ev.target.value;
       $('fps-label').textContent = M.fps;
+      M.updateAnimDur();
       if (M.playing) { M.stopPlay(); M.togglePlay(); }
     };
     $('anim-onion').onchange = ev => { M.onion = ev.target.checked; M.renderArt(); };
@@ -235,7 +249,7 @@
     $('opt-mirror').onchange = ev => { M.mirror = ev.target.value; M.renderGrid(); };
     $('opt-tile').onchange = ev => { M.tile = ev.target.checked; if (M.tile) M.toast('وضع البلاطة: الرسم يلف حوالين الحواف'); };
     $('opt-tileview').onchange = ev => { M.tileView = ev.target.checked; M.renderTileView(); };
-    $('opt-brush').oninput = ev => { M.brush = +ev.target.value; $('brush-label').textContent = M.brush; };
+    $('opt-brush').oninput = ev => M.setBrush(+ev.target.value);
   }
 
   // ---------- الأدوات ----------

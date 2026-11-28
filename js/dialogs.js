@@ -797,6 +797,34 @@
     }
   });
 
+  // ---------- حوار اختصارات لوحة المفاتيح ----------
+  function keysDialog() {
+    const rows = [
+      ['B', 'قلم'], ['E', 'ممحاة'], ['L', 'خط'], ['R', 'مستطيل'], ['O', 'دائرة'],
+      ['G', 'تعبئة'], ['I', 'قطارة'], ['S', 'رش'], ['D', 'تظليل'], ['M', 'تحديد/نقل'],
+      ['[ أو ]', 'تصغير/تكبير الفرشاة'],
+      ['Shift + سحب', 'خط مستقيم بالقلم/الممحاة'],
+      ['Shift + تظليل', 'تغميق بدل التفتيح'],
+      ['زر أيمن على اللوحة', 'التقاط لون سريع'],
+      ['Ctrl + Z', 'تراجع'], ['Ctrl + Shift + Z أو Ctrl + Y', 'إعادة'],
+      ['Ctrl + S', 'حفظ في المعرض'], ['Ctrl + V', 'لصق صورة من الحافظة'],
+      ['مسافة', 'تشغيل/إيقاف الحركة'],
+      ['Delete', 'حذف المحدد'], ['Enter', 'تثبيت المحدد'], ['Esc', 'إلغاء التحديد'],
+      ['عجلة الفأرة / قرصة', 'تكبير وتصغير'],
+    ];
+    openModal(`
+      <h2>⌨ اختصارات لوحة المفاتيح</h2>
+      <div style="max-height:60vh;overflow:auto">
+      <table style="width:100%;font-size:13px;border-collapse:collapse">
+        ${rows.map(([k, d]) => `<tr>
+          <td style="padding:5px 8px;text-align:left"><kbd style="background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-family:inherit;font-size:12px">${k}</kbd></td>
+          <td style="padding:5px 8px;color:var(--muted)">${d}</td>
+        </tr>`).join('')}
+      </table></div>
+      <div class="mbtns"><button class="mbtn" id="k-close">إغلاق</button></div>`);
+    $('k-close').onclick = closeModal;
+  }
+
   M.initDialogs = function () {
     document.getElementById('btn-new').onclick = newProjectDialog;
     document.getElementById('btn-tools').onclick = toolsDialog;
@@ -805,6 +833,7 @@
     document.getElementById('btn-save').onclick = () => M.saveToGallery();
     document.getElementById('btn-export').onclick = exportDialog;
     document.getElementById('btn-share').onclick = shareDialog;
+    document.getElementById('btn-keys').onclick = keysDialog;
     document.getElementById('modal-backdrop').addEventListener('click', ev => {
       if (ev.target.id === 'modal-backdrop') closeModal();
     });

@@ -68,6 +68,9 @@
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') {
         ev.preventDefault(); M.saveToGallery(); return;
       }
+      if (ev.key === '[') { M.setBrush(M.brush - 1); return; }
+      if (ev.key === ']') { M.setBrush(M.brush + 1); return; }
+      if (ev.key === '?' || ev.key === '؟') { document.getElementById('btn-keys').click(); return; }
       const t = map[ev.key.toLowerCase()];
       if (t) M.selectTool(t);
       if (ev.key === ' ') { ev.preventDefault(); M.togglePlay(); }
