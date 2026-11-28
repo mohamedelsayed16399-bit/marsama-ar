@@ -728,6 +728,7 @@
         <button class="export-item" id="ex-gif"><span class="ei">✨</span><span class="et"><b>صورة متحركة GIF</b><span>كل الفريمات كحركة — مثالية للمشاركة</span></span></button>
         <button class="export-item" id="ex-video"><span class="ei">🎬</span><span class="et"><b>فيديو WebM</b><span>حركتك كفيديو حقيقي بجودة عالية — مثالي لتويتر والريلز</span></span></button>
         <button class="export-item" id="ex-sticker"><span class="ei">🟢</span><span class="et"><b>ستيكر واتساب</b><span>الفريم الحالي بحجم 512×512 بخلفية شفافة — جاهز لتطبيقات الستيكرز</span></span></button>
+        <button class="export-item" id="ex-copy"><span class="ei">📋</span><span class="et"><b>نسخ PNG للحافظة</b><span>الصقها في أي شات أو برنامج على طول — بالمقياس المختار</span></span></button>
         <button class="export-item" id="ex-json"><span class="ei">📦</span><span class="et"><b>ملف مشروع</b><span>احتفظ بكل الطبقات والفريمات وارجع له لاحقًا</span></span></button>
       </div>
       <div class="progress-wrap hidden" id="ex-progress">
@@ -839,6 +840,15 @@
       const dw = s.w * sc, dh = s.h * sc;
       ctx.drawImage(flat, Math.round((512 - dw) / 2), Math.round((512 - dh) / 2), dw, dh);
       c.toBlob(b => { download(b, s.name + '-sticker.png'); M.toast('نزّل الستيكر 512×512'); });
+    };
+    $('ex-copy').onclick = () => {
+      if (!navigator.clipboard || !window.ClipboardItem) { M.toast('متصفحك لا يدعم نسخ الصور'); return; }
+      flatCanvas(M.state.activeFrame, scale(), true).toBlob(async b => {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]);
+          M.toast('اتنسخت الصورة — الصقها في أي مكان');
+        } catch (e) { M.toast('النسخ اترفض — جرّب من نافذة مفتوحة عليها'); }
+      }, 'image/png');
     };
     $('ex-json').onclick = () => {
       const blob = new Blob([JSON.stringify(M.serialize())], { type: 'application/json' });
