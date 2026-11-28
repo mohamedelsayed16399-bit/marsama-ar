@@ -55,7 +55,7 @@
   }
 
   function shortcuts() {
-    const map = { b: 'pencil', e: 'eraser', l: 'line', r: 'rect', o: 'ellipse', g: 'fill', i: 'picker', s: 'spray', d: 'shade', m: 'select', x: 'text' };
+    const map = { b: 'pencil', e: 'eraser', l: 'line', r: 'rect', o: 'ellipse', g: 'fill', i: 'picker', s: 'spray', d: 'shade', m: 'select', x: 'text', n: 'dither' };
     document.addEventListener('keydown', ev => {
       const tag = (ev.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;

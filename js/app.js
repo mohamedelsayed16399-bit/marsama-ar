@@ -226,6 +226,7 @@ window.M = (function () {
 
   function drawBrush(ctx, x, y, erase) {
     mirrorPoints(x, y).forEach(([px, py]) => {
+      if (M.tool === 'dither' && ((px + py) & 1)) return; // تنقيط: نصف البكسلات بنمط شطرنجي ثابت
       if (erase) {
         const half = (M.brush - 1) / 2;
         ctx.clearRect(Math.round(px - half), Math.round(py - half), M.brush, M.brush);
@@ -743,7 +744,7 @@ window.M = (function () {
       strokeBefore = snapshotLayer();
       M._shadeDir = ev.shiftKey ? -26 : 22;
       shiftDraw = ev.shiftKey && (M.tool === 'pencil' || M.tool === 'eraser');
-      if (M.tool === 'pencil' || M.tool === 'eraser' || M.tool === 'spray' || M.tool === 'shade') {
+      if (M.tool === 'pencil' || M.tool === 'eraser' || M.tool === 'spray' || M.tool === 'shade' || M.tool === 'dither') {
         if (shiftDraw) previewShiftLine(p);
         else {
           const ctx = M.layer().canvas.getContext('2d');
