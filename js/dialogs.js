@@ -835,6 +835,34 @@
   });
 
   // ---------- حوار اختصارات لوحة المفاتيح ----------
+  // نافذة أداة النص: تفتح عند الضغط على اللوحة بأداة النص
+  M.textDialog = function (x, y) {
+    openModal(`
+      <h2>🔤 نص على اللوحة</h2>
+      <div class="mrow"><label>النص</label></div>
+      <textarea id="tx-body" rows="3" placeholder="اكتب هنا... (Enter لسطر جديد)" style="width:100%;box-sizing:border-box;background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:14px;resize:vertical"></textarea>
+      <div class="mrow"><label>الحجم</label>
+        <select id="tx-size" style="background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-family:inherit">
+          <option value="8">صغير</option>
+          <option value="12" selected>وسط</option>
+          <option value="16">كبير</option>
+        </select>
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.8">النص بيتحوّل لبكسل بلونك الحالي، وبعدين تقدر تحرّكه أو تقلبه (H/V/T) وتثبّته بـ Enter.</div>
+      <div class="mbtns">
+        <button class="mbtn" id="tx-cancel">إلغاء</button>
+        <button class="mbtn primary" id="tx-ok">حط النص</button>
+      </div>`);
+    setTimeout(() => $('tx-body').focus(), 50);
+    $('tx-ok').onclick = () => {
+      const t = $('tx-body').value;
+      const sz = parseInt($('tx-size').value, 10);
+      closeModal();
+      M.textFloat(t, x, y, sz);
+    };
+    $('tx-cancel').onclick = closeModal;
+  };
+
   function keysDialog() {
     const rows = [
       ['B', 'قلم'], ['E', 'ممحاة'], ['L', 'خط'], ['R', 'مستطيل'], ['O', 'دائرة'],
@@ -849,6 +877,7 @@
       ['Ctrl + V', 'لصق التحديد المنسوخ (أو صورة من الحافظة)'],
       ['مسافة', 'تشغيل/إيقاف الحركة'],
       ['Delete', 'حذف المحدد'], ['Enter', 'تثبيت المحدد'], ['Esc', 'إلغاء التحديد'],
+      ['X', 'أداة النص'],
       ['H / V مع تحديد عائم', 'قلبه أفقيًا / رأسيًا'], ['T مع تحديد عائم', 'تدويره 90°'],
       ['عجلة الفأرة / قرصة', 'تكبير وتصغير'],
     ];

@@ -464,6 +464,55 @@ window.M = (function () {
     return true;
   };
 
+  // ---------- أداة النص: تحويل النص إلى بكسل ----------
+  M.textFloat = function (text, x, y, size) {
+    text = (text || '').replace(/\s+$/, '');
+    if (!text.trim()) { M.toast('اكتب نصًا أولًا'); return false; }
+    if (M.selFloat) M.commitFloat();
+    size = size || 12;
+    const lines = text.split('\n').slice(0, 8);
+    const pad = 2;
+    const font = `bold ${size}px Cairo, sans-serif`;
+    const meas = document.createElement('canvas').getContext('2d');
+    meas.font = font;
+    let w = 1;
+    lines.forEach(l => { w = Math.max(w, Math.ceil(meas.measureText(l).width)); });
+    const lh = Math.round(size * 1.35);
+    const buf = document.createElement('canvas');
+    buf.width = w + pad * 2; buf.height = lh * lines.length + pad * 2;
+    const bctx = buf.getContext('2d');
+    bctx.font = font;
+    bctx.textBaseline = 'top';
+    bctx.textAlign = 'left';
+    bctx.fillStyle = M.color;
+    lines.forEach((l, i) => bctx.fillText(l, pad, pad + i * lh));
+    // تحويل إلى بكسل صافي: عتبة على قناة الشفافية
+    const img = bctx.getImageData(0, 0, buf.width, buf.height);
+    const d = img.data;
+    const hex = /^#([0-9a-f]{6})$/i.exec(M.color);
+    const rgb = hex ? [parseInt(hex[1].slice(0, 2), 16), parseInt(hex[1].slice(2, 4), 16), parseInt(hex[1].slice(4, 6), 16)] : null;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 110) { d[i + 3] = 0; }
+      else {
+        if (rgb) { d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; }
+        d[i + 3] = 255;
+      }
+    }
+    bctx.putImageData(img, 0, 0);
+    const s = M.state;
+    const fx = Math.max(-buf.width + 1, Math.min(s.w - 1, x));
+    const fy = Math.max(-buf.height + 1, Math.min(s.h - 1, y));
+    M.selFloat = {
+      canvas: buf, x: fx, y: fy, homeX: fx, homeY: fy,
+      before: M.layer().canvas.getContext('2d').getImageData(0, 0, s.w, s.h),
+    };
+    M.sel = null;
+    if (M.tool !== 'select') M.selectTool('select');
+    drawSelOverlay();
+    M.toast('حرّك النص واضغط Enter للتثبيت');
+    return true;
+  };
+
   // قلب/تدوير التحديد العائم (H / V / T)
   M.flipFloat = function (mode) {
     const f = M.selFloat;
@@ -634,6 +683,11 @@ window.M = (function () {
         const d = flat.getContext('2d').getImageData(p.x, p.y, 1, 1).data;
         if (d[3] > 0) M.setColor('#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''));
         else M.toast('لا يوجد لون هنا');
+        return;
+      }
+      if (M.tool === 'text') {
+        if (M.selFloat) M.commitFloat();
+        if (M.textDialog) M.textDialog(p.x, p.y);
         return;
       }
       if (M.tool === 'select') {
