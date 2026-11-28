@@ -1162,7 +1162,11 @@ window.M = (function () {
   M.autosave = function () {
     clearTimeout(autosaveT);
     autosaveT = setTimeout(() => {
-      try { localStorage.setItem('marsama:autosave', JSON.stringify(M.serialize())); } catch (e) {}
+      try {
+        localStorage.setItem('marsama:autosave', JSON.stringify(M.serialize()));
+        const sn = document.getElementById('save-note');
+        if (sn) { const d = new Date(); sn.textContent = '✓ اتحفظ ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+      } catch (e) {}
     }, 800);
   };
 

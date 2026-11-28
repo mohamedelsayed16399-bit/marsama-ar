@@ -111,6 +111,7 @@ input, select { font-family: inherit; }
 #float-bar button:hover { background: rgba(255,255,255,.16); }
 #float-bar .fb-ok { background: rgba(60,180,90,.25); border-color: rgba(60,180,90,.5); }
 #float-bar .fb-no { background: rgba(220,70,70,.22); border-color: rgba(220,70,70,.5); }
+#save-note { font-size: 11px; opacity: .55; margin-inline-start: 8px; }
 #stage-footer {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 6px 12px; background: var(--bg2); border-top: 1px solid var(--line);
