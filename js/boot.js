@@ -98,6 +98,8 @@
       if (ev.key === '?' || ev.key === '؟') { document.getElementById('btn-keys').click(); return; }
       const t = map[ev.key.toLowerCase()];
       if (t) M.selectTool(t);
+      if (ev.key === ',' || ev.key === '،') { M.stepFrame(-1); return; }
+      if (ev.key === '.' || ev.key === '٫') { M.stepFrame(1); return; }
       if (ev.key === ' ') { ev.preventDefault(); M.togglePlay(); }
       if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); M.deleteSelection(); }
       if (ev.key === 'Enter') M.commitFloat();

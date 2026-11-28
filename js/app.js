@@ -39,6 +39,14 @@ window.M = (function () {
   const over = () => document.getElementById('overlay-canvas');
 
   M.frame = () => M.state.frames[M.state.activeFrame];
+  M.stepFrame = function (dir) { // تنقّل بين الفريمات بـ , و .
+    const s = M.state, n = s.frames.length;
+    if (n < 2) { M.toast('فريم واحد بس — زوّد فريمات من تحت'); return; }
+    if (M.selFloat) M.commitFloat();
+    s.activeFrame = (s.activeFrame + dir + n) % n;
+    s.activeLayer = Math.min(s.activeLayer, M.frame().layers.length - 1);
+    M.renderAll();
+  };
   M.layer = () => M.frame().layers[M.state.activeLayer];
 
   M.makeLayer = function (name, w, h) {
