@@ -166,6 +166,17 @@
       M.state.activeLayer = Math.min(M.state.activeLayer, f.layers.length - 1);
       M.renderAll();
     };
+    const moveLayer = dir => {
+      const f = M.frame(), i = M.state.activeLayer, j = i + dir;
+      if (j < 0 || j >= f.layers.length) { M.toast(dir > 0 ? 'دي أعلى طبقة' : 'دي أوطى طبقة'); return; }
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      const t = f.layers[i]; f.layers[i] = f.layers[j]; f.layers[j] = t;
+      M.state.activeLayer = j;
+      M.renderAll();
+      M.toast(dir > 0 ? 'اتطلّعت الطبقة' : 'اتنزّلت الطبقة');
+    };
+    $('layer-up').onclick = () => moveLayer(1);
+    $('layer-down').onclick = () => moveLayer(-1);
     $('layer-opacity').oninput = ev => {
       M.layer().opacity = +ev.target.value;
       $('opacity-label').textContent = ev.target.value + '%';
