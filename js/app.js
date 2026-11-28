@@ -536,6 +536,34 @@ window.M = (function () {
     return true;
   };
 
+  // نقل وتكبير التحديد العائم بالأسهم و +/-
+  M.nudgeFloat = function (dx, dy, big) {
+    const f = M.selFloat; if (!f) return false;
+    const s = M.state, step = big ? 8 : 1;
+    f.x = Math.max(-f.canvas.width + 1, Math.min(s.w - 1, f.x + dx * step));
+    f.y = Math.max(-f.canvas.height + 1, Math.min(s.h - 1, f.y + dy * step));
+    drawSelOverlay();
+    return true;
+  };
+  M.scaleFloat = function (k) {
+    const f = M.selFloat; if (!f) return false;
+    const w2 = Math.max(1, Math.round(f.canvas.width * k));
+    const h2 = Math.max(1, Math.round(f.canvas.height * k));
+    if (w2 === f.canvas.width && h2 === f.canvas.height) return false;
+    const buf = document.createElement('canvas');
+    buf.width = w2; buf.height = h2;
+    const bx = buf.getContext('2d');
+    bx.imageSmoothingEnabled = false;
+    bx.drawImage(f.canvas, 0, 0, w2, h2);
+    f.canvas = buf;
+    const s = M.state;
+    f.x = Math.max(-w2 + 1, Math.min(s.w - 1, f.x));
+    f.y = Math.max(-h2 + 1, Math.min(s.h - 1, f.y));
+    drawSelOverlay();
+    M.toast(k > 1 ? 'كبّرت التحديد ×2' : 'صغّرت التحديد ÷2');
+    return true;
+  };
+
   // ---------- أداة النص: تحويل النص إلى بكسل ----------
   M.textFloat = function (text, x, y, size) {
     text = (text || '').replace(/\s+$/, '');
