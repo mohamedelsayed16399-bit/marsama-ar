@@ -276,6 +276,7 @@ input, select { font-family: inherit; }
 }
 @keyframes toastIn { from { opacity: 0; transform: translate(50%, 10px); } to { opacity: 1; transform: translate(50%, 0); } }
 .hidden { display: none !important; }
+#toggle-side { display: none; }
 
 /* ===== موبايل ===== */
 @media (max-width: 760px) {
@@ -303,4 +304,6 @@ input, select { font-family: inherit; }
   .stage-opts { gap: 8px; }
   #preview-box { left: 10px; bottom: 190px; }
   #preview-canvas { width: 84px; height: 84px; }
+  #toggle-side { display: block !important; background: var(--bg3); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font-size: 11px; }
+  body.hide-side #sidepanel { display: none; }
 }

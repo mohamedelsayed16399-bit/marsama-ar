@@ -83,6 +83,34 @@
     }
   }
 
+  function welcome() {
+    let seen = false;
+    try { seen = !!localStorage.getItem('marsama:seen'); } catch (e) {}
+    if (seen) return;
+    try { localStorage.setItem('marsama:seen', '1'); } catch (e) {}
+    M.openModal(`
+      <h2>أهلًا بيك في مرسمة 🎨</h2>
+      <div style="font-size:14px;line-height:2">
+        <p>✏️ <b>ارسم</b> بالقلم والأدوات الجاهزة — وفعّل المرآة عشان ترسم نصين مرة واحدة.</p>
+        <p>🎞 <b>حرّك</b> رسمتك: زوّد فريمات واضغط ▶ تشوفها بتتحرك.</p>
+        <p>✨ <b>صدّر</b> GIF متحرك أو PNG، أو <b>شارك</b> رسمتك بلينك يفتح عند أي حد.</p>
+        <p style="color:var(--muted);font-size:12px">كل شغلك بيتحفظ تلقائيًا على جهازك — من غير حساب ولا إنترنت.</p>
+      </div>
+      <div class="mbtns"><button class="mbtn primary" id="w-go">يلا نرسم</button></div>`);
+    document.getElementById('w-go').onclick = () => M.closeModal();
+  }
+
+  function initSideToggle() {
+    const btn = document.createElement('button');
+    btn.id = 'toggle-side';
+    btn.textContent = '🎨 الألوان والطبقات';
+    btn.onclick = () => {
+      document.body.classList.toggle('hide-side');
+      btn.textContent = document.body.classList.contains('hide-side') ? '🎨 إظهار الألوان والطبقات' : '🎨 الألوان والطبقات';
+    };
+    document.getElementById('stage-footer').appendChild(btn);
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     M.initPanels();
     M.initDialogs();
@@ -93,5 +121,7 @@
     if (shared) M.toast('فُتحت رسمة مشاركة — عدّل عليها براحتك');
     shortcuts();
     registerSW();
+    welcome();
+    initSideToggle();
   });
 })();

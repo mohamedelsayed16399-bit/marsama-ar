@@ -12,6 +12,7 @@
     $('modal').innerHTML = '';
   }
   M.closeModal = closeModal;
+  M.openModal = openModal;
 
   function download(blob, filename) {
     const a = document.createElement('a');
@@ -302,6 +303,10 @@
       <div class="export-list">
         <button class="export-item" id="tl-import"><span class="ei">🖼</span><span class="et"><b>استيراد صورة وتحويلها لبكسل</b><span>حوّل أي صورة من جهازك لبكسل آرت على مقاس لوحتك</span></span></button>
         <button class="export-item" id="tl-resize"><span class="ei">📐</span><span class="et"><b>تغيير حجم اللوحة</b><span>قص/توسيع أو تكبير/تصغير الرسم كله</span></span></button>
+        <button class="export-item" id="tl-flipx"><span class="ei">↔</span><span class="et"><b>قلب الطبقة أفقيًا</b><span>مرآة يمين/شمال</span></span></button>
+        <button class="export-item" id="tl-flipy"><span class="ei">↕</span><span class="et"><b>قلب الطبقة رأسيًا</b><span>مرآة فوق/تحت</span></span></button>
+        <button class="export-item" id="tl-rot"><span class="ei">⟳</span><span class="et"><b>تدوير الطبقة 90°</b><span>اللوحة لازم تكون مربعة عشان الشكل يفضل مظبوط</span></span></button>
+        <button class="export-item" id="tl-replace"><span class="ei">🎨</span><span class="et"><b>استبدال لون</b><span>غيّر كل بكسل من لون للون الحالي في الطبقة</span></span></button>
         <button class="export-item" id="tl-clear"><span class="ei">🧹</span><span class="et"><b>مسح الطبقة الحالية</b><span>يمسح كل اللي على الطبقة (يتحفظ في التراجع)</span></span></button>
       </div>
       <div class="mbtns"><button class="mbtn" id="tl-close">إغلاق</button></div>
@@ -316,7 +321,32 @@
       closeModal();
       M.toast('اتمسحت الطبقة');
     };
+    $('tl-flipx').onclick = () => { transformLayer('x'); closeModal(); };
+    $('tl-flipy').onclick = () => { transformLayer('y'); closeModal(); };
+    $('tl-rot').onclick = () => { transformLayer('rot'); closeModal(); };
+    $('tl-replace').onclick = replaceColorDialog;
     $('tl-resize').onclick = resizeDialog;
+
+    function transformLayer(mode) {
+      const s = M.state, l = M.layer();
+      const before = l.canvas.getContext('2d').getImageData(0, 0, s.w, s.h);
+      const tmp = document.createElement('canvas');
+      tmp.width = s.w; tmp.height = s.h;
+      const tctx = tmp.getContext('2d');
+      tctx.imageSmoothingEnabled = false;
+      tctx.save();
+      if (mode === 'x') { tctx.translate(s.w, 0); tctx.scale(-1, 1); }
+      else if (mode === 'y') { tctx.translate(0, s.h); tctx.scale(1, -1); }
+      else { tctx.translate(s.w / 2, s.h / 2); tctx.rotate(Math.PI / 2); tctx.translate(-s.h / 2, -s.w / 2); }
+      tctx.drawImage(l.canvas, 0, 0);
+      tctx.restore();
+      const ctx = l.canvas.getContext('2d');
+      ctx.clearRect(0, 0, s.w, s.h);
+      ctx.drawImage(tmp, 0, 0);
+      M.pushUndo({ type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+      M.renderAll();
+      M.toast(mode === 'rot' ? 'اتدوّرت الطبقة' : 'اتقلبت الطبقة');
+    }
     $('tl-import').onclick = () => $('tl-file').click();
     $('tl-file').onchange = ev => {
       const f = ev.target.files[0];
@@ -448,6 +478,48 @@
       M.renderAll();
       closeModal();
       M.toast('اتغيّر حجم اللوحة');
+    };
+  }
+
+  function replaceColorDialog() {
+    openModal(`
+      <h2>🎨 استبدال لون</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:8px">هيتغير كل بكسل باللون المختار للون الحالي (<span id="rc-cur"></span>) في الطبقة الحالية.</p>
+      <div class="mrow"><label>اللون اللي عايز تغيّره (اضغط قطّارة واختار من الرسمة، أو اكتبه)</label>
+        <input type="text" id="rc-from" value="#000000" style="direction:ltr"></div>
+      <div class="mrow"><label class="chk"><input type="checkbox" id="rc-all"> طبّق على كل الفريمات</label></div>
+      <div class="mbtns">
+        <button class="mbtn" id="rc-cancel">إلغاء</button>
+        <button class="mbtn primary" id="rc-go">استبدل</button>
+      </div>`);
+    document.getElementById('rc-cur').textContent = M.color;
+    const fromEl = document.getElementById('rc-from');
+    fromEl.value = M.color === '#e43b44' ? '#000000' : M.color;
+    $('rc-cancel').onclick = closeModal;
+    $('rc-go').onclick = () => {
+      const from = fromEl.value.trim().toLowerCase();
+      if (!/^#[0-9a-f]{6}$/.test(from)) { M.toast('اكتب اللون بصيغة #RRGGBB'); return; }
+      const [fr, fg, fb] = M.hexToRgb(from);
+      const [tr, tg, tb] = M.hexToRgb(M.color);
+      const all = document.getElementById('rc-all').checked;
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      const frames = all ? M.state.frames : [M.frame()];
+      let changed = 0;
+      frames.forEach(f => f.layers.forEach((l, li) => {
+        if (!all && li !== M.state.activeLayer) return;
+        const ctx = l.canvas.getContext('2d');
+        const img = ctx.getImageData(0, 0, M.state.w, M.state.h);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] > 0 && d[i] === fr && d[i + 1] === fg && d[i + 2] === fb) {
+            d[i] = tr; d[i + 1] = tg; d[i + 2] = tb; changed++;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }));
+      M.renderAll();
+      closeModal();
+      M.toast(changed ? 'اتغيّر ' + changed + ' بكسل' : 'اللون ده مش موجود في الطبقة');
     };
   }
 

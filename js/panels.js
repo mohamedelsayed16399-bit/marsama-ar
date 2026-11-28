@@ -203,6 +203,16 @@
       s.activeFrame = Math.min(s.activeFrame, s.frames.length - 1);
       M.renderAll();
     };
+    $('frame-right').onclick = () => moveFrame(1);
+    $('frame-left').onclick = () => moveFrame(-1);
+    function moveFrame(dir) {
+      const s = M.state, i = s.activeFrame, j = i + dir;
+      if (j < 0 || j >= s.frames.length) return;
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      [s.frames[i], s.frames[j]] = [s.frames[j], s.frames[i]];
+      s.activeFrame = j;
+      M.renderAll();
+    }
     $('anim-play').onclick = () => M.togglePlay();
     $('anim-fps').oninput = ev => {
       M.fps = +ev.target.value;
