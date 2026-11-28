@@ -192,6 +192,11 @@ window.M = (function () {
       ctx.beginPath();
       if (M.mirror.includes('x')) { ctx.moveTo(s.w / 2, 0); ctx.lineTo(s.w / 2, s.h); }
       if (M.mirror.includes('y')) { ctx.moveTo(0, s.h / 2); ctx.lineTo(s.w, s.h / 2); }
+      if (M.mirror === 'r4' || M.mirror === 'r8') {
+        ctx.moveTo(s.w / 2, 0); ctx.lineTo(s.w / 2, s.h);
+        ctx.moveTo(0, s.h / 2); ctx.lineTo(s.w, s.h / 2);
+        if (M.mirror === 'r8') { ctx.moveTo(0, 0); ctx.lineTo(s.w, s.h); ctx.moveTo(s.w, 0); ctx.lineTo(0, s.h); }
+      }
       ctx.stroke();
     }
   };
@@ -246,6 +251,16 @@ window.M = (function () {
     if (M.mirror === 'x' || M.mirror === 'xy') pts.push([mx, y]);
     if (M.mirror === 'y' || M.mirror === 'xy') pts.push([x, my]);
     if (M.mirror === 'xy') pts.push([mx, my]);
+    if (M.mirror === 'r4' || M.mirror === 'r8') { // ماندالا: تدوير حوالين المركز
+      const cx = (s.w - 1) / 2, cy = (s.h - 1) / 2;
+      const steps = M.mirror === 'r4' ? 4 : 8;
+      const dx = x - cx, dy = y - cy;
+      for (let k = 1; k < steps; k++) {
+        const a = k * Math.PI / (steps === 4 ? 2 : 4);
+        const ca = Math.cos(a), sa = Math.sin(a);
+        pts.push([Math.round(cx + dx * ca - dy * sa), Math.round(cy + dx * sa + dy * ca)]);
+      }
+    }
     if (M.tile) {
       const base = pts.slice();
       base.forEach(([px, py]) => {
