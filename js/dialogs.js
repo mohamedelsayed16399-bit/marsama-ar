@@ -363,6 +363,7 @@
         <button class="export-item" id="tl-flipy"><span class="ei">↕</span><span class="et"><b>قلب الطبقة رأسيًا</b><span>مرآة فوق/تحت</span></span></button>
         <button class="export-item" id="tl-rot"><span class="ei">⟳</span><span class="et"><b>تدوير الطبقة 90°</b><span>اللوحة لازم تكون مربعة عشان الشكل يفضل مظبوط</span></span></button>
         <button class="export-item" id="tl-replace"><span class="ei">🎨</span><span class="et"><b>استبدال لون</b><span>غيّر كل بكسل من لون للون الحالي في الطبقة</span></span></button>
+        <button class="export-item" id="tl-trim"><span class="ei">✂</span><span class="et"><b>اقتصاص حول الرسم</b><span>يشيل الحواف الفاضية ويصغّر اللوحة على قد المحتوى — لكل الفريمات والطبقات</span></span></button>
         <button class="export-item" id="tl-clear"><span class="ei">🧹</span><span class="et"><b>مسح الطبقة الحالية</b><span>يمسح كل اللي على الطبقة (يتحفظ في التراجع)</span></span></button>
         <button class="export-item" id="tl-grad"><span class="ei">🌈</span><span class="et"><b>لون التدرج الثاني</b><span>التدرج (A) يمتد من لونك الحالي لهذا اللون</span></span></button>
         <button class="export-item" id="tl-ref"><span class="ei">📌</span><span class="et"><b>صورة مرجعية</b><span>ثبّت صورة تحت اللوحة ترسم عليها زي الكالك — لا تدخل في التصدير</span></span></button>
@@ -417,6 +418,33 @@
       };
       img.src = URL.createObjectURL(f);
       ev.target.value = '';
+    };
+    $('tl-trim').onclick = () => {
+      const s = M.state;
+      let x0 = s.w, y0 = s.h, x1 = -1, y1 = -1;
+      s.frames.forEach(f => f.layers.forEach(l => {
+        const d = l.canvas.getContext('2d').getImageData(0, 0, s.w, s.h).data;
+        for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+          if (d[(y * s.w + x) * 4 + 3]) {
+            if (x < x0) x0 = x; if (x > x1) x1 = x;
+            if (y < y0) y0 = y; if (y > y1) y1 = y;
+          }
+        }
+      }));
+      if (x1 < 0) { M.toast('الرسمة فاضية — مفيش حاجة تتقص حواليها'); return; }
+      const nw = x1 - x0 + 1, nh = y1 - y0 + 1;
+      if (nw === s.w && nh === s.h) { M.toast('الرسم واصل للحواف بالفعل'); return; }
+      M.pushUndo({ type: 'project', data: M.serialize() });
+      s.frames.forEach(f => f.layers.forEach(l => {
+        const nc = document.createElement('canvas');
+        nc.width = nw; nc.height = nh;
+        nc.getContext('2d').drawImage(l.canvas, -x0, -y0);
+        l.canvas = nc;
+      }));
+      s.w = nw; s.h = nh;
+      M.sel = null; M.fitZoom(); M.renderAll();
+      closeModal();
+      M.toast('اتقصّت اللوحة على ' + nw + '×' + nh + ' — Ctrl+Z للتراجع');
     };
     $('tl-clear').onclick = () => {
       const s = M.state, ctx = M.layer().canvas.getContext('2d');
@@ -924,7 +952,7 @@
       ['Ctrl + C', 'نسخ التحديد'], ['Ctrl + X', 'قص التحديد'],
       ['Ctrl + V', 'لصق التحديد المنسوخ (أو صورة من الحافظة)'],
       ['مسافة', 'تشغيل/إيقاف الحركة'],
-      ['Delete', 'حذف المحدد'], ['Enter', 'تثبيت المحدد'], ['S', 'ختم العائم في مكانه'], ['Alt+دلو', 'استبدال اللون في الطبقة كلها'], ['Esc', 'إلغاء التحديد'],
+      ['Delete', 'حذف المحدد'], ['Enter', 'تثبيت المحدد'], ['S', 'ختم العائم في مكانه'], ['Alt+دلو', 'استبدال اللون في الطبقة كلها'], ['Ctrl+A', 'تحديد اللوحة كلها'], ['Esc', 'إلغاء التحديد'],
       ['X', 'أداة النص'],
       ['N', 'فرشاة التنقيط (نصف البكسلات بنمط شطرنجي)'],
       ['A', 'تدرج لوني منقّط (اسحب لتحديد الاتجاه)'],

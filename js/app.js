@@ -534,6 +534,15 @@ window.M = (function () {
     clearOverlay();
     M.renderArt();
   };
+  M.selectAll = function () {
+    const s = M.state;
+    if (M.selFloat) M.commitFloat();
+    if (M.tool !== 'select') M.selectTool('select');
+    M.sel = { x0: 0, y0: 0, x1: s.w - 1, y1: s.h - 1 };
+    drawSelOverlay();
+    M.toast('اتحددت اللوحة كلها — انسخ أو قص أو احذف');
+  };
+
   // ---------- نسخ/قص/لصق التحديد ----------
   M.selClipboard = null;
   M.copySelection = function () {

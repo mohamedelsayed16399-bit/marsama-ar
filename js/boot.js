@@ -74,6 +74,9 @@
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'x') {
         if (M.cutSelection && M.cutSelection()) { ev.preventDefault(); return; }
       }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') {
+        ev.preventDefault(); M.selectAll(); return;
+      }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'v') {
         if (M.pasteFloat && M.pasteFloat()) { ev.preventDefault(); return; }
       }
