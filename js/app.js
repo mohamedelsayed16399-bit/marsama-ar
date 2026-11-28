@@ -208,16 +208,18 @@ window.M = (function () {
     const c = grid(), ctx = c.getContext('2d');
     const s = M.state;
     ctx.clearRect(0, 0, s.w, s.h);
-    if (!M.showGrid || M.zoom < 6) return;
-    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
-    ctx.lineWidth = 1 / M.zoom;
-    ctx.beginPath();
-    for (let x = 1; x < s.w; x++) { ctx.moveTo(x, 0); ctx.lineTo(x, s.h); }
-    for (let y = 1; y < s.h; y++) { ctx.moveTo(0, y); ctx.lineTo(s.w, y); }
-    ctx.stroke();
+    if (M.showGrid && M.zoom >= 6) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+      ctx.lineWidth = 1 / M.zoom;
+      ctx.beginPath();
+      for (let x = 1; x < s.w; x++) { ctx.moveTo(x, 0); ctx.lineTo(x, s.h); }
+      for (let y = 1; y < s.h; y++) { ctx.moveTo(0, y); ctx.lineTo(s.w, y); }
+      ctx.stroke();
+    }
     // خط المرآة
     if (M.mirror !== 'none') {
       ctx.strokeStyle = 'rgba(124,92,255,0.5)';
+      ctx.lineWidth = Math.max(1 / M.zoom, 1 / 32);
       ctx.beginPath();
       if (M.mirror.includes('x')) { ctx.moveTo(s.w / 2, 0); ctx.lineTo(s.w / 2, s.h); }
       if (M.mirror.includes('y')) { ctx.moveTo(0, s.h / 2); ctx.lineTo(s.w, s.h / 2); }

@@ -93,7 +93,11 @@
       const vis = document.createElement('button');
       vis.className = 'lvis'; vis.textContent = l.visible ? '👁' : '🚫';
       vis.title = 'إظهار/إخفاء';
-      vis.onclick = ev => { ev.stopPropagation(); l.visible = !l.visible; M.renderAll(); };
+      vis.onclick = ev => {
+        ev.stopPropagation();
+        M.pushUndo({ label: l.visible ? 'إخفاء طبقة' : 'إظهار طبقة', type: 'project', data: M.serialize() });
+        l.visible = !l.visible; M.renderAll();
+      };
       const up = document.createElement('button');
       up.className = 'lup'; up.textContent = '▲'; up.title = 'لأعلى';
       up.onclick = ev => {
