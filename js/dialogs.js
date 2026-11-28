@@ -356,6 +356,7 @@
       <h2>⋯ أدوات إضافية</h2>
       <div class="export-list">
         <button class="export-item" id="tl-import"><span class="ei">🖼</span><span class="et"><b>استيراد صورة وتحويلها لبكسل</b><span>حوّل أي صورة من جهازك لبكسل آرت على مقاس لوحتك</span></span></button>
+        <button class="export-item" id="tl-paste"><span class="ei">📋</span><span class="et"><b>لصق صورة من الحافظة</b><span>أو اضغط Ctrl+V في أي وقت — تتحول لبكسل آرت</span></span></button>
         <button class="export-item" id="tl-resize"><span class="ei">📐</span><span class="et"><b>تغيير حجم اللوحة</b><span>قص/توسيع أو تكبير/تصغير الرسم كله</span></span></button>
         <button class="export-item" id="tl-flipx"><span class="ei">↔</span><span class="et"><b>قلب الطبقة أفقيًا</b><span>مرآة يمين/شمال</span></span></button>
         <button class="export-item" id="tl-flipy"><span class="ei">↕</span><span class="et"><b>قلب الطبقة رأسيًا</b><span>مرآة فوق/تحت</span></span></button>
@@ -401,6 +402,27 @@
       M.renderAll();
       M.toast(mode === 'rot' ? 'اتدوّرت الطبقة' : 'اتقلبت الطبقة');
     }
+    $('tl-paste').onclick = async () => {
+      if (!navigator.clipboard || !navigator.clipboard.read) {
+        M.toast('استخدم Ctrl+V للصق — متصفحك لا يدعم قراءة الحافظة'); return;
+      }
+      try {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const t = item.types.find(t => t.startsWith('image/'));
+          if (t) {
+            const blob = await item.getType(t);
+            const img = new Image();
+            img.onload = () => { closeModal(); importImageDialog(img); };
+            img.src = URL.createObjectURL(blob);
+            return;
+          }
+        }
+        M.toast('لا توجد صورة في الحافظة');
+      } catch (e) {
+        M.toast('اسمح بقراءة الحافظة أو استخدم Ctrl+V');
+      }
+    };
     $('tl-import').onclick = () => $('tl-file').click();
     $('tl-file').onchange = ev => {
       const f = ev.target.files[0];
@@ -742,6 +764,25 @@
     }
     $('sh-close').onclick = closeModal;
   }
+
+  // لصق صورة من الحافظة في أي وقت (Ctrl+V) → حوار الاستيراد
+  window.addEventListener('paste', ev => {
+    const t = ev.target;
+    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')) return;
+    const items = ev.clipboardData && ev.clipboardData.items;
+    if (!items) return;
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) {
+        const f = it.getAsFile();
+        if (!f) continue;
+        ev.preventDefault();
+        const img = new Image();
+        img.onload = () => importImageDialog(img);
+        img.src = URL.createObjectURL(f);
+        return;
+      }
+    }
+  });
 
   M.initDialogs = function () {
     document.getElementById('btn-new').onclick = newProjectDialog;

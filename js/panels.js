@@ -36,6 +36,7 @@
         sel.appendChild(o);
       });
       sel.value = 'مخصصة';
+      M.saveCustomPalette();
       M.toast('أُضيف اللون للوحة المخصصة');
     };
     $('color-input').oninput = ev => { M.setColor(ev.target.value); M.pushRecent(ev.target.value); };
@@ -251,6 +252,7 @@
   };
 
   M.initPanels = function () {
+    M.loadSavedColors();
     initColors(); initLayers(); initFrames(); initZoom(); initTools();
     M.renderPalette();
     M.setColor(M.color);

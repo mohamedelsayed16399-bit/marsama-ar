@@ -648,6 +648,7 @@ window.M = (function () {
   };
   M.pushRecent = function (hex) {
     M.recentColors = [hex, ...M.recentColors.filter(c => c !== hex)].slice(0, 12);
+    try { localStorage.setItem('marsama:recent', JSON.stringify(M.recentColors)); } catch (e) {}
     const box = document.getElementById('recent-colors');
     if (!box) return;
     box.innerHTML = '';
@@ -657,6 +658,30 @@ window.M = (function () {
       b.onclick = () => M.setColor(c);
       box.appendChild(b);
     });
+  };
+  M.saveCustomPalette = function () {
+    try { localStorage.setItem('marsama:custom-palette', JSON.stringify(M.PALETTES['مخصصة'] || [])); } catch (e) {}
+  };
+  // استرجاع الألوان المحفوظة: لوحة «مخصصة» والألوان الأخيرة
+  M.loadSavedColors = function () {
+    try {
+      const cp = JSON.parse(localStorage.getItem('marsama:custom-palette') || 'null');
+      if (Array.isArray(cp) && cp.length) M.PALETTES['مخصصة'] = cp;
+      const rc = JSON.parse(localStorage.getItem('marsama:recent') || 'null');
+      if (Array.isArray(rc) && rc.length) {
+        M.recentColors = rc.slice(0, 12);
+        const box = document.getElementById('recent-colors');
+        if (box) {
+          box.innerHTML = '';
+          M.recentColors.forEach(c => {
+            const b = document.createElement('button');
+            b.className = 'swatch'; b.style.background = c; b.dataset.c = c; b.title = c;
+            b.onclick = () => M.setColor(c);
+            box.appendChild(b);
+          });
+        }
+      }
+    } catch (e) {}
   };
   M.setPalette = function (name) {
     if (!M.PALETTES[name]) return;
