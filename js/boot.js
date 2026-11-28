@@ -80,6 +80,12 @@
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'v') {
         if (M.pasteFloat && M.pasteFloat()) { ev.preventDefault(); return; }
       }
+      if (ev.altKey && ev.key.startsWith('Arrow')) {
+        ev.preventDefault();
+        const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+        if (d) M.nudgeLayer(d[0] * (ev.shiftKey ? 10 : 1), d[1] * (ev.shiftKey ? 10 : 1));
+        return;
+      }
       if (M.selFloat) {
         const fk = ev.key.toLowerCase();
         if (fk === 'h') { M.flipFloat('x'); return; }

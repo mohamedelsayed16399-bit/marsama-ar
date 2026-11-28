@@ -39,6 +39,19 @@ window.M = (function () {
   const over = () => document.getElementById('overlay-canvas');
 
   M.frame = () => M.state.frames[M.state.activeFrame];
+  M.nudgeLayer = function (dx, dy) { // تحريك محتوى الطبقة كلها بـ Alt+أسهم
+    const s = M.state, l = M.layer();
+    const before = l.canvas.getContext('2d').getImageData(0, 0, s.w, s.h);
+    const tmp = document.createElement('canvas');
+    tmp.width = s.w; tmp.height = s.h;
+    tmp.getContext('2d').drawImage(l.canvas, dx, dy);
+    const ctx = l.canvas.getContext('2d');
+    ctx.clearRect(0, 0, s.w, s.h);
+    ctx.drawImage(tmp, 0, 0);
+    M.pushUndo({ type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+    M.renderArt(); M.afterStroke();
+  };
+
   M.stepFrame = function (dir) { // تنقّل بين الفريمات بـ , و .
     const s = M.state, n = s.frames.length;
     if (n < 2) { M.toast('فريم واحد بس — زوّد فريمات من تحت'); return; }
