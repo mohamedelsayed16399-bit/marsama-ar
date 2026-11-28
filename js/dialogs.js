@@ -848,6 +848,7 @@
         <button class="export-item" id="ex-png"><span class="ei">🖼</span><span class="et"><b>صورة PNG</b><span>الفريم الحالي بجودة كاملة وخلفية شفافة</span></span></button>
         <button class="export-item" id="ex-sheet"><span class="ei">🎞</span><span class="et"><b>ورقة سبرايتات PNG</b><span>كل الفريمات في صورة واحدة بجانب بعض</span></span></button>
         <button class="export-item" id="ex-gif"><span class="ei">✨</span><span class="et"><b>صورة متحركة GIF</b><span>كل الفريمات كحركة — مثالية للمشاركة</span></span></button>
+        <button class="export-item" id="ex-frames"><span class="ei">🗃</span><span class="et"><b>كل الفريمات PNG منفصلة</b><span>كل فريم يتنزّل كصورة لوحده بالترتيب — بالمقياس المختار</span></span></button>
         <button class="export-item" id="ex-video"><span class="ei">🎬</span><span class="et"><b>فيديو WebM</b><span>حركتك كفيديو حقيقي بجودة عالية — مثالي لتويتر والريلز</span></span></button>
         <button class="export-item" id="ex-sticker"><span class="ei">🟢</span><span class="et"><b>ستيكر واتساب</b><span>الفريم الحالي بحجم 512×512 بخلفية شفافة — جاهز لتطبيقات الستيكرز</span></span></button>
         <button class="export-item" id="ex-copy"><span class="ei">📋</span><span class="et"><b>نسخ PNG للحافظة</b><span>الصقها في أي شات أو برنامج على طول — بالمقياس المختار</span></span></button>
@@ -883,6 +884,18 @@
         ctx.drawImage(fc, i * s.w * sc, 0);
       });
       c.toBlob(b => { download(b, M.state.name + '-spritesheet.png'); M.toast('نزّلت ورقة السبرايتات'); });
+    };
+    $('ex-frames').onclick = async () => {
+      const s = M.state, sc = scale();
+      if (s.frames.length < 2) { M.toast('مفيش غير فريم واحد — استخدم صورة PNG العادية'); return; }
+      closeModal();
+      M.toast('جارٍ تنزيل ' + M.ltr(String(s.frames.length)) + ' صورة متتالية…');
+      for (let i = 0; i < s.frames.length; i++) {
+        const b = await new Promise(res => flatCanvas(i, sc, true).toBlob(res));
+        download(b, M.state.name + '-frame-' + String(i + 1).padStart(2, '0') + '.png');
+        await new Promise(r => setTimeout(r, 350)); // مسافة عشان المتصفح يقبل التنزيلات المتتالية
+      }
+      M.toast('نزّلت ' + M.ltr(String(s.frames.length)) + ' صورة PNG');
     };
     $('ex-gif').onclick = () => {
       const s = M.state, sc = Math.min(scale(), 8);
