@@ -130,7 +130,27 @@ window.M = (function () {
     M.renderArt(); M.renderGrid();
     if (M.renderFramesStrip) M.renderFramesStrip();
     if (M.renderLayersList) M.renderLayersList();
+    if (M.renderTileView) M.renderTileView();
     M.autosave();
+  };
+
+  // معاينة البلاطة 3×3: تظهر اللوحة مكررة أثناء الرسم
+  M.tileView = false;
+  M.renderTileView = function () {
+    const box = document.getElementById('preview-box');
+    if (!box || M.playing || !M.state) return;
+    if (!M.tileView) { box.classList.add('hidden'); return; }
+    const s = M.state, pc = document.getElementById('preview-canvas');
+    pc.width = s.w * 3; pc.height = s.h * 3;
+    const ctx = pc.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const flat = document.createElement('canvas');
+    flat.width = s.w; flat.height = s.h;
+    M.flatten(flat.getContext('2d'), s.activeFrame, true);
+    ctx.clearRect(0, 0, pc.width, pc.height);
+    for (let dx = 0; dx < 3; dx++) for (let dy = 0; dy < 3; dy++)
+      ctx.drawImage(flat, dx * s.w, dy * s.h);
+    box.classList.remove('hidden');
   };
 
   // ---------- أدوات الرسم ----------
@@ -411,7 +431,19 @@ window.M = (function () {
   };
 
   // ---------- إدخال المؤشر ----------
-  let drawing = false, startPt = null, lastPt = null, strokeBefore = null, curPath = [];
+  let drawing = false, startPt = null, lastPt = null, strokeBefore = null, curPath = [], shiftDraw = false;
+
+  // معاينة خط مستقيم أثناء الرسم الحر (Shift)
+  function previewShiftLine(p) {
+    clearOverlay();
+    const ctx = over().getContext('2d');
+    ctx.save();
+    ctx.globalAlpha = 0.75;
+    const col = M.tool === 'eraser' ? 'rgba(255,255,255,0.7)' : M.color;
+    linePoints(startPt.x, startPt.y, p.x, p.y).forEach(([x, y]) =>
+      mirrorPoints(x, y).forEach(([mx, my]) => putPixel(ctx, mx, my, col, M.tool === 'eraser' ? 1 : M.brush)));
+    ctx.restore();
+  }
 
   function canvasPos(ev) {
     const c = over(), r = c.getBoundingClientRect();
@@ -550,10 +582,14 @@ window.M = (function () {
       drawing = true; startPt = p; lastPt = p; curPath = [[p.x, p.y]];
       strokeBefore = snapshotLayer();
       M._shadeDir = ev.shiftKey ? -26 : 22;
+      shiftDraw = ev.shiftKey && (M.tool === 'pencil' || M.tool === 'eraser');
       if (M.tool === 'pencil' || M.tool === 'eraser' || M.tool === 'spray' || M.tool === 'shade') {
-        const ctx = M.layer().canvas.getContext('2d');
-        drawBrush(ctx, p.x, p.y, M.tool === 'eraser');
-        M.renderArt();
+        if (shiftDraw) previewShiftLine(p);
+        else {
+          const ctx = M.layer().canvas.getContext('2d');
+          drawBrush(ctx, p.x, p.y, M.tool === 'eraser');
+          M.renderArt();
+        }
       } else if (M.tool === 'fill') {
         floodFill(M.layer().canvas.getContext('2d'), p.x, p.y, M.color);
         M.pushUndo({ type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: strokeBefore });
@@ -583,6 +619,7 @@ window.M = (function () {
         return;
       }
       if (!drawing) return;
+      if (shiftDraw) { previewShiftLine(p); lastPt = p; return; }
       if (p.x === lastPt.x && p.y === lastPt.y && M.tool !== 'spray') return;
       if (M.tool === 'line' || M.tool === 'rect' || M.tool === 'ellipse') {
         previewShape(p);
@@ -607,6 +644,13 @@ window.M = (function () {
       if (!drawing) return;
       drawing = false;
       const p = lastPt;
+      if (shiftDraw) {
+        const ctx = M.layer().canvas.getContext('2d');
+        linePoints(startPt.x, startPt.y, p.x, p.y).forEach(([x, y]) =>
+          drawBrush(ctx, x, y, M.tool === 'eraser'));
+        clearOverlay();
+        shiftDraw = false;
+      }
       if (M.tool === 'line' || M.tool === 'rect' || M.tool === 'ellipse') {
         commitShape(p);
         clearOverlay();
@@ -730,6 +774,7 @@ window.M = (function () {
     document.getElementById('anim-play').textContent = '▶';
     document.getElementById('preview-box').classList.add('hidden');
     M.renderArt();
+    if (M.renderTileView) M.renderTileView();
   };
   M.togglePlay = function () {
     if (M.playing) { M.stopPlay(); return; }

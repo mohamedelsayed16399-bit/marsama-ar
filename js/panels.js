@@ -234,6 +234,7 @@
     $('opt-perfect').onchange = ev => { M.perfect = ev.target.checked; };
     $('opt-mirror').onchange = ev => { M.mirror = ev.target.value; M.renderGrid(); };
     $('opt-tile').onchange = ev => { M.tile = ev.target.checked; if (M.tile) M.toast('وضع البلاطة: الرسم يلف حوالين الحواف'); };
+    $('opt-tileview').onchange = ev => { M.tileView = ev.target.checked; M.renderTileView(); };
     $('opt-brush').oninput = ev => { M.brush = +ev.target.value; $('brush-label').textContent = M.brush; };
   }
 
