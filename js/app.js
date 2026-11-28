@@ -24,6 +24,7 @@ window.M = (function () {
   M.perfect = true;
   M.ltr = t => '\u2066' + t + '\u2069'; // عزل الأرقام والرموز LTR عشان ماتتقلبش في النص العربي
   M.fillShape = false; // أشكال ممتلئة (مستطيل/بيضاوي) من شريط الخيارات
+  M.fillTolerance = 0; // تسامح التعبئة: أكبر من صفر يلقط الألوان القريبة
   M.showGrid = true;
   M.gridStep = 1; // خطوة الخطوط الأقوى في الشبكة (بالبكسل)
   M.zoom = 16; // بكسل شاشة لكل بكسل رسم
@@ -403,7 +404,10 @@ window.M = (function () {
     const tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2], ta = d[i0 + 3];
     const [fr, fg, fb] = hexToRgb(color);
     if (tr === fr && tg === fg && tb === fb && ta === 255) return;
-    const match = i => d[i] === tr && d[i + 1] === tg && d[i + 2] === tb && d[i + 3] === ta;
+    const tol = M.fillTolerance || 0;
+    const match = tol <= 0
+      ? i => d[i] === tr && d[i + 1] === tg && d[i + 2] === tb && d[i + 3] === ta
+      : i => Math.abs(d[i] - tr) <= tol && Math.abs(d[i + 1] - tg) <= tol && Math.abs(d[i + 2] - tb) <= tol && Math.abs(d[i + 3] - ta) <= tol;
     const stack = [[sx, sy]];
     while (stack.length) {
       const [x, y] = stack.pop();
@@ -424,9 +428,13 @@ window.M = (function () {
     const tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2], ta = d[i0 + 3];
     const [fr, fg, fb] = hexToRgb(color);
     if (tr === fr && tg === fg && tb === fb && ta === 255) return 0;
+    const tol = M.fillTolerance || 0;
+    const match = tol <= 0
+      ? i => d[i] === tr && d[i + 1] === tg && d[i + 2] === tb && d[i + 3] === ta
+      : i => Math.abs(d[i] - tr) <= tol && Math.abs(d[i + 1] - tg) <= tol && Math.abs(d[i + 2] - tb) <= tol && Math.abs(d[i + 3] - ta) <= tol;
     let n = 0;
     for (let i = 0; i < d.length; i += 4) {
-      if (d[i] === tr && d[i + 1] === tg && d[i + 2] === tb && d[i + 3] === ta) {
+      if (match(i)) {
         d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255; n++;
       }
     }

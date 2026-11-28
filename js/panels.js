@@ -437,6 +437,7 @@
     $('opt-tile').onchange = ev => { M.tile = ev.target.checked; if (M.tile) M.toast('وضع البلاطة: الرسم يلف حوالين الحواف'); };
     $('opt-tileview').onchange = ev => { M.tileView = ev.target.checked; M.renderTileView(); };
     $('opt-brush').oninput = ev => M.setBrush(+ev.target.value);
+    $('opt-tol').oninput = ev => { M.fillTolerance = +ev.target.value; $('tol-label').textContent = ev.target.value; };
   }
 
   // ---------- الأدوات ----------
