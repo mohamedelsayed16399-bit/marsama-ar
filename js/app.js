@@ -44,7 +44,13 @@ window.M = (function () {
     const before = l.canvas.getContext('2d').getImageData(0, 0, s.w, s.h);
     const tmp = document.createElement('canvas');
     tmp.width = s.w; tmp.height = s.h;
-    tmp.getContext('2d').drawImage(l.canvas, dx, dy);
+    const tctx = tmp.getContext('2d');
+    tctx.drawImage(l.canvas, dx, dy);
+    if (M.tile) { // وضع البلاطة: اللي يخرج من حد يرجع من الحد التاني
+      for (const ox of [-s.w, 0, s.w]) for (const oy of [-s.h, 0, s.h]) {
+        if (ox || oy) tctx.drawImage(l.canvas, dx + ox, dy + oy);
+      }
+    }
     const ctx = l.canvas.getContext('2d');
     ctx.clearRect(0, 0, s.w, s.h);
     ctx.drawImage(tmp, 0, 0);
