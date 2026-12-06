@@ -401,3 +401,9 @@ input, select { font-family: inherit; }
   .chk input[type="checkbox"] { width: 22px; height: 22px; }
   .chk input[type="range"] { height: 22px; }
 }
+
+/* جولة 64ج: شريط الفريمات مايقصّش أزرار التشغيل على الموبايل */
+@media (max-width: 760px) {
+  #frames-bar { max-height: 34vh; }
+  #anim-controls { padding-bottom: 6px; }
+}
