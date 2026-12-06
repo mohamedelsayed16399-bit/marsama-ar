@@ -1012,7 +1012,14 @@
       if (fp) fp.textContent = M.ltr(String(s.frames.length)) + ' فريم';
       const total = s.frames.reduce((a, f) => a + (f.delay || 1), 0);
       if (dp) dp.textContent = 'المدة ' + M.ltr((total / M.fps).toFixed(1)) + ' ث';
-      const cache = s.frames.map((_, idx) => flatCanvas(idx, sc, true));
+      let cache = [];
+      const rebuild = () => {
+        const bgOn = $('ex-bg') && $('ex-bg').checked;
+        const bgCol = (($('ex-bg-color') || {}).value) || '#ffffff';
+        cache = s.frames.map((_, idx) => flatCanvas(idx, sc, !bgOn, bgCol));
+      };
+      rebuild();
+      window.__exPrevRebuild = rebuild;
       let i = 0, t = performance.now();
       const step = now => {
         if (!document.getElementById('ex-prev')) return;
@@ -1027,12 +1034,25 @@
     })();
     $('ex-close').onclick = closeModal;
     const scale = () => +$('ex-scale').value;
+    const gifDiv = () => { const q = +((($('ex-quality') || {}).value) || 1); return (q === 2 || q === 3) ? q : 1; };
+    const gifScale = () => Math.max(1, Math.round(Math.min(scale(), 8) / gifDiv()));
     // خلفية الـ GIF
     const scaleRow = $('ex-scale').closest('.mrow');
     const bgRow = document.createElement('div');
     bgRow.className = 'mrow';
     bgRow.innerHTML = '<label class="chk"><input type="checkbox" id="ex-bg"> خلفية للـ GIF (بدل الشفافية):</label> <input type="color" id="ex-bg-color" value="#ffffff" style="width:44px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--bg3);padding:2px">';
     scaleRow.after(bgRow);
+    // جولة 77: جودة الـ GIF — أوضح / متوازنة / أصغر ملف
+    const qRow = document.createElement('div');
+    qRow.className = 'mrow';
+    qRow.innerHTML = '<label>حجم ملف الحركة</label><select id="ex-quality" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">' +
+      '<option value="1" selected>كامل — أوضح جودة</option>' +
+      '<option value="2">نص الحجم — أخف للإرسال</option>' +
+      '<option value="3">ثلث الحجم — أسرع تحميل</option></select>';
+    bgRow.after(qRow);
+    const syncPrev = () => { if (window.__exPrevRebuild) window.__exPrevRebuild(); };
+    $('ex-bg').onchange = syncPrev;
+    $('ex-bg-color').oninput = syncPrev;
     $('ex-png').onclick = () => {
       flatCanvas(M.state.activeFrame, scale(), true).toBlob(b => {
         download(b, M.state.name + '.png');
@@ -1084,7 +1104,7 @@
       M.toast('نزّلت ' + M.ltr(String(s.frames.length)) + ' صورة PNG');
     };
     $('ex-gif').onclick = () => {
-      const s = M.state, sc = Math.min(scale(), 8);
+      const s = M.state, sc = gifScale();
       document.getElementById('ex-progress').classList.remove('hidden');
       const gif = new GIF({
         workers: 2, quality: 10,
@@ -1111,7 +1131,7 @@
     };
     // جولة 75: مشاركة الحركة نفسها (GIF) من غير تنزيل
     $('ex-share-gif').onclick = () => {
-      const s = M.state, sc = Math.min(scale(), 8);
+      const s = M.state, sc = gifScale();
       const bgOn = document.getElementById('ex-bg') && document.getElementById('ex-bg').checked;
       const bgCol = (document.getElementById('ex-bg-color') || {}).value || '#ffffff';
       document.getElementById('ex-progress').classList.remove('hidden');
