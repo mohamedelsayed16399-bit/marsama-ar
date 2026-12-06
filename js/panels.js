@@ -135,13 +135,13 @@
       row.onclick = () => {
         M.state.activeLayer = i;
         $('layer-opacity').value = l.opacity;
-        $('opacity-label').textContent = l.opacity + '%';
+        $('opacity-label').textContent = M.ltr(l.opacity + '%');
         M.renderLayersList();
       };
       list.appendChild(row);
     }
     $('layer-opacity').value = M.layer().opacity;
-    $('opacity-label').textContent = M.layer().opacity + '%';
+    $('opacity-label').textContent = M.ltr(M.layer().opacity + '%');
   };
 
   function initLayers() {
@@ -198,7 +198,7 @@
     $('layer-opacity').onpointerdown = () => { opacityBefore = M.serialize(); };
     $('layer-opacity').oninput = ev => {
       M.layer().opacity = +ev.target.value;
-      $('opacity-label').textContent = ev.target.value + '%';
+      $('opacity-label').textContent = M.ltr(ev.target.value + '%');
       M.renderArt();
     };
     $('layer-opacity').onchange = () => {
