@@ -447,3 +447,13 @@ input, select { font-family: inherit; }
   .top-actions { flex-wrap: wrap; overflow: visible; justify-content: flex-start; gap: 4px; }
   #topbar .brand { display: none; }
 }
+
+/* جولة 68ب: هوامش أمان لشريط الأدوات والهيدر على الموبايل */
+@media (max-width: 760px) {
+  #toolbar { padding: 6px 10px; scroll-padding-inline: 10px; }
+  .tool { width: 48px; min-width: 48px; }
+  .tool.active { border-width: 2px; }
+}
+@media (max-width: 520px) {
+  #topbar { margin-top: 6px; border-radius: 0 0 12px 12px; }
+}
