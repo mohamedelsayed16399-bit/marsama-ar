@@ -214,13 +214,15 @@
     if (ob) ob.value = M.brush;
     const bl = $('brush-label');
     if (bl) bl.textContent = M.brush;
+    document.querySelectorAll('#brush-quick .bq').forEach(b =>
+      b.classList.toggle('active', +b.dataset.brush === M.brush));
   };
   // مدة الحركة الكلية بالثواني
   M.updateAnimDur = function () {
     const el = $('anim-dur');
     if (el && M.state) {
       const total = M.state.frames.reduce((a, f) => a + (f.delay || 1), 0);
-      el.textContent = '<svg class="ic" aria-hidden="true"><use href="#i-timer"></use></svg> ' + M.ltr((total / M.fps).toFixed(1)) + ' ث';
+      el.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-timer"></use></svg> ' + M.ltr((total / M.fps).toFixed(1)) + ' ث';
     }
     const fd = $('fd-val');
     if (fd && M.state) fd.textContent = M.ltr((M.frame().delay || 1) + '×');
@@ -442,6 +444,9 @@
     $('opt-tile').onchange = ev => { M.tile = ev.target.checked; if (M.tile) M.toast('وضع البلاطة: الرسم يلف حوالين الحواف'); };
     $('opt-tileview').onchange = ev => { M.tileView = ev.target.checked; M.renderTileView(); };
     $('opt-brush').oninput = ev => M.setBrush(+ev.target.value);
+    document.querySelectorAll('#brush-quick .bq').forEach(b => {
+      b.onclick = () => { M.setBrush(+b.dataset.brush); M.buzz(8); if (M.sfx) M.sfx('tool'); };
+    });
     $('opt-tol').oninput = ev => { M.fillTolerance = +ev.target.value; $('tol-label').textContent = ev.target.value; };
     $('opt-haptic').onchange = ev => { M.haptics = ev.target.checked; if (M.haptics) M.buzz(16); };
     // صوت: بيتحفظ على الجهاز، والافتراضي شغال

@@ -463,3 +463,20 @@ input, select { font-family: inherit; }
   #toolbar { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px); mask-image: linear-gradient(to right, transparent 0, #000 18px); }
   #frames-bar .panel-head { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px); mask-image: linear-gradient(to right, transparent 0, #000 16px); }
 }
+
+/* جولة 71: أزرار حجم الفرشاة السريعة */
+#brush-quick { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+#brush-quick .bq {
+  width: 44px; min-width: 44px; height: 40px; border-radius: 10px;
+  background: var(--bg3); color: var(--txt); border: 1px solid var(--line);
+  font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background .12s, border-color .12s, transform .1s;
+}
+#brush-quick .bq:active { transform: scale(.94); }
+#brush-quick .bq.active { background: rgba(124,92,255,.22); border-color: var(--accent); color: #fff; }
+@media (max-width: 760px) { #brush-quick .bq { height: 44px; } }
+
+/* جولة 71ب: تلاشي على حافة شريط الزوم والفرشاة */
+@media (max-width: 760px) {
+  #stage-footer { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px); mask-image: linear-gradient(to right, transparent 0, #000 18px); }
+}

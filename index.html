@@ -47,6 +47,7 @@ button,[role="button"],input[type="button"],input[type="submit"],input[type="res
     <button id="btn-tools" class="tbtn" title="أدوات إضافية: استيراد صورة، حجم اللوحة"><svg class="ic" aria-hidden="true"><use href="#i-tools"></use></svg><span class="tl">أدوات</span></button>
     <button id="btn-keys" class="tbtn" title="اختصارات لوحة المفاتيح"><svg class="ic" aria-hidden="true"><use href="#i-keys"></use></svg></button>
     <button id="btn-theme" class="tbtn" title="تبديل المظهر الفاتح/الداكن"><svg class="ic" aria-hidden="true"><use href="#i-theme"></use></svg></button>
+    <button id="btn-sound" class="tbtn" title="تشغيل/إقفال الأصوات"><svg class="ic" aria-hidden="true"><use href="#i-sound"></use></svg></button>
   </nav>
 </header>
 
@@ -93,12 +94,18 @@ button,[role="button"],input[type="button"],input[type="submit"],input[type="res
       </div>
     </div>
     <div id="stage-footer">
+    <div id="brush-quick" role="group" aria-label="حجم الفرشاة السريع">
+      <button class="bq active" data-brush="1" title="فرشاة ١ بكسل">1</button>
+      <button class="bq" data-brush="2" title="فرشاة ٢ بكسل">2</button>
+      <button class="bq" data-brush="3" title="فرشاة ٣ بكسل">3</button>
+      <button class="bq" data-brush="4" title="فرشاة ٤ بكسل">4</button>
+      <button class="bq" data-brush="6" title="فرشاة ٦ بكسل">6</button>
+    </div>
       <div class="zoom-controls">
         <button id="zoom-out" title="تصغير"><svg class="ic" aria-hidden="true"><use href="#i-minus"></use></svg></button>
         <span id="zoom-label">100%</span>
         <button id="zoom-in" title="تكبير"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg></button>
         <button id="zoom-fit" title="ملاءمة العرض"><svg class="ic" aria-hidden="true"><use href="#i-fit"></use></svg><span class="tl">ملاءمة</span></button>
-        <button id="btn-sound" title="تشغيل/إقفال الأصوات"><svg class="ic" aria-hidden="true"><use href="#i-sound"></use></svg></button>
         <span id="save-note" title="آخر حفظ تلقائي على جهازك"></span>
       </div>
       <div class="stage-opts">

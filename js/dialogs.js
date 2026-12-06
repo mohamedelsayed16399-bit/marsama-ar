@@ -943,6 +943,7 @@
         </select></div>
       <div class="export-list">
         <button class="export-item" id="ex-png"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg></span><span class="et"><b>صورة PNG</b><span>الفريم الحالي بجودة كاملة وخلفية شفافة</span></span></button>
+        <button class="export-item" id="ex-share-img"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg></span><span class="et"><b>شارك الصورة على طول</b><span>تفتح قائمة المشاركة في موبايلك (واتساب، تلجرام، رسايل…) بالصورة نفسها جاهزة</span></span></button>
         <button class="export-item" id="ex-sheet"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-film"></use></svg></span><span class="et"><b>ورقة سبرايتات PNG</b><span>كل الفريمات في صورة واحدة بجانب بعض</span></span></button>
         <button class="export-item" id="ex-gif"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg></span><span class="et"><b>صورة متحركة GIF</b><span>كل الفريمات كحركة — مثالية للمشاركة</span></span></button>
         <button class="export-item" id="ex-frames"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-cards"></use></svg></span><span class="et"><b>كل الفريمات PNG منفصلة</b><span>كل فريم يتنزّل كصورة لوحده بالترتيب — بالمقياس المختار</span></span></button>
@@ -969,6 +970,26 @@
         download(b, M.state.name + '.png');
         M.toast('نزّلت الصورة');
       });
+    };
+    $('ex-share-img').onclick = () => {
+      const sc = scale();
+      flatCanvas(M.state.activeFrame, sc, true).toBlob(async b => {
+        if (!b) { M.toast('مش قادر أجهّز الصورة'); return; }
+        const name = (M.state.name || 'marsama') + '.png';
+        let file = null;
+        try { file = new File([b], name, { type: 'image/png' }); } catch (e) { file = null; }
+        try {
+          if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'مرسمة', text: 'رسمتي على مرسمة' });
+            M.toast('اتفتحت قائمة المشاركة — اختار التطبيق');
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+        download(b, name);
+        M.toast('جهازك مش بيدعم المشاركة المباشرة — نزّلت الصورة');
+      }, 'image/png');
     };
     $('ex-sheet').onclick = () => {
       const s = M.state, sc = scale();
