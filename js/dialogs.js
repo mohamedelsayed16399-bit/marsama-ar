@@ -6,6 +6,7 @@
   function openModal(html) {
     $('modal').innerHTML = html;
     document.getElementById('modal-backdrop').classList.remove('hidden');
+    if (M.sfx) M.sfx('open');
   }
   function closeModal() {
     document.getElementById('modal-backdrop').classList.add('hidden');
@@ -251,6 +252,68 @@
       ctx.fillStyle = '#9be7ff';
       ctx.fillRect(x + 8 + (fi % 3), 3 - (fi % 2), 1, 1); ctx.fillRect(x + 10, 11 + (fi % 2), 1, 1);
     }},
+    { name: 'قلب ينبض (٢ فريمات)', w: 16, h: 16, frames: 2, draw: (ctx, fi) => {
+      if (fi % 2) { // كبير — لحظة النبضة
+        ctx.fillStyle = '#e43b44';
+        ctx.fillRect(3, 3, 4, 2); ctx.fillRect(9, 3, 4, 2);
+        ctx.fillRect(2, 5, 12, 4);
+        ctx.fillRect(3, 9, 10, 2); ctx.fillRect(5, 11, 6, 2); ctx.fillRect(7, 13, 2, 2);
+        ctx.fillStyle = '#f77622'; ctx.fillRect(4, 5, 2, 2);
+        ctx.fillStyle = '#fee761'; ctx.fillRect(11, 4, 1, 1);
+      } else { // صغير
+        ctx.fillStyle = '#e43b44';
+        ctx.fillRect(4, 4, 3, 2); ctx.fillRect(9, 4, 3, 2);
+        ctx.fillRect(3, 6, 10, 3);
+        ctx.fillRect(4, 9, 8, 2); ctx.fillRect(6, 11, 4, 1);
+        ctx.fillStyle = '#f77622'; ctx.fillRect(5, 6, 1, 1);
+      }
+    }},
+    { name: 'شمعة (٤ فريمات)', w: 16, h: 16, frames: 4, draw: (ctx, fi) => {
+      const k = fi % 4;
+      const dx = [0, 1, 0, -1][k];                            // اللهب بيرقص يمين وشمال
+      ctx.fillStyle = '#f4d58d'; ctx.fillRect(5, 6, 6, 9);    // جسم الشمعة
+      ctx.fillStyle = '#fff3c4'; ctx.fillRect(5, 6, 6, 1);    // حرف الشمع الفوقاني
+      ctx.fillStyle = '#d9b26a'; ctx.fillRect(9, 7, 2, 8);    // ظل على اليمين
+      ctx.fillStyle = '#29366f'; ctx.fillRect(4, 15, 8, 1);   // قاعدة
+      ctx.fillStyle = '#566c86'; ctx.fillRect(7, 5, 2, 1);    // فتيل
+      ctx.fillStyle = '#f77622';                              // لهب: قمة مدببة ثم بطن
+      ctx.fillRect(7 + dx, 1, 2, 1);
+      ctx.fillRect(6 + dx, 2, 4, 2);
+      ctx.fillStyle = '#feae34';
+      ctx.fillRect(7 + dx, 2, 2, 3);
+      ctx.fillStyle = '#fee761';
+      ctx.fillRect(7 + dx, 3, 2, 2);
+      if (k === 1) { ctx.fillStyle = '#fee761'; ctx.fillRect(9 + dx, 0, 1, 1); } // شرارة طايرة
+    }},
+    { name: 'فراشة تطير (٤ فريمات)', w: 24, h: 16, frames: 4, draw: (ctx, fi) => {
+      const k = fi % 4;
+      const spread = [6, 5, 4, 5][k];   // عرض الجناح
+      const lift = [0, 1, 2, 1][k];     // الجناح بيعلى لما يرفرف
+      const y0 = 4 - lift;
+      // الجناح العلوي: ٣ صفوف بتتوسع
+      ctx.fillStyle = '#41a6f6';
+      [2, 4, spread].forEach((w, i) => {
+        ctx.fillRect(10 - w, y0 + i, w, 1);
+        ctx.fillRect(13, y0 + i, w, 1);
+      });
+      // الجناح السفلي: ٣ صفوف بتضيق
+      ctx.fillStyle = '#9be7ff';
+      [spread - 1, spread - 2, 2].forEach((w, i) => {
+        ctx.fillRect(10 - w, 7 + i, w, 1);
+        ctx.fillRect(13, 7 + i, w, 1);
+      });
+      // بقع على الجناح العلوي
+      ctx.fillStyle = '#fee761';
+      ctx.fillRect(10 - spread + 1, y0 + 1, 2, 1);
+      ctx.fillRect(13 + spread - 3, y0 + 1, 2, 1);
+      // الجسم والرأس والقرون
+      ctx.fillStyle = '#29366f';
+      ctx.fillRect(11, 5, 2, 6);
+      ctx.fillRect(9, 1, 1, 1); ctx.fillRect(10, 2, 1, 1);
+      ctx.fillRect(14, 1, 1, 1); ctx.fillRect(13, 2, 1, 1);
+      ctx.fillStyle = '#3b5dc9'; ctx.fillRect(11, 3, 2, 2);
+      ctx.fillStyle = '#fff'; ctx.fillRect(11, 3, 1, 1);
+    }},
   ];
 
   function templatesDialog() {
@@ -299,6 +362,7 @@
 
   M.saveToGallery = function () {
     if (M.buzz) M.buzz(18);
+    if (M.sfx) M.sfx('save');
     const list = galleryList();
     const thumb = flatCanvas(M.state.activeFrame, 4, true).toDataURL('image/png');
     const item = {

@@ -444,6 +444,24 @@
     $('opt-brush').oninput = ev => M.setBrush(+ev.target.value);
     $('opt-tol').oninput = ev => { M.fillTolerance = +ev.target.value; $('tol-label').textContent = ev.target.value; };
     $('opt-haptic').onchange = ev => { M.haptics = ev.target.checked; if (M.haptics) M.buzz(16); };
+    // صوت: بيتحفظ على الجهاز، والافتراضي شغال
+    try { if (localStorage.getItem('marsama:sound') === '0') M.sound = false; } catch (e) {}
+    M.paintSound = () => {
+      const b = $('btn-sound'), c = $('opt-sound');
+      if (b) { b.textContent = M.sound ? '🔊' : '🔇'; b.classList.toggle('off', !M.sound); }
+      if (c) c.checked = !!M.sound;
+    };
+    const setSound = (on) => {
+      M.sound = on;
+      try { localStorage.setItem('marsama:sound', on ? '1' : '0'); } catch (e) {}
+      if (on) { M.audio(); M.sfx('save'); }
+      M.paintSound();
+    };
+    const sndBtn = $('btn-sound');
+    if (sndBtn) sndBtn.onclick = () => setSound(!M.sound);
+    const sndChk = $('opt-sound');
+    if (sndChk) sndChk.onchange = ev => setSound(ev.target.checked);
+    M.paintSound();
   }
 
   // ---------- الأدوات ----------
@@ -465,6 +483,7 @@
   M.selectTool = function (t) {
     if (t !== 'select' && M.tool === 'select') M.leaveSelect();
     if (M.cancelCurve) M.cancelCurve();
+    if (t !== M.tool && M.sfx) M.sfx('tool');
     M.tool = t;
     document.querySelectorAll('#toolbar .tool[data-tool]').forEach(b =>
       b.classList.toggle('active', b.dataset.tool === t));

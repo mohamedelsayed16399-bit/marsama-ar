@@ -419,3 +419,15 @@ input, select { font-family: inherit; }
   #sheet-handle span { width: 44px; height: 5px; border-radius: 99px; background: var(--line); }
   #sidepanel { padding-top: 22px; position: fixed; }
 }
+
+/* جولة 66: أزرار الفريمات في صف واحد بيتزحلق — مساحة رسم أكبر على الموبايل */
+@media (max-width: 760px) {
+  #frames-bar { max-height: 30vh; }
+  #frames-bar .panel-head { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+  #frames-bar .panel-head::-webkit-scrollbar { display: none; }
+  #frames-bar .panel-head > span { flex: 0 0 auto; }
+  #frames-bar .mini-btns { flex-wrap: nowrap; flex: 0 0 auto; }
+}
+
+/* جولة 66: زر الصوت في شريط الزوم */
+#btn-sound.off { opacity: .45; }

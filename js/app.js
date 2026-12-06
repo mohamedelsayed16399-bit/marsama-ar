@@ -30,6 +30,67 @@ window.M = (function () {
     if (!M.haptics) return;
     try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {}
   };
+  // ---------- صوت: كله متولّد بـ WebAudio، من غير أي ملف صوتي ----------
+  M.sound = true;
+  M._ac = null;
+  M.sfxCount = 0; // عداد أصوات اتشغلت (بيتستخدم في الاختبارات)
+  M._audioOk = false;
+  M.audio = function () {
+    if (!M._audioOk) return null; // مفيش صوت قبل أول لمسة/زرار (المتصفحات بتمنعه أصلًا)
+    if (!M._ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { M._ac = new AC(); } catch (e) { return null; }
+    }
+    if (M._ac.state === 'suspended') { try { M._ac.resume(); } catch (e) {} }
+    return M._ac;
+  };
+  M.beep = function (freq, dur, opts) {
+    if (!M.sound) return;
+    const ac = M.audio();
+    if (!ac) return;
+    opts = opts || {};
+    const t0 = ac.currentTime + (opts.delay || 0);
+    const osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = opts.type || 'square';
+    osc.frequency.setValueAtTime(freq, t0);
+    if (opts.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, opts.slide), t0 + dur);
+    const peak = opts.gain == null ? 0.05 : opts.gain;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(ac.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.03);
+    M.sfxCount++;
+  };
+  M.sfx = function (name) {
+    if (!M.sound) return;
+    switch (name) {
+      case 'draw':  M.beep(900, 0.035, { type: 'square', gain: 0.03, slide: 620 }); break;
+      case 'fill':  M.beep(300, 0.10, { type: 'triangle', gain: 0.075, slide: 540 }); break;
+      case 'frame': M.beep(560, 0.05, { type: 'square', gain: 0.035 }); break;
+      case 'play':  M.beep(520, 0.06, { type: 'square', gain: 0.045 }); M.beep(800, 0.08, { type: 'square', gain: 0.045, delay: 0.07 }); break;
+      case 'stop':  M.beep(700, 0.07, { type: 'square', gain: 0.04, slide: 420 }); break;
+      case 'save':  M.beep(660, 0.08, { type: 'triangle', gain: 0.06 }); M.beep(990, 0.11, { type: 'triangle', gain: 0.055, delay: 0.09 }); break;
+      case 'undo':  M.beep(470, 0.07, { type: 'sine', gain: 0.05, slide: 300 }); break;
+      case 'redo':  M.beep(300, 0.07, { type: 'sine', gain: 0.05, slide: 470 }); break;
+      case 'tool':  M.beep(720, 0.03, { type: 'sine', gain: 0.028 }); break;
+      case 'open':  M.beep(600, 0.04, { type: 'sine', gain: 0.03, slide: 760 }); break;
+    }
+  };
+  M._lastTick = 0;
+  // فتح الصوت مع أول تفاعل حقيقي من المستخدم
+  const unlockAudio = () => { M._audioOk = true; M.audio(); };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
+    window.addEventListener(ev, unlockAudio, { once: true, passive: true }));
+  M.sfxTick = function () { // نقرة خفيفة كل ما القلم يمشي — إحساس ورق
+    if (!M.sound) return;
+    const now = performance.now();
+    if (now - M._lastTick < 55) return;
+    M._lastTick = now;
+    M.beep(780 + Math.random() * 240, 0.028, { type: 'square', gain: 0.017, slide: 560 });
+  };
+
   M.fillShape = false; // أشكال ممتلئة (مستطيل/بيضاوي) من شريط الخيارات
   M.fillTolerance = 0; // تسامح التعبئة: أكبر من صفر يلقط الألوان القريبة
   M.showGrid = true;
@@ -96,6 +157,7 @@ window.M = (function () {
     s.activeFrame = (s.activeFrame + dir + n) % n;
     s.activeLayer = Math.min(s.activeLayer, M.frame().layers.length - 1);
     M.renderAll();
+    M.sfx('frame');
   };
   M.layer = () => M.frame().layers[M.state.activeLayer];
 
@@ -471,6 +533,7 @@ window.M = (function () {
   M.undo = function () {
     const e = M.undoStack.pop();
     if (!e) { M.toast('لا يوجد ما تتراجع عنه'); return; }
+    M.sfx('undo');
     if (e.type === 'pixels') {
       const s = M.state;
       M.redoStack.push({ type: 'pixels', f: e.f, l: e.l, before: s.frames[e.f].layers[e.l].canvas.getContext('2d').getImageData(0, 0, s.w, s.h) });
@@ -485,6 +548,7 @@ window.M = (function () {
   M.redo = function () {
     const e = M.redoStack.pop();
     if (!e) { M.toast('لا يوجد ما تعيده'); return; }
+    M.sfx('redo');
     if (e.type === 'pixels') {
       const s = M.state;
       M.undoStack.push({ type: 'pixels', f: e.f, l: e.l, before: s.frames[e.f].layers[e.l].canvas.getContext('2d').getImageData(0, 0, s.w, s.h) });
@@ -1115,6 +1179,7 @@ window.M = (function () {
           const ctx = M.layer().canvas.getContext('2d');
           drawBrush(ctx, p.x, p.y, M.tool === 'eraser');
           M.renderArt();
+          M.sfx('draw');
         }
       } else if (M.tool === 'fill') {
         const fctx = M.layer().canvas.getContext('2d');
@@ -1126,6 +1191,7 @@ window.M = (function () {
         }
         M.pushUndo({ label: ev.altKey ? 'استبدال لون' : 'تعبئة', type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: strokeBefore });
         M.buzz(14);
+        M.sfx('fill');
         drawing = false;
         M.renderArt(); M.afterStroke();
       }
@@ -1171,6 +1237,7 @@ window.M = (function () {
         }
         drawSeg.forEach(([x, y]) => drawBrush(ctx, x, y, M.tool === 'eraser'));
         M.renderArt();
+        M.sfxTick();
       }
       lastPt = p;
     });
@@ -1330,6 +1397,7 @@ window.M = (function () {
   M.stopPlay = function () {
     M.playing = false;
     clearInterval(M._playTimer);
+    M.sfx('stop');
     document.getElementById('anim-play').textContent = '▶';
     document.getElementById('preview-box').classList.add('hidden');
     M.renderArt();
@@ -1339,6 +1407,7 @@ window.M = (function () {
     if (M.playing) { M.stopPlay(); return; }
     if (M.state.frames.length < 2) { M.toast('أضف فريمًا ثانيًا أولًا'); return; }
     M.playing = true; M._playIdx = 0; M._playDir = 1;
+    M.sfx('play');
     document.getElementById('anim-play').textContent = '⏸';
     document.getElementById('preview-box').classList.remove('hidden');
     const pc = document.getElementById('preview-canvas');
