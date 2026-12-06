@@ -42,7 +42,7 @@
   // ---------- مشروع جديد ----------
   function newProjectDialog() {
     openModal(`
-      <h2>✦ مشروع جديد</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-new"></use></svg> مشروع جديد</h2>
       <div class="mrow"><label>اسم المشروع</label><input type="text" id="np-name" value="رسمتى"></div>
       <h3>الحجم (بكسل)</h3>
       <div class="size-presets" id="np-presets">
@@ -318,7 +318,7 @@
 
   function templatesDialog() {
     openModal(`
-      <h2>▦ قوالب جاهزة</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-templates"></use></svg> قوالب جاهزة</h2>
       <p style="font-size:13px;color:var(--muted);margin-bottom:10px">ابدأ من قالب وعدّل عليه بحرية. اختيار قالب يبدأ مشروعًا جديدًا.</p>
       <div class="templates-grid" id="tpl-grid"></div>
       <div class="mbtns"><button class="mbtn" id="tpl-cancel">إلغاء</button></div>`);
@@ -382,10 +382,10 @@
   function galleryDialog() {
     const list = galleryList();
     openModal(`
-      <h2>🖼 معرض أعمالك</h2>
-      ${list.length ? '<div class="gallery-grid" id="g-grid"></div>' : '<div class="empty-note">المعرض فارغ — احفظ أول رسمة بزر 💾 حفظ</div>'}
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-gallery"></use></svg> معرض أعمالك</h2>
+      ${list.length ? '<div class="gallery-grid" id="g-grid"></div>' : '<div class="empty-note">المعرض فارغ — احفظ أول رسمة بزر <svg class="ic" aria-hidden="true"><use href="#i-save"></use></svg> حفظ</div>'}
       <div class="mbtns">
-        <button class="mbtn" id="g-import">⬆ استيراد مشروع</button>
+        <button class="mbtn" id="g-import"><svg class="ic" aria-hidden="true"><use href="#i-upload"></use></svg> استيراد مشروع</button>
         <button class="mbtn" id="g-close">إغلاق</button>
       </div>
       <input type="file" id="g-file" accept=".json" class="hidden">`);
@@ -406,7 +406,7 @@
       btns.className = 'g-btns';
       const open = document.createElement('button'); open.textContent = 'فتح';
       const png = document.createElement('button'); png.textContent = 'PNG';
-      const del = document.createElement('button'); del.textContent = '🗑';
+      const del = document.createElement('button'); del.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg>';
       open.onclick = ev => {
         ev.stopPropagation();
         M.deserialize(JSON.parse(JSON.stringify(item.data)));
@@ -450,24 +450,24 @@
   // ---------- أدوات إضافية ----------
   function toolsDialog() {
     openModal(`
-      <h2>⋯ أدوات إضافية</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-tools"></use></svg> أدوات إضافية</h2>
       <div class="export-list">
-        <button class="export-item" id="tl-import"><span class="ei">🖼</span><span class="et"><b>استيراد صورة وتحويلها لبكسل</b><span>حوّل أي صورة من جهازك لبكسل آرت على مقاس لوحتك</span></span></button>
-        <button class="export-item" id="tl-paste"><span class="ei">📋</span><span class="et"><b>لصق صورة من الحافظة</b><span>أو اضغط Ctrl+V في أي وقت — تتحول لبكسل آرت</span></span></button>
-        <button class="export-item" id="tl-extract"><span class="ei">🎯</span><span class="et"><b>استخراج لوحة ألوان من صورة</b><span>ارفع أي صورة وخد أجمل ألوانها لوحة جاهزة للرسم</span></span></button>
-        <button class="export-item" id="tl-resize"><span class="ei">📐</span><span class="et"><b>تغيير حجم اللوحة</b><span>قص/توسيع أو تكبير/تصغير الرسم كله</span></span></button>
-        <button class="export-item" id="tl-flipx"><span class="ei">↔</span><span class="et"><b>قلب الطبقة أفقيًا</b><span>مرآة يمين/شمال</span></span></button>
-        <button class="export-item" id="tl-flipy"><span class="ei">↕</span><span class="et"><b>قلب الطبقة رأسيًا</b><span>مرآة فوق/تحت</span></span></button>
-        <button class="export-item" id="tl-rot"><span class="ei">⟳</span><span class="et"><b>تدوير الطبقة 90°</b><span>اللوحة لازم تكون مربعة عشان الشكل يفضل مظبوط</span></span></button>
-        <button class="export-item" id="tl-replace"><span class="ei">🎨</span><span class="et"><b>استبدال لون</b><span>غيّر كل بكسل من لون للون الحالي في الطبقة</span></span></button>
-        <button class="export-item" id="tl-invert"><span class="ei">◐</span><span class="et"><b>عكس ألوان الطبقة</b><span>كل لون يتحول لمتممه — الشفاف لا يتأثر</span></span></button>
-        <button class="export-item" id="tl-gray"><span class="ei">◑</span><span class="et"><b>تدرج رمادي للطبقة</b><span>حوّل الطبقة لأبيض وأسود بإضاءة طبيعية</span></span></button>
-        <button class="export-item" id="tl-history"><span class="ei">🕘</span><span class="et"><b>سجل التراجع</b><span>كل خطواتك الأخيرة — ارجع لأي نقطة بضغطة</span></span></button>
-        <button class="export-item" id="tl-stats"><span class="ei">📊</span><span class="et"><b>إحصائيات المشروع</b><span>بكسلات مرسومة، ألوان مستخدمة، وتفصيل لكل طبقة</span></span></button>
-        <button class="export-item" id="tl-trim"><span class="ei">✂</span><span class="et"><b>اقتصاص حول الرسم</b><span>يشيل الحواف الفاضية ويصغّر اللوحة على قد المحتوى — لكل الفريمات والطبقات</span></span></button>
-        <button class="export-item" id="tl-clear"><span class="ei">🧹</span><span class="et"><b>مسح الطبقة الحالية</b><span>يمسح كل اللي على الطبقة (يتحفظ في التراجع)</span></span></button>
-        <button class="export-item" id="tl-grad"><span class="ei">🌈</span><span class="et"><b>لون التدرج الثاني</b><span>التدرج (A) يمتد من لونك الحالي لهذا اللون</span></span></button>
-        <button class="export-item" id="tl-ref"><span class="ei">📌</span><span class="et"><b>صورة مرجعية</b><span>ثبّت صورة تحت اللوحة ترسم عليها زي الكالك — لا تدخل في التصدير</span></span></button>
+        <button class="export-item" id="tl-import"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg></span><span class="et"><b>استيراد صورة وتحويلها لبكسل</b><span>حوّل أي صورة من جهازك لبكسل آرت على مقاس لوحتك</span></span></button>
+        <button class="export-item" id="tl-paste"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg></span><span class="et"><b>لصق صورة من الحافظة</b><span>أو اضغط Ctrl+V في أي وقت — تتحول لبكسل آرت</span></span></button>
+        <button class="export-item" id="tl-extract"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg></span><span class="et"><b>استخراج لوحة ألوان من صورة</b><span>ارفع أي صورة وخد أجمل ألوانها لوحة جاهزة للرسم</span></span></button>
+        <button class="export-item" id="tl-resize"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-resize"></use></svg></span><span class="et"><b>تغيير حجم اللوحة</b><span>قص/توسيع أو تكبير/تصغير الرسم كله</span></span></button>
+        <button class="export-item" id="tl-flipx"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-flipx"></use></svg></span><span class="et"><b>قلب الطبقة أفقيًا</b><span>مرآة يمين/شمال</span></span></button>
+        <button class="export-item" id="tl-flipy"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-flipy"></use></svg></span><span class="et"><b>قلب الطبقة رأسيًا</b><span>مرآة فوق/تحت</span></span></button>
+        <button class="export-item" id="tl-rot"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-rot"></use></svg></span><span class="et"><b>تدوير الطبقة 90°</b><span>اللوحة لازم تكون مربعة عشان الشكل يفضل مظبوط</span></span></button>
+        <button class="export-item" id="tl-replace"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg></span><span class="et"><b>استبدال لون</b><span>غيّر كل بكسل من لون للون الحالي في الطبقة</span></span></button>
+        <button class="export-item" id="tl-invert"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-invert"></use></svg></span><span class="et"><b>عكس ألوان الطبقة</b><span>كل لون يتحول لمتممه — الشفاف لا يتأثر</span></span></button>
+        <button class="export-item" id="tl-gray"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-shade"></use></svg></span><span class="et"><b>تدرج رمادي للطبقة</b><span>حوّل الطبقة لأبيض وأسود بإضاءة طبيعية</span></span></button>
+        <button class="export-item" id="tl-history"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg></span><span class="et"><b>سجل التراجع</b><span>كل خطواتك الأخيرة — ارجع لأي نقطة بضغطة</span></span></button>
+        <button class="export-item" id="tl-stats"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-chart"></use></svg></span><span class="et"><b>إحصائيات المشروع</b><span>بكسلات مرسومة، ألوان مستخدمة، وتفصيل لكل طبقة</span></span></button>
+        <button class="export-item" id="tl-trim"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-scissors"></use></svg></span><span class="et"><b>اقتصاص حول الرسم</b><span>يشيل الحواف الفاضية ويصغّر اللوحة على قد المحتوى — لكل الفريمات والطبقات</span></span></button>
+        <button class="export-item" id="tl-clear"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-broom"></use></svg></span><span class="et"><b>مسح الطبقة الحالية</b><span>يمسح كل اللي على الطبقة (يتحفظ في التراجع)</span></span></button>
+        <button class="export-item" id="tl-grad"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-gradient"></use></svg></span><span class="et"><b>لون التدرج الثاني</b><span>التدرج (A) يمتد من لونك الحالي لهذا اللون</span></span></button>
+        <button class="export-item" id="tl-ref"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-pin"></use></svg></span><span class="et"><b>صورة مرجعية</b><span>ثبّت صورة تحت اللوحة ترسم عليها زي الكالك — لا تدخل في التصدير</span></span></button>
       </div>
       <div class="mbtns"><button class="mbtn" id="tl-close">إغلاق</button></div>
       <input type="file" id="tl-file" accept="image/*" class="hidden">
@@ -475,7 +475,7 @@
     $('tl-close').onclick = closeModal;
     $('tl-grad').onclick = () => {
       openModal(`
-        <h2>🌈 لون التدرج الثاني</h2>
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-gradient"></use></svg> لون التدرج الثاني</h2>
         <p style="font-size:13px;color:var(--muted);line-height:1.9">أداة التدرج (A) بتمتلئ من اللون الحالي للون ده بنمط منقّط. اسحب خطًا على اللوحة والاتجاه يحدد مسار التدرج.</p>
         <div class="mrow"><label>اللون الثاني</label><input type="color" id="gc2" value="${M.gradColor2 || '#ffffff'}" style="width:64px;height:36px;border:none;background:none"></div>
         <div class="mbtns">
@@ -548,13 +548,13 @@
       M.toast('اتقصّت اللوحة على ' + M.ltr(nw + '×' + nh) + ' — Ctrl+Z للتراجع');
     };
     $('tl-history').onclick = () => {
-      const label = e => e.label ? (e.type === 'project' ? '🏗 ' : '🖌 ') + e.label
-        : e.type === 'project' ? '🏗 تغيير هيكلي (حجم/طبقات/فريمات)'
-        : e.type === 'pixels' ? '🖌 رسم/تعديل بكسلات' : '• ' + e.type;
+      const label = e => e.label ? (e.type === 'project' ? '<svg class="ic" aria-hidden="true"><use href="#i-hammer"></use></svg> ' : '<svg class="ic" aria-hidden="true"><use href="#i-brush"></use></svg> ') + e.label
+        : e.type === 'project' ? '<svg class="ic" aria-hidden="true"><use href="#i-hammer"></use></svg> تغيير هيكلي (حجم/طبقات/فريمات)'
+        : e.type === 'pixels' ? '<svg class="ic" aria-hidden="true"><use href="#i-brush"></use></svg> رسم/تعديل بكسلات' : '• ' + e.type;
       const rows = M.undoStack.map((e, i) =>
-        `<button class="export-item hist-row" data-i="${i}"><span class="ei">${i + 1}</span><span class="et"><b>${label(e)}</b></span></button>`).reverse().join('');
+        `<button class="export-item hist-row" data-i="${i}"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg></span><span class="et"><b>${label(e)}</b></span></button>`).reverse().join('');
       openModal(`
-        <h2>🕘 سجل التراجع</h2>
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg> سجل التراجع</h2>
         <p style="font-size:13px;color:var(--muted);margin-bottom:8px">${M.undoStack.length ? 'الأحدث فوق — اضغط أي خطوة للرجوع لما قبلها' : 'لا توجد خطوات بعد — ارسم حاجة الأول'}</p>
         <div class="export-list" style="max-height:320px;overflow:auto">${rows}</div>
         <div class="mbtns"><button class="mbtn" id="hist-close">إغلاق</button></div>`);
@@ -599,10 +599,10 @@
       const pct = drawn ? Math.round(drawn / total * 100) : 0;
       const L = M.ltr;
       const layerRows = perLayer.map((pl, i) =>
-        `<div class="stat-row" data-test="stat-layer"><span>${pl.visible ? '👁' : '🚫'} ${pl.name}</span><b>${L(pl.pixels.toLocaleString('en-US'))} <span class="stat-dim">(${L(Math.round(pl.pixels / total * 100) + '%')})</span></b></div>`
+        `<div class="stat-row" data-test="stat-layer"><span>${pl.visible ? '<svg class="ic" aria-hidden="true"><use href="#i-eye"></use></svg>' : '<svg class="ic" aria-hidden="true"><use href="#i-eye-off"></use></svg>'} ${pl.name}</span><b>${L(pl.pixels.toLocaleString('en-US'))} <span class="stat-dim">(${L(Math.round(pl.pixels / total * 100) + '%')})</span></b></div>`
       ).join('');
       openModal(`
-        <h2>📊 إحصائيات المشروع</h2>
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-chart"></use></svg> إحصائيات المشروع</h2>
         <div class="stat-grid">
           <div class="stat-box"><b id="stat-size">${L(s.w + '×' + s.h)}</b><span>مقاس اللوحة</span></div>
           <div class="stat-box"><b>${L(String(s.frames.length))}</b><span>${s.frames.length > 2 ? 'فريمات' : 'فريم'}</span></div>
@@ -709,7 +709,7 @@
     let tw = s.w, th = s.h;
     const ltr = t => '\u2066' + t + '\u2069'; // عزل الأرقام LTR عشان ماتتقلبش في النص العربي
     openModal(`
-      <h2>🖼 استيراد صورة</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-image-plus"></use></svg> استيراد صورة</h2>
       <div class="mrow"><label>طريقة الملاءمة على اللوحة (<span id="im-dims">${ltr(s.w + '×' + s.h)}</span>)</label>
         <select id="im-fit" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
           <option value="contain">ملاءمة كاملة (مع فراغات)</option>
@@ -818,7 +818,7 @@
   function resizeDialog() {
     const s = M.state;
     openModal(`
-      <h2>📐 حجم اللوحة</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-resize"></use></svg> حجم اللوحة</h2>
       <p style="font-size:13px;color:var(--muted);margin-bottom:8px">الحجم الحالي: ${M.ltr(s.w + '×' + s.h)}</p>
       <div class="mrow"><label>العرض الجديد</label><input type="number" id="rs-w" value="${s.w}" min="4" max="256">
       <label>الارتفاع الجديد</label><input type="number" id="rs-h" value="${s.h}" min="4" max="256"></div>
@@ -859,7 +859,7 @@
   function refImageDialog() {
     const has = M.hasRefImage();
     openModal(`
-      <h2>📌 صورة مرجعية</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-pin"></use></svg> صورة مرجعية</h2>
       <p style="font-size:13px;color:var(--muted);line-height:1.9">ثبّت أي صورة تحت لوحتك وارسم عليها زي ورق الكالك. بتظهر في المحرر بس، ومش بتدخل في التصدير ولا المشاركة ولا الحفظ.</p>
       <div class="mrow"><button class="mbtn primary" id="rf-pick">${has ? 'تغيير الصورة' : 'اختيار صورة من جهازك'}</button></div>
       ${has ? `
@@ -890,7 +890,7 @@
 
   function replaceColorDialog() {
     openModal(`
-      <h2>🎨 استبدال لون</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> استبدال لون</h2>
       <p style="font-size:13px;color:var(--muted);margin-bottom:8px">هيتغير كل بكسل باللون المختار للون الحالي (<span id="rc-cur"></span>) في الطبقة الحالية.</p>
       <div class="mrow"><label>اللون اللي عايز تغيّره (اضغط قطّارة واختار من الرسمة، أو اكتبه)</label>
         <input type="text" id="rc-from" value="#000000" style="direction:ltr"></div>
@@ -933,7 +933,7 @@
   // ---------- التصدير ----------
   function exportDialog() {
     openModal(`
-      <h2>⬇ تصدير</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-export"></use></svg> تصدير</h2>
       <div class="mrow"><label>مقياس التكبير للصور</label>
         <select id="ex-scale" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
           <option value="1">${M.ltr('1×')} (الحجم الأصلي)</option>
@@ -942,14 +942,14 @@
           <option value="16">${M.ltr('16×')} (كبير جدًا)</option>
         </select></div>
       <div class="export-list">
-        <button class="export-item" id="ex-png"><span class="ei">🖼</span><span class="et"><b>صورة PNG</b><span>الفريم الحالي بجودة كاملة وخلفية شفافة</span></span></button>
-        <button class="export-item" id="ex-sheet"><span class="ei">🎞</span><span class="et"><b>ورقة سبرايتات PNG</b><span>كل الفريمات في صورة واحدة بجانب بعض</span></span></button>
-        <button class="export-item" id="ex-gif"><span class="ei">✨</span><span class="et"><b>صورة متحركة GIF</b><span>كل الفريمات كحركة — مثالية للمشاركة</span></span></button>
-        <button class="export-item" id="ex-frames"><span class="ei">🗃</span><span class="et"><b>كل الفريمات PNG منفصلة</b><span>كل فريم يتنزّل كصورة لوحده بالترتيب — بالمقياس المختار</span></span></button>
-        <button class="export-item" id="ex-video"><span class="ei">🎬</span><span class="et"><b>فيديو WebM</b><span>حركتك كفيديو حقيقي بجودة عالية — مثالي لتويتر والريلز</span></span></button>
-        <button class="export-item" id="ex-sticker"><span class="ei">🟢</span><span class="et"><b>ستيكر واتساب</b><span>الفريم الحالي بحجم 512×512 بخلفية شفافة — جاهز لتطبيقات الستيكرز</span></span></button>
-        <button class="export-item" id="ex-copy"><span class="ei">📋</span><span class="et"><b>نسخ PNG للحافظة</b><span>الصقها في أي شات أو برنامج على طول — بالمقياس المختار</span></span></button>
-        <button class="export-item" id="ex-json"><span class="ei">📦</span><span class="et"><b>ملف مشروع</b><span>احتفظ بكل الطبقات والفريمات وارجع له لاحقًا</span></span></button>
+        <button class="export-item" id="ex-png"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg></span><span class="et"><b>صورة PNG</b><span>الفريم الحالي بجودة كاملة وخلفية شفافة</span></span></button>
+        <button class="export-item" id="ex-sheet"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-film"></use></svg></span><span class="et"><b>ورقة سبرايتات PNG</b><span>كل الفريمات في صورة واحدة بجانب بعض</span></span></button>
+        <button class="export-item" id="ex-gif"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg></span><span class="et"><b>صورة متحركة GIF</b><span>كل الفريمات كحركة — مثالية للمشاركة</span></span></button>
+        <button class="export-item" id="ex-frames"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-cards"></use></svg></span><span class="et"><b>كل الفريمات PNG منفصلة</b><span>كل فريم يتنزّل كصورة لوحده بالترتيب — بالمقياس المختار</span></span></button>
+        <button class="export-item" id="ex-video"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg></span><span class="et"><b>فيديو WebM</b><span>حركتك كفيديو حقيقي بجودة عالية — مثالي لتويتر والريلز</span></span></button>
+        <button class="export-item" id="ex-sticker"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-sticker"></use></svg></span><span class="et"><b>ستيكر واتساب</b><span>الفريم الحالي بحجم 512×512 بخلفية شفافة — جاهز لتطبيقات الستيكرز</span></span></button>
+        <button class="export-item" id="ex-copy"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg></span><span class="et"><b>نسخ PNG للحافظة</b><span>الصقها في أي شات أو برنامج على طول — بالمقياس المختار</span></span></button>
+        <button class="export-item" id="ex-json"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-box"></use></svg></span><span class="et"><b>ملف مشروع</b><span>احتفظ بكل الطبقات والفريمات وارجع له لاحقًا</span></span></button>
       </div>
       <div class="progress-wrap hidden" id="ex-progress">
         <p style="font-size:13px;color:var(--muted)">جارٍ صنع الـ GIF… <span id="ex-pct">0%</span></p>
@@ -1098,7 +1098,7 @@
     const link = base + '#p=' + packed;
     const tooBig = link.length > 60000;
     openModal(`
-      <h2>🔗 شارك فنك بلينك</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-share"></use></svg> شارك فنك بلينك</h2>
       <p style="font-size:13px;color:var(--muted);margin-bottom:8px">
         أي حد يفتح اللينك هيشوف رسمتك داخل مرسمة ويقدر يعدّل عليها أو يصدّرها — من غير حساب ولا تسجيل.
       </p>
@@ -1106,8 +1106,8 @@
         ? '<p style="color:var(--danger);font-size:13px">الرسمة كبيرة جدًا على لينك واحد (كثير من الفريمات/الطبقات). صدّرها كملف مشروع أو GIF بدلًا من ذلك.</p>'
         : '<div class="share-link-box" id="sh-link"></div>'}
       <div class="mbtns">
-        ${tooBig ? '' : '<button class="mbtn primary" id="sh-copy">📋 نسخ اللينك</button>'}
-        ${tooBig ? '' : '<button class="mbtn" id="sh-native">📤 إرسال</button>'}
+        ${tooBig ? '' : '<button class="mbtn primary" id="sh-copy"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg> نسخ اللينك</button>'}
+        ${tooBig ? '' : '<button class="mbtn" id="sh-native"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg> إرسال</button>'}
         <button class="mbtn" id="sh-close">إغلاق</button>
       </div>`);
     if (!tooBig) {
@@ -1157,7 +1157,7 @@
   // نافذة أداة النص: تفتح عند الضغط على اللوحة بأداة النص
   M.textDialog = function (x, y) {
     openModal(`
-      <h2>🔤 نص على اللوحة</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-text"></use></svg> نص على اللوحة</h2>
       <div class="mrow"><label>النص</label></div>
       <textarea id="tx-body" rows="3" placeholder="اكتب هنا... (Enter لسطر جديد)" style="width:100%;box-sizing:border-box;background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:14px;resize:vertical"></textarea>
       <div class="mrow"><label>الحجم</label>
@@ -1208,7 +1208,7 @@
       ['عجلة الفأرة / قرصة', 'تكبير وتصغير'],
     ];
     openModal(`
-      <h2>⌨ اختصارات لوحة المفاتيح</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-keys"></use></svg> اختصارات لوحة المفاتيح</h2>
       <div style="max-height:60vh;overflow:auto">
       <table style="width:100%;font-size:13px;border-collapse:collapse">
         ${rows.map(([k, d]) => `<tr>

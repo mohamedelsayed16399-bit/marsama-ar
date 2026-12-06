@@ -104,7 +104,7 @@
         if (nn) { l.name = nn; M.renderLayersList(); M.autosave(); }
       };
       const vis = document.createElement('button');
-      vis.className = 'lvis'; vis.textContent = l.visible ? '👁' : '🚫';
+      vis.className = 'lvis'; vis.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-' + (l.visible ? 'eye' : 'eye-off') + '"></use></svg>';
       vis.title = 'إظهار/إخفاء';
       vis.onclick = ev => {
         ev.stopPropagation();
@@ -220,7 +220,7 @@
     const el = $('anim-dur');
     if (el && M.state) {
       const total = M.state.frames.reduce((a, f) => a + (f.delay || 1), 0);
-      el.textContent = '⏱ ' + M.ltr((total / M.fps).toFixed(1)) + ' ث';
+      el.textContent = '<svg class="ic" aria-hidden="true"><use href="#i-timer"></use></svg> ' + M.ltr((total / M.fps).toFixed(1)) + ' ث';
     }
     const fd = $('fd-val');
     if (fd && M.state) fd.textContent = M.ltr((M.frame().delay || 1) + '×');
@@ -254,7 +254,7 @@
       if ((f.delay || 1) > 1) {
         const bd = document.createElement('span');
         bd.className = 'fnum'; bd.style.right = 'auto'; bd.style.left = '2px';
-        bd.textContent = '⏱' + f.delay;
+        bd.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-timer"></use></svg>' + f.delay;
         bd.title = 'مدة الفريم: ' + M.ltr(f.delay + '×');
         t.appendChild(bd);
       }
@@ -266,7 +266,7 @@
   function renameFrameDialog(i) { // تسمية الفريم بدبل كليك على الصورة المصغّرة
     const f = M.state.frames[i];
     M.openModal(`
-      <h2>✏️ تسمية الفريم ${i + 1}</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-pencil"></use></svg> تسمية الفريم ${i + 1}</h2>
       <div class="mrow"><input id="fr-name" type="text" maxlength="24" placeholder="مثال: وقوف، جري ١، قفزة..." style="width:100%;box-sizing:border-box;background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:14px"></div>
       <div style="font-size:12px;color:var(--muted);line-height:1.8">الاسم بيظهر على الفريم في الشريط تحت، وبيتحفظ مع المشروع (حد أقصى ٢٤ حرف).</div>
       <div class="mbtns">
@@ -382,7 +382,7 @@
       }
       s.frames.push(...clones);
       M.renderAll();
-      M.toast('اتعمل بوميرانج: الحركة هتلف رايح جاي 🔁');
+      M.toast('اتعمل بوميرانج: الحركة هتلف رايح جاي');
     };
     $('frame-right').onclick = () => moveFrame(1);
     $('frame-left').onclick = () => moveFrame(-1);

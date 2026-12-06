@@ -457,3 +457,9 @@ input, select { font-family: inherit; }
 @media (max-width: 520px) {
   #topbar { margin-top: 6px; border-radius: 0 0 12px 12px; }
 }
+
+/* جولة 69: تلاشي على حافة الصفوف اللي بتتزحلق — يبان إن فيه المزيد */
+@media (max-width: 760px) {
+  #toolbar { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px); mask-image: linear-gradient(to right, transparent 0, #000 18px); }
+  #frames-bar .panel-head { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px); mask-image: linear-gradient(to right, transparent 0, #000 16px); }
+}

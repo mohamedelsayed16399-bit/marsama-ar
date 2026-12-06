@@ -132,11 +132,11 @@
     if (seen) return;
     try { localStorage.setItem('marsama:seen', '1'); } catch (e) {}
     M.openModal(`
-      <h2>أهلًا بيك في مرسمة 🎨</h2>
+      <h2>أهلًا بيك في مرسمة</h2>
       <div style="font-size:14px;line-height:2">
-        <p>✏️ <b>ارسم</b> بالقلم والأدوات الجاهزة — وفعّل المرآة عشان ترسم نصين مرة واحدة.</p>
-        <p>🎞 <b>حرّك</b> رسمتك: زوّد فريمات واضغط ▶ تشوفها بتتحرك.</p>
-        <p>✨ <b>صدّر</b> GIF متحرك أو PNG، أو <b>شارك</b> رسمتك بلينك يفتح عند أي حد.</p>
+        <p><svg class="ic" aria-hidden="true"><use href="#i-pencil"></use></svg> <b>ارسم</b> بالقلم والأدوات الجاهزة — وفعّل المرآة عشان ترسم نصين مرة واحدة.</p>
+        <p><svg class="ic" aria-hidden="true"><use href="#i-film"></use></svg> <b>حرّك</b> رسمتك: زوّد فريمات واضغط <svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg> تشوفها بتتحرك.</p>
+        <p><svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg> <b>صدّر</b> GIF متحرك أو PNG، أو <b>شارك</b> رسمتك بلينك يفتح عند أي حد.</p>
         <p style="color:var(--muted);font-size:12px">كل شغلك بيتحفظ تلقائيًا على جهازك — من غير حساب ولا إنترنت.</p>
       </div>
       <div class="mbtns"><button class="mbtn primary" id="w-go">يلا نرسم</button></div>`);
@@ -150,9 +150,9 @@
     }
     const btn = document.createElement('button');
     btn.id = 'toggle-side';
-    btn.textContent = document.body.classList.contains('hide-side') ? '🎨 إظهار الألوان والطبقات' : '🎨 الألوان والطبقات';
+    btn.textContent = document.body.classList.contains('hide-side') ? '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> إظهار الألوان والطبقات' : '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> الألوان والطبقات';
     const syncTxt = () => {
-      btn.textContent = document.body.classList.contains('hide-side') ? '🎨 إظهار الألوان والطبقات' : '🎨 الألوان والطبقات';
+      btn.textContent = document.body.classList.contains('hide-side') ? '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> إظهار الألوان والطبقات' : '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> الألوان والطبقات';
     };
     btn.onclick = () => {
       document.body.classList.toggle('hide-side');
@@ -194,7 +194,7 @@
     try { light = localStorage.getItem('marsama:theme') === 'light'; } catch (e) {}
     const apply = () => {
       document.body.classList.toggle('light', light);
-      btn.textContent = light ? '🌙' : '☀️';
+      btn.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-' + (light ? 'moon' : 'sun') + '"></use></svg>';
       btn.title = light ? 'التبديل للمظهر الداكن' : 'التبديل للمظهر الفاتح';
     };
     btn.onclick = () => {
