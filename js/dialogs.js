@@ -346,6 +346,69 @@
       ctx.fillStyle = '#7a5c3e'; ctx.fillRect(10 + dx, y + 9, 4, 2);
       ctx.fillStyle = '#5d4037'; ctx.fillRect(10 + dx, y + 9, 4, 1);
     }},
+    { name: 'شمس بتشرق (٤ فريمات)', w: 32, h: 32, frames: 4, draw: (ctx, fi) => {
+      const skies = ['#1c2452', '#3b5dc9', '#6b4fa8', '#b13e53'];
+      ctx.fillStyle = skies[fi % 4]; ctx.fillRect(0, 0, 32, 32);
+      const sy = [24, 19, 14, 9][fi % 4], ray = [1, 2, 3, 4][fi % 4];
+      ctx.fillStyle = '#feae34';
+      ctx.fillRect(11, sy, 10, 10);                                   // قرص الشمس
+      ctx.fillRect(15, sy - ray - 2, 2, ray); ctx.fillRect(15, sy + 12, 2, ray);
+      ctx.fillRect(11 - ray - 2, sy + 4, ray, 2); ctx.fillRect(21 + 2, sy + 4, ray, 2);
+      ctx.fillStyle = '#fee761'; ctx.fillRect(13, sy + 2, 6, 6);      // قلب الشمس
+      ctx.fillStyle = '#257179'; ctx.fillRect(0, 26, 32, 6);          // بحر
+      ctx.fillStyle = '#38b764';
+      const off = (fi % 4) * 2;
+      ctx.fillRect((off) % 32, 27, 4, 1); ctx.fillRect((8 + off) % 32, 27, 4, 1);
+      ctx.fillRect((2 + off) % 32, 30, 4, 1); ctx.fillRect((14 + off) % 32, 30, 4, 1);
+    }},
+    { name: 'موج البحر (٤ فريمات)', w: 32, h: 16, frames: 4, draw: (ctx, fi) => {
+      ctx.fillStyle = '#257179'; ctx.fillRect(0, 0, 32, 16);
+      const f = fi % 4;
+      for (let row = 0; row < 4; row++) {
+        const off = ((f + row) % 4) * 4;
+        ctx.fillStyle = row % 2 ? '#38b764' : '#94b0c2';
+        for (let x = 0; x < 32; x += 16) ctx.fillRect((x + off) % 32, row * 4 + 2, 6, 1);
+        ctx.fillStyle = '#1a4a52';
+        for (let x = 0; x < 32; x += 16) ctx.fillRect((x + off + 8) % 32, row * 4 + 4, 5, 1);
+      }
+    }},
+    { name: 'دخان بيتصاعد (٤ فريمات)', w: 16, h: 24, frames: 4, draw: (ctx, fi) => {
+      const f = fi % 4;
+      for (let k = 0; k < 3; k++) {
+        const y = 21 - k * 6 - f, r = 2 + k, dx = [0, 1, -1, 1][(f + k) % 4];
+        ctx.fillStyle = ['#c0cbdc', '#94b0c2', '#566c86'][k];
+        ctx.fillRect(8 - r + dx, y, r * 2, 2);
+        ctx.fillRect(9 - r + dx, y - 2, r * 2 - 2, 2);
+        ctx.fillRect(7 - r + dx, y + 2, 2, 2);
+      }
+    }},
+    { name: 'قطة بتحرك ديلها (٤ فريمات)', w: 16, h: 16, frames: 4, draw: (ctx, fi) => {
+      const f = fi % 4;
+      ctx.fillStyle = '#f77622';
+      ctx.fillRect(3, 7, 9, 6);                                       // الجسم
+      ctx.fillRect(4, 4, 6, 4);                                       // الراس
+      ctx.fillRect(4, 2, 2, 2); ctx.fillRect(9, 2, 2, 2);             // الودان
+      ctx.fillStyle = '#feae34'; ctx.fillRect(5, 5, 4, 3);            // الوش
+      ctx.fillStyle = '#29366f'; ctx.fillRect(5, 5, 1, 1); ctx.fillRect(8, 5, 1, 1);
+      ctx.fillStyle = '#b13e53'; ctx.fillRect(6, 7, 2, 1);            // البوز
+      ctx.fillRect(4, 13, 2, 2); ctx.fillRect(9, 13, 2, 2);           // الارجل
+      const tails = [[11, 10], [12, 9], [13, 8], [12, 11]][f];
+      ctx.fillStyle = '#f77622';
+      ctx.fillRect(tails[0], tails[1], 1, 4);
+      ctx.fillRect(tails[0] + 1, tails[1] - 1, 1, 2);
+    }},
+    { name: 'صاروخ بيطير (٤ فريمات)', w: 16, h: 24, frames: 4, draw: (ctx, fi) => {
+      const f = fi % 4;
+      ctx.fillStyle = '#94b0c2'; ctx.fillRect(6, 4, 4, 10);           // الجسم
+      ctx.fillRect(7, 2, 2, 2);                                       // الراس
+      ctx.fillStyle = '#fee761'; ctx.fillRect(7, 3, 2, 1);            // لمعة
+      ctx.fillStyle = '#e43b44'; ctx.fillRect(6, 6, 4, 2);            // شريط
+      ctx.fillStyle = '#3b5dc9'; ctx.fillRect(4, 12, 2, 4); ctx.fillRect(10, 12, 2, 4); // اجنحة
+      const flames = [[3, '#feae34'], [5, '#f77622'], [4, '#e43b44'], [6, '#fee761']][f];
+      ctx.fillStyle = flames[1];
+      ctx.fillRect(6, 14, 4, flames[0]);
+      ctx.fillRect(7, 14 + flames[0], 2, 2);
+    }},
   ];
 
   function templatesDialog() {
@@ -355,6 +418,7 @@
       <div class="templates-grid" id="tpl-grid"></div>
       <div class="mbtns"><button class="mbtn" id="tpl-cancel">إلغاء</button></div>`);
     const grid = document.getElementById('tpl-grid');
+    const animatedCards = [];
     TEMPLATES.forEach(t => {
       const card = document.createElement('div');
       card.className = 'tpl-card';
@@ -364,6 +428,7 @@
       const s = document.createElement('span');
       s.textContent = t.name;
       card.append(c, s);
+      if ((t.frames || 1) > 1) animatedCards.push({ c, t });
       card.onclick = () => {
         M.newProject(t.w, t.h, t.name);
         const nf = t.frames || 1;
@@ -382,6 +447,23 @@
       };
       grid.appendChild(card);
     });
+    // جولة 79: القوالب المتحركة بتتحرك في المعرض نفسه عشان المستخدم يشوف الحركة قبل ما يختار
+    if (animatedCards.length) {
+      let fi = 0, last = 0;
+      const tick = now => {
+        if (!document.getElementById('tpl-grid')) return;
+        if (now - last > 240) {
+          last = now; fi++;
+          animatedCards.forEach(a => {
+            const cx = a.c.getContext('2d');
+            cx.clearRect(0, 0, a.c.width, a.c.height);
+            a.t.draw(cx, fi % a.t.frames);
+          });
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
     $('tpl-cancel').onclick = closeModal;
   }
 
@@ -998,6 +1080,19 @@
         <div class="progress-bar"><div id="ex-bar"></div></div>
       </div>
       <div class="mbtns"><button class="mbtn" id="ex-close">إغلاق</button></div>`);
+    // جولة 79: تلميح أول استخدام لأزرار المشاركة (مرة واحدة بس)
+    try {
+      if (!localStorage.getItem('marsama:hintShare')) {
+        const hint = document.createElement('div');
+        hint.className = 'hint-card';
+        hint.innerHTML = '<span class="hc-ic"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg></span>' +
+          '<span class="hc-t"><b>جديد: ابعت فنك على طول</b><span>أزرار «شارك» بتفتح قائمة واتساب/تلجرام في موبايلك بالصورة أو الحركة نفسها، من غير ما تنزّل حاجة الأول.</span></span>' +
+          '<button class="hc-x" aria-label="إخفاء التلميح"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg></button>';
+        const list = document.querySelector('.export-list');
+        if (list && list.parentNode) list.parentNode.insertBefore(hint, list);
+        hint.querySelector('.hc-x').onclick = () => { try { localStorage.setItem('marsama:hintShare', '1'); } catch (e) {} hint.remove(); };
+      }
+    } catch (e) {}
     // جولة 76: معاينة الحركة جوه حوار التصدير — المستخدم يشوف اللي هيصدّره قبل ما يضغط
     (function exPreview() {
       const cv = $('ex-prev');
@@ -1100,6 +1195,7 @@
       });
     };
     $('ex-share-img').onclick = () => {
+      try { localStorage.setItem('marsama:hintShare', '1'); } catch (e) {}
       const sc = scale();
       flatCanvas(M.state.activeFrame, sc, true).toBlob(async b => {
         if (!b) { M.toast('مش قادر أجهّز الصورة'); return; }
@@ -1171,6 +1267,7 @@
     };
     // جولة 75: مشاركة الحركة نفسها (GIF) من غير تنزيل
     $('ex-share-gif').onclick = () => {
+      try { localStorage.setItem('marsama:hintShare', '1'); } catch (e) {}
       const s = M.state, sc = gifScale();
       const bgOn = document.getElementById('ex-bg') && document.getElementById('ex-bg').checked;
       const bgCol = (document.getElementById('ex-bg-color') || {}).value || '#ffffff';
