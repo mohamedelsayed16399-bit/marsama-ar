@@ -467,9 +467,20 @@
       const c = document.createElement('canvas');
       c.width = t.w; c.height = t.h;
       t.draw(c.getContext('2d'), 0);
+      // جولة 85: الاسم في سطر، وشارة «٤ فريمات» في سطر تحته كامل — مفيش قوس بيتكسر ولا رقم بيتفصل
+      const meta = document.createElement('div');
+      meta.className = 'tpl-meta';
       const s = document.createElement('span');
-      s.textContent = t.name;
-      card.append(c, s);
+      s.className = 'tpl-name';
+      const mm = t.name.match(/^(.*?)\s*\((.+)\)\s*$/);
+      s.textContent = mm ? mm[1] : t.name;
+      meta.appendChild(s);
+      const badge = document.createElement('span');
+      badge.className = 'tpl-badge';
+      badge.textContent = mm ? mm[2] : '';
+      if (!mm) badge.classList.add('tpl-badge-empty');
+      meta.appendChild(badge);
+      card.append(c, meta);
       if ((t.frames || 1) > 1) animatedCards.push({ c, t });
       card.onclick = () => {
         M.newProject(t.w, t.h, t.name);

@@ -281,6 +281,15 @@ input, select { font-family: inherit; }
 .tpl-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .tpl-card canvas { width: 72px; height: 72px; image-rendering: pixelated; background: repeating-conic-gradient(#2a2a40 0% 25%, #202033 0% 50%) 0 0/10px 10px; border-radius: 8px; }
 .tpl-card span { display: block; font-size: 12px; margin-top: 6px; }
+/* جولة 85: اسم القالب وشارة عدد الفريمات — كل واحد في سطر، والشارة مش بتتكسر */
+.tpl-meta { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 46px; margin-top: 6px; }
+.tpl-card .tpl-name { margin: 0; font-size: 12px; line-height: 1.3; text-align: center; }
+.tpl-card .tpl-badge {
+  margin: 0; white-space: nowrap; font-size: 10.5px; line-height: 1.5;
+  color: var(--muted); background: var(--bg3); border: 1px solid var(--line);
+  border-radius: 6px; padding: 0 6px;
+}
+.tpl-card .tpl-badge-empty { visibility: hidden; }
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
 .g-card {
   background: var(--bg3); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
