@@ -978,6 +978,7 @@
         <button class="export-item" id="ex-share-img"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg></span><span class="et"><b>شارك الصورة على طول</b><span>تفتح قائمة المشاركة في موبايلك (واتساب، تلجرام، رسايل…) بالصورة نفسها جاهزة</span></span></button>
         <button class="export-item" id="ex-sheet"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-film"></use></svg></span><span class="et"><b>ورقة سبرايتات PNG</b><span>كل الفريمات في صورة واحدة بجانب بعض</span></span></button>
         <button class="export-item" id="ex-gif"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg></span><span class="et"><b>صورة متحركة GIF</b><span>كل الفريمات كحركة — مثالية للمشاركة</span></span></button>
+        <button class="export-item" id="ex-share-gif"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg></span><span class="et"><b>شارك الحركة GIF على طول</b><span>تبعت الأنيميشن نفسه (مش صورة) على واتساب أو تلجرام من غير ما تنزّله الأول</span></span></button>
         <button class="export-item" id="ex-frames"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-cards"></use></svg></span><span class="et"><b>كل الفريمات PNG منفصلة</b><span>كل فريم يتنزّل كصورة لوحده بالترتيب — بالمقياس المختار</span></span></button>
         <button class="export-item" id="ex-video"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg></span><span class="et"><b>فيديو WebM</b><span>حركتك كفيديو حقيقي بجودة عالية — مثالي لتويتر والريلز</span></span></button>
         <button class="export-item" id="ex-sticker"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-sticker"></use></svg></span><span class="et"><b>ستيكر واتساب</b><span>الفريم الحالي بحجم 512×512 بخلفية شفافة — جاهز لتطبيقات الستيكرز</span></span></button>
@@ -1070,6 +1071,44 @@
         download(b, M.state.name + '.gif');
         document.getElementById('ex-progress').classList.add('hidden');
         M.toast('نزّلت الصورة المتحركة');
+      });
+      gif.render();
+    };
+    // جولة 75: مشاركة الحركة نفسها (GIF) من غير تنزيل
+    $('ex-share-gif').onclick = () => {
+      const s = M.state, sc = Math.min(scale(), 8);
+      const bgOn = document.getElementById('ex-bg') && document.getElementById('ex-bg').checked;
+      const bgCol = (document.getElementById('ex-bg-color') || {}).value || '#ffffff';
+      document.getElementById('ex-progress').classList.remove('hidden');
+      const gif = new GIF({
+        workers: 2, quality: 10,
+        width: s.w * sc, height: s.h * sc,
+        workerScript: 'js/gif.worker.js',
+        transparent: bgOn ? null : 0x000000,
+      });
+      s.frames.forEach((f, i) => {
+        gif.addFrame(flatCanvas(i, sc, !bgOn, bgCol), { delay: Math.round(1000 / M.fps * (f.delay || 1)), copy: true });
+      });
+      gif.on('progress', p => {
+        const pct = Math.round(p * 100) + '%';
+        $('ex-pct').textContent = pct;
+        $('ex-bar').style.width = pct;
+      });
+      gif.on('finished', async b => {
+        document.getElementById('ex-progress').classList.add('hidden');
+        const name = (s.name || 'مرسمة') + '.gif';
+        try {
+          const file = new File([b], name, { type: 'image/gif' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: s.name || 'مرسومة' });
+            M.toast('اتفتحت قائمة المشاركة');
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+        download(b, name);
+        M.toast('جهازك مش بيدعم المشاركة المباشرة — نزّلنا الحركة');
       });
       gif.render();
     };
