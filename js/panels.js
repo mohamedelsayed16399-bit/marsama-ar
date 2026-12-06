@@ -222,7 +222,7 @@
     const el = $('anim-dur');
     if (el && M.state) {
       const total = M.state.frames.reduce((a, f) => a + (f.delay || 1), 0);
-      el.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-timer"></use></svg> ' + M.ltr((total / M.fps).toFixed(1)) + ' ث';
+      el.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-timer"></use></svg> إجمالي ' + M.ltr((total / M.fps).toFixed(1)) + ' ث';
     }
     const fd = $('fd-val');
     if (fd && M.state) fd.textContent = M.ltr((M.frame().delay || 1) + '×');
@@ -435,6 +435,8 @@
     $('zoom-in').onclick = () => { M.zoom = Math.min(64, M.zoom + 2); M.applyZoom(); };
     $('zoom-out').onclick = () => { M.zoom = Math.max(2, M.zoom - 2); M.applyZoom(); };
     $('zoom-fit').onclick = () => M.fitZoom();
+    const ot = $('opts-toggle');
+    if (ot) ot.onclick = () => { document.body.classList.toggle('opts-open'); if (M.buzz) M.buzz(6); if (M.sfx) M.sfx('tool'); };
     window.addEventListener('resize', () => { if (M.state) M.fitZoom(); });
     $('opt-grid').onchange = ev => { M.showGrid = ev.target.checked; M.renderGrid(); };
     $('opt-gridstep').onchange = ev => { M.gridStep = +ev.target.value || 1; M.renderGrid(); };

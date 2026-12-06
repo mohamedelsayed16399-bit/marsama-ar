@@ -314,6 +314,38 @@
       ctx.fillStyle = '#3b5dc9'; ctx.fillRect(11, 3, 2, 2);
       ctx.fillStyle = '#fff'; ctx.fillRect(11, 3, 1, 1);
     }},
+    { name: 'علم بيترفرف (٦ فريمات)', w: 24, h: 16, frames: 6, draw: (ctx, fi) => {
+      // سارية
+      ctx.fillStyle = '#94b0c2'; ctx.fillRect(3, 1, 1, 15);
+      ctx.fillStyle = '#566c86'; ctx.fillRect(2, 14, 3, 2);
+      ctx.fillStyle = '#fee761'; ctx.fillRect(3, 0, 1, 1);
+      // العلم: ٣ شرايط بتموج
+      const ph0 = (fi % 6) * (Math.PI / 3);
+      for (let x = 0; x < 15; x++) {
+        const dy = Math.round(Math.sin(x / 15 * Math.PI * 2 + ph0) * 1.5);
+        const band = x < 5 ? '#e43b44' : x < 10 ? '#f4f4f4' : '#1a1c2c';
+        ctx.fillStyle = band;
+        ctx.fillRect(5 + x, 3 + dy, 1, 6);
+      }
+      const dyc = Math.round(Math.sin(10 / 15 * Math.PI * 2 + ph0) * 1.5);
+      ctx.fillStyle = '#c09300'; ctx.fillRect(12, 5 + dyc, 2, 2);
+    }},
+    { name: 'بالون بيطير (٤ فريمات)', w: 24, h: 24, frames: 4, draw: (ctx, fi) => {
+      const k = fi % 4;
+      const y = [12, 9, 6, 9][k];
+      const dx = [0, 1, 0, -1][k];
+      ctx.fillStyle = '#e43b44';
+      ctx.fillRect(9 + dx, y, 6, 1);
+      ctx.fillRect(8 + dx, y + 1, 8, 4);
+      ctx.fillRect(9 + dx, y + 5, 6, 1);
+      ctx.fillRect(10 + dx, y + 6, 4, 1);
+      ctx.fillStyle = '#f77622'; ctx.fillRect(10 + dx, y + 2, 2, 3);
+      ctx.fillStyle = '#fff'; ctx.fillRect(10 + dx, y + 2, 1, 1);
+      ctx.fillStyle = '#c8b89a';
+      ctx.fillRect(10 + dx, y + 7, 1, 2); ctx.fillRect(13 + dx, y + 7, 1, 2);
+      ctx.fillStyle = '#7a5c3e'; ctx.fillRect(10 + dx, y + 9, 4, 2);
+      ctx.fillStyle = '#5d4037'; ctx.fillRect(10 + dx, y + 9, 4, 1);
+    }},
   ];
 
   function templatesDialog() {

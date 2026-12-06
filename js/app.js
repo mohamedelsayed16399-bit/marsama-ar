@@ -1379,7 +1379,8 @@ window.M = (function () {
       try {
         localStorage.setItem('marsama:autosave', JSON.stringify(M.serialize()));
         const sn = document.getElementById('save-note');
-        if (sn) { const d = new Date(); sn.textContent = '✓ اتحفظ ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+        if (sn) { const d = new Date(); const t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+          sn.innerHTML = '<svg class="ic sn-ic" aria-hidden="true"><use href="#i-check"></use></svg>' + 'اتحفظ ' + M.ltr(t); }
       } catch (e) {}
     }, 800);
   };

@@ -422,7 +422,7 @@ input, select { font-family: inherit; }
 
 /* جولة 66: أزرار الفريمات في صف واحد بيتزحلق — مساحة رسم أكبر على الموبايل */
 @media (max-width: 760px) {
-  #frames-bar { max-height: 30vh; }
+  #frames-bar { max-height: 26vh; }
   #frames-bar .panel-head { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; }
   #frames-bar .panel-head::-webkit-scrollbar { display: none; }
   #frames-bar .panel-head > span { flex: 0 0 auto; }
@@ -479,4 +479,55 @@ input, select { font-family: inherit; }
 /* جولة 71ب: تلاشي على حافة شريط الزوم والفرشاة */
 @media (max-width: 760px) {
   #stage-footer { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px); mask-image: linear-gradient(to right, transparent 0, #000 18px); }
+}
+
+/* جولة 72: مفيش نص مقصوص على الشاشات الضيقة — الصفوف بتلف بدل ما تتزحلق */
+.sn-ic { width: 12px; height: 12px; vertical-align: -2px; margin-inline-end: 3px; opacity: .9; }
+@media (max-width: 430px) {
+  #stage-footer {
+    flex-wrap: wrap; overflow-x: visible; row-gap: 6px; column-gap: 8px;
+    justify-content: flex-start; padding: 6px 8px;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  #stage-footer > * { flex: 0 0 auto; max-width: 100%; }
+  #anim-controls {
+    flex-wrap: wrap; overflow-x: visible; row-gap: 8px; column-gap: 10px;
+    padding-bottom: 6px; -webkit-mask-image: none; mask-image: none;
+  }
+  #anim-controls > * { flex: 0 0 auto; max-width: 100%; }
+  #zoom-label { min-width: 0; }
+  #anim-dur { white-space: nowrap; }
+}
+
+/* جولة 72ب: خيارات الرسم المتقدمة مطوية على الشاشات الضيقة ورا زر «خيارات» */
+.opts-toggle { display: none; }
+@media (max-width: 430px) {
+  .opts-toggle {
+    display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px;
+    background: var(--bg3); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--txt); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .opts-toggle .ic { width: 18px; height: 18px; }
+  body.opts-open .opts-toggle { border-color: var(--accent); background: rgba(124,92,255,.18); }
+  #stage-footer .stage-opts {
+    display: none; flex: 1 1 100%; flex-wrap: wrap; gap: 10px 12px;
+    padding-top: 6px; border-top: 1px solid var(--line); max-width: 100%;
+  }
+  body.opts-open #stage-footer .stage-opts { display: flex; max-height: 40vh; overflow-y: auto; overscroll-behavior: contain; }
+  #stage-footer .stage-opts > * { flex: 0 0 auto; }
+}
+
+/* جولة 72ج: على الشاشات الضيقة القصيرة نقلل أدنى ارتفاع للكانفس عشان مفيش حاجة تتداخل */
+@media (max-width: 430px) {
+  #canvas-wrap { min-height: 29vh; }
+  #frames-bar { max-height: 26vh; }
+  #anim-controls { row-gap: 6px; }
+}
+
+/* جولة 72د: شريط الأدوات ما ينضغطش — والأيقونات بس على الشاشات الضيقة عشان مفيش نص مقصوص */
+@media (max-width: 430px) {
+  #toolbar { flex: 0 0 auto; }
+  #toolbar .tool > span { display: none; }
+  #toolbar .tool { height: 48px; }
+  #canvas-wrap { min-height: 26vh; }
 }

@@ -150,9 +150,9 @@
     }
     const btn = document.createElement('button');
     btn.id = 'toggle-side';
-    btn.textContent = document.body.classList.contains('hide-side') ? '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> إظهار الألوان والطبقات' : '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> الألوان والطبقات';
+    btn.innerHTML = document.body.classList.contains('hide-side') ? '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> إظهار الألوان والطبقات' : '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> الألوان والطبقات';
     const syncTxt = () => {
-      btn.textContent = document.body.classList.contains('hide-side') ? '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> إظهار الألوان والطبقات' : '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> الألوان والطبقات';
+      btn.innerHTML = document.body.classList.contains('hide-side') ? '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> إظهار الألوان والطبقات' : '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> الألوان والطبقات';
     };
     btn.onclick = () => {
       document.body.classList.toggle('hide-side');
