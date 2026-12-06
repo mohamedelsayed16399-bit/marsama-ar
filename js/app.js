@@ -1328,6 +1328,18 @@ window.M = (function () {
     if (ci) ci.value = hex;
     document.querySelectorAll('#palette-grid .swatch').forEach(el =>
       el.classList.toggle('active', el.dataset.c === hex));
+    M.updateShades();
+  };
+  // جولة 83: ظل وضوء بضغطة واحدة من اللون الحالي
+  M.updateShades = function () {
+    const dark = document.getElementById('shade-dark');
+    const light = document.getElementById('shade-light');
+    if (!dark || !light) return;
+    const d = M.shadeHex(M.color, -32), l = M.shadeHex(M.color, 34);
+    dark.style.background = d; dark.dataset.c = d;
+    light.style.background = l; light.dataset.c = l;
+    dark.title = 'ظل: ' + d.toUpperCase();
+    light.title = 'ضوء: ' + l.toUpperCase();
   };
   // جولة 82: نخفي أقسام الألوان الفاضية بدل ما تاخد مساحة فاضية في اللوحة
   M.syncColorSections = function () {

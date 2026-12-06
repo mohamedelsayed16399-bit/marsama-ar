@@ -182,6 +182,17 @@ input, select { font-family: inherit; }
   background: #e43b44; cursor: pointer;
 }
 .color-meta { font-size: 12px; color: var(--muted); direction: ltr; }
+/* جولة 83: ظل وضوء سريع للون الحالي */
+.shade-pair { display: flex; gap: 6px; margin-inline-start: auto; }
+.shade-btn {
+  width: 46px; height: 46px; min-width: 46px; border-radius: 10px;
+  border: 2px solid var(--line); color: #fff; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  text-shadow: 0 1px 2px rgba(0,0,0,.65); cursor: pointer; padding: 0;
+  transition: transform .08s;
+}
+.shade-btn:hover { transform: scale(1.06); }
+.shade-btn:active { transform: scale(.96); }
 #palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; }
 .swatch {
   aspect-ratio: 1; border-radius: 6px; border: 1px solid rgba(255,255,255,.12);
@@ -229,7 +240,7 @@ input, select { font-family: inherit; }
 
 /* النوافذ المنبثقة */
 #modal-backdrop {
-  position: fixed; inset: 0; background: rgba(8,8,16,.72); z-index: 50;
+  position: fixed; inset: 0; background: rgba(8,8,16,.72); z-index: 70; /* جولة 83: النوافذ فوق الدرج السفلي على الموبايل */
   display: flex; align-items: center; justify-content: center; padding: 16px;
   backdrop-filter: blur(3px);
 }
@@ -341,6 +352,7 @@ input, select { font-family: inherit; }
   #color-panel .panel-head { margin-bottom: 6px; }
   #current-colors { margin-bottom: 6px; }
   #fg-swatch { width: 40px; height: 40px; }
+  .shade-btn { width: 44px; height: 44px; min-width: 44px; font-size: 11px; }
   .color-meta { font-size: 11px; }
   #palette-grid { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
   #frames-bar { padding: 4px 8px; }
@@ -650,7 +662,7 @@ input, select { font-family: inherit; }
 
 /* جولة 81: لوحة الطبقات بعرض كامل على الموبايل عشان صف الطبقة يدخل كامل (اسم + قفل + إظهار) */
 @media (max-width: 430px) {
-  #sidepanel { flex-direction: column; max-height: 74vh; }
+  #sidepanel { flex-direction: column; max-height: 80vh; }
   #sidepanel .panel { flex: 0 0 auto; max-height: none; }
   .layer-row { min-height: 44px; gap: 5px; }
   .layer-row .lup, .layer-row .ldown { display: none; }

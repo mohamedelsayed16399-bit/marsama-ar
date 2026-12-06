@@ -72,6 +72,19 @@
     };
     $('color-input').oninput = ev => { M.setColor(ev.target.value); M.pushRecent(ev.target.value); };
     $('fg-swatch').onclick = () => $('color-input').click();
+    // جولة 83: ظل / ضوء — ياخد الدرجة بضغطة ويسجّلها في «الأخيرة»
+    ['shade-dark', 'shade-light'].forEach(id => {
+      const b = $(id);
+      if (!b) return;
+      b.onclick = () => {
+        const c = b.dataset.c;
+        if (!c) return;
+        M.setColor(c);
+        M.pushRecent(c);
+        M.toast(id === 'shade-dark' ? 'ظل ' + c.toUpperCase() : 'ضوء ' + c.toUpperCase());
+      };
+    });
+    if (M.updateShades) M.updateShades();
   }
 
   // ألوان مستخدمة في الطبقة الحالية — اضغط لاختيارها

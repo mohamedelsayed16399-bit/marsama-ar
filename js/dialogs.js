@@ -409,6 +409,48 @@
       ctx.fillRect(6, 14, 4, flames[0]);
       ctx.fillRect(7, 14 + flames[0], 2, 2);
     }},
+    { name: 'برق (٣ فريمات)', w: 32, h: 32, frames: 3, draw: (ctx, fi) => {
+      const f = fi % 3;
+      ctx.fillStyle = f !== 2 ? '#29366f' : '#1a1c2c';
+      ctx.fillRect(0, 0, 32, 32);
+      ctx.fillStyle = '#3b5dc9';
+      ctx.fillRect(2, 4, 10, 4); ctx.fillRect(8, 2, 14, 5); ctx.fillRect(20, 5, 10, 4);
+      ctx.fillStyle = '#566c86';
+      ctx.fillRect(4, 7, 8, 2); ctx.fillRect(22, 8, 6, 2);
+      if (f === 2) return;
+      const bright = f === 0;
+      ctx.fillStyle = bright ? '#fee761' : '#feae34';
+      ctx.fillRect(15, 10, 3, 4);
+      ctx.fillRect(13, 14, 3, 4);
+      ctx.fillRect(16, 14, 3, 4);
+      ctx.fillRect(12, 18, 4, 4);
+      ctx.fillRect(10, 22, 3, 4);
+      if (bright) { ctx.fillStyle = '#fff'; ctx.fillRect(15, 11, 1, 3); }
+    }},
+    { name: 'زهرة بتتفتح (٤ فريمات)', w: 16, h: 16, frames: 4, draw: (ctx, fi) => {
+      const f = fi % 4;
+      ctx.fillStyle = '#3e8948'; ctx.fillRect(7, 9, 2, 7);
+      ctx.fillRect(4, 11, 3, 2); ctx.fillRect(9, 12, 3, 2);
+      const r = [1, 2, 3, 4][f];
+      ctx.fillStyle = '#e43b44';
+      ctx.fillRect(8 - r, 6, r, r); ctx.fillRect(8, 6, r, r);
+      ctx.fillRect(8 - r, 6 - r, r, r); ctx.fillRect(8, 6 - r, r, r);
+      ctx.fillRect(8 - r, 7, r, r - 1); ctx.fillRect(8, 7, r, r - 1);
+      ctx.fillStyle = f === 3 ? '#fee761' : '#f77622';
+      ctx.fillRect(7, 5, 2, 2);
+    }},
+    { name: 'سيف بيلمع (٤ فريمات)', w: 16, h: 16, frames: 4, draw: (ctx, fi) => {
+      const f = fi % 4;
+      ctx.fillStyle = '#c0cbdc';
+      ctx.fillRect(4, 3, 2, 9); ctx.fillRect(3, 4, 2, 7);
+      ctx.fillStyle = '#fff'; ctx.fillRect(4, 3, 1, 8);
+      ctx.fillStyle = '#7a4b2a'; ctx.fillRect(3, 12, 4, 3);
+      ctx.fillStyle = '#f4d58d'; ctx.fillRect(2, 11, 6, 1);
+      ctx.fillStyle = '#94b0c2'; ctx.fillRect(3, 15, 4, 1);
+      const spots = [[4, 4], [4, 6], [4, 8], [4, 10]][f];
+      ctx.fillStyle = '#fee761'; ctx.fillRect(spots[0], spots[1], 2, 2);
+      ctx.fillStyle = '#fff'; ctx.fillRect(spots[0], spots[1], 1, 1);
+    }},
   ];
 
   function templatesDialog() {
