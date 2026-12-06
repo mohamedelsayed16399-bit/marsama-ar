@@ -164,7 +164,7 @@ window.M = (function () {
   M.makeLayer = function (name, w, h) {
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
-    return { name, visible: true, opacity: 100, canvas: c };
+    return { name, visible: true, opacity: 100, locked: false, canvas: c };
   };
 
   M.newProject = function (w, h, name) {
@@ -573,7 +573,7 @@ window.M = (function () {
         name: f.name || '',
         delay: f.delay || 1,
         layers: f.layers.map(l => ({
-          name: l.name, visible: l.visible, opacity: l.opacity,
+          name: l.name, visible: l.visible, opacity: l.opacity, locked: !!l.locked,
           data: l.canvas.toDataURL('image/png'),
         })),
       })),
@@ -590,6 +590,7 @@ window.M = (function () {
         layers: f.layers.map(l => {
           const nl = M.makeLayer(l.name, obj.w, obj.h);
           nl.visible = l.visible !== false; nl.opacity = l.opacity == null ? 100 : l.opacity;
+          nl.locked = !!l.locked;
           if (l.data) {
             const img = new Image();
             img.src = l.data; // متزامن للرسم بعد onload
@@ -1114,6 +1115,12 @@ window.M = (function () {
         clearOverlay();
         const pts = [...activePtrs.values()];
         pinch = { d0: pDist(pts[0], pts[1]), z0: M.zoom };
+        return;
+      }
+      // جولة 81: الطبقة المقفولة مينفعش ترسم عليها
+      const lk = M.layer();
+      if (lk && lk.locked && M.tool !== 'picker') {
+        M.toast('الطبقة «' + lk.name + '» مقفولة — افتحها من قائمة الطبقات');
         return;
       }
       const p = canvasPos(ev);

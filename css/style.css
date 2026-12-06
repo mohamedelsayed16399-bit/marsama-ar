@@ -628,3 +628,24 @@ input, select { font-family: inherit; }
   box-shadow: 0 0 0 2px var(--accent), 0 6px 16px rgba(0,0,0,.45);
   z-index: 3;
 }
+
+/* جولة 81: قفل الطبقة + سحب الطبقات */
+.layer-row.locked { opacity: .72; }
+.layer-row.locked .lname { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.35); }
+.layer-row .llock { color: var(--muted); }
+.layer-row .llock.on { color: var(--accent); }
+.layer-row.dragging {
+  opacity: .8; border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px var(--accent), 0 6px 16px rgba(0,0,0,.45);
+}
+
+/* جولة 81: لوحة الطبقات بعرض كامل على الموبايل عشان صف الطبقة يدخل كامل (اسم + قفل + إظهار) */
+@media (max-width: 430px) {
+  #sidepanel { flex-direction: column; max-height: 58vh; }
+  #sidepanel .panel { flex: 0 0 auto; max-height: 27vh; }
+  .layer-row { min-height: 44px; gap: 5px; }
+  .layer-row .lup, .layer-row .ldown { display: none; }
+  .layer-row .llock, .layer-row .lvis { width: 44px; height: 44px; display: grid; place-items: center; }
+  .layer-row .lname { font-size: 11px; }
+  .layer-row canvas { width: 28px; height: 28px; }
+}

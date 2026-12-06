@@ -134,7 +134,77 @@
           M.state.activeLayer = i - 1; M.renderAll();
         }
       };
-      row.append(th, name, up, down, vis);
+      const lock = document.createElement('button');
+      lock.className = 'llock' + (l.locked ? ' on' : '');
+      lock.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-' + (l.locked ? 'lock' : 'unlock') + '"></use></svg>';
+      lock.title = l.locked ? 'افتح الطبقة للرسم' : 'اقفل الطبقة (منع الرسم عليها بالغلط)';
+      lock.onclick = ev => {
+        ev.stopPropagation();
+        M.pushUndo({ label: l.locked ? 'فتح طبقة' : 'قفل طبقة', type: 'project', data: M.serialize() });
+        l.locked = !l.locked;
+        M.renderAll();
+        M.toast(l.locked ? 'الطبقة «' + l.name + '» اتقفلت — مفيش رسم عليها' : 'الطبقة «' + l.name + '» اتفتحت للرسم');
+      };
+      row.append(th, name, up, down, lock, vis);
+      row.classList.toggle('locked', !!l.locked);
+      row.dataset.li = i;
+      // جولة 81: سحب الطبقة لإعادة ترتيبها — من الصورة المصغّرة (ضغطة مطوّلة)
+      // touch-action: none على المصغّرة عشان سحب الطبقة مايتلخبطش مع تمرير اللوحة
+      th.style.touchAction = 'none';
+      th.title = 'اضغط مطوّل واسحب الطبقة لتغيير ترتيبها';
+      th.addEventListener('pointerdown', ev => {
+        if (ev.button > 0) return;
+        const startY = ev.clientY, startX = ev.clientX;
+        let dragging = false, moved = false, done = false;
+        const timer = setTimeout(() => {
+          if (moved || done) return;
+          dragging = true;
+          row.classList.add('dragging');
+          if (M.buzz) M.buzz(14);
+          M.pushUndo({ label: 'ترتيب الطبقات', type: 'project', data: M.serialize() });
+        }, 380);
+        const blockScroll = e2 => { if (dragging) e2.preventDefault(); };
+        const move = e2 => {
+          if (!dragging) {
+            if (Math.abs(e2.clientY - startY) > 8 || Math.abs(e2.clientX - startX) > 8) { moved = true; clearTimeout(timer); cleanup(); }
+            return;
+          }
+          const el = document.elementFromPoint(e2.clientX, e2.clientY);
+          const target = el && el.closest ? el.closest('.layer-row') : null;
+          if (target && target !== row && target.parentNode === list) {
+            const r = target.getBoundingClientRect();
+            const after = e2.clientY > r.top + r.height / 2;
+            list.insertBefore(row, after ? target.nextSibling : target);
+          }
+        };
+        const up2 = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          if (dragging) {
+            dragging = false;
+            row.classList.remove('dragging');
+            const dom = [...list.children].map(el => +el.dataset.li);
+            const layers = f.layers;
+            f.layers = dom.slice().reverse().map(k => layers[k]);
+            M.state.activeLayer = Math.max(0, f.layers.indexOf(l));
+            M.renderAll();
+            M.autosave();
+            M.toast('اتغيّر ترتيب الطبقات');
+          }
+          cleanup();
+        };
+        const cleanup = () => {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('touchmove', blockScroll);
+          window.removeEventListener('pointerup', up2);
+          window.removeEventListener('pointercancel', up2);
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('touchmove', blockScroll, { passive: false });
+        window.addEventListener('pointerup', up2);
+        window.addEventListener('pointercancel', up2);
+      });
       row.onclick = () => {
         M.state.activeLayer = i;
         $('layer-opacity').value = l.opacity;
@@ -395,6 +465,36 @@
       s.frames.splice(s.activeFrame + 1, 0, { layers });
       s.activeFrame++;
       M.renderAll();
+    };
+    // جولة 81: نسخ فريم ولصقه في أي مكان (حتى بعد تغيير الفريم أو المشروع)
+    $('frame-copy').onclick = () => {
+      const s = M.state, src = M.frame();
+      M.frameClip = {
+        delay: src.delay || 1,
+        layers: src.layers.map(l => {
+          const c = document.createElement('canvas');
+          c.width = s.w; c.height = s.h;
+          c.getContext('2d').drawImage(l.canvas, 0, 0);
+          return { name: l.name, visible: l.visible, opacity: l.opacity, locked: !!l.locked, canvas: c };
+        }),
+      };
+      M.toast('اتنسخ الفريم (' + M.ltr(String(M.frameClip.layers.length)) + ' طبقة) — اضغط لصق في المكان اللي تحبه');
+    };
+    $('frame-paste').onclick = () => {
+      if (!M.frameClip) { M.toast('مفيش فريم منسوخ — اضغط «نسخ» الأول'); return; }
+      const s = M.state;
+      M.pushUndo({ label: 'لصق فريم', type: 'project', data: M.serialize() });
+      const layers = M.frameClip.layers.map(l => {
+        const nl = M.makeLayer(l.name, s.w, s.h);
+        nl.visible = l.visible; nl.opacity = l.opacity; nl.locked = !!l.locked;
+        nl.canvas.getContext('2d').drawImage(l.canvas, 0, 0);
+        return nl;
+      });
+      s.frames.splice(s.activeFrame + 1, 0, { layers, delay: M.frameClip.delay });
+      s.activeFrame++;
+      M.renderAll();
+      M.autosave();
+      M.toast('اتلصق الفريم بعد الحالي');
     };
     $('frame-dup').onclick = () => {
       M.pushUndo({ label: 'تكرار فريم', type: 'project', data: M.serialize() });
