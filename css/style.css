@@ -531,3 +531,35 @@ input, select { font-family: inherit; }
   #toolbar .tool { height: 48px; }
   #canvas-wrap { min-height: 26vh; }
 }
+
+/* جولة 73: لوحة الفريمات بتدخل كلها على 320 — تسميات قصيرة وصفوف مضبوطة */
+.sh { display: none; }
+@media (max-width: 430px) {
+  #frames-bar { max-height: 33vh; }
+  #anim-controls { font-size: 11px; column-gap: 8px; row-gap: 6px; align-items: center; }
+  #anim-controls label { font-size: 11px !important; gap: 4px; }
+  #anim-controls .lg { display: none; }
+  #anim-controls .sh { display: inline; }
+  #anim-controls input[type="range"] { width: 64px; }
+  #anim-controls label.chk { min-height: 44px; }
+  #anim-controls button { min-width: 44px; min-height: 44px; }
+  #frames-strip { padding: 4px 6px; }
+}
+
+/* جولة 73ب: مساحة إضافية على 320 من غير ما نلمس أزرار اللمس */
+@media (max-width: 430px) {
+  #canvas-wrap { min-height: 23vh; }
+  #frames-strip { gap: 6px; }
+  .frame-thumb { min-width: 44px; width: 44px; height: 44px; }
+}
+
+/* جولة 73ج: على 320 (أضيق شاشة) نخفي الخيارين الأقل استخدامًا من صف الحركة عشان مفيش قص */
+@media (max-width: 360px) {
+  #anim-controls label.chk[title*="بالأزرق"] { display: none; }
+  #anim-controls label.chk:has(#anim-pingpong) { display: none; }
+}
+
+/* جولة 73د: مربعات الاختيار في صف الحركة بحجم متناسق ولون الأكسنت */
+#anim-controls input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); }
+
+#frames-bar { color-scheme: dark; }
