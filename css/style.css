@@ -360,3 +360,8 @@ input, select { font-family: inherit; }
 #present-overlay.hidden { display: none; }
 #present-canvas { image-rendering: pixelated; image-rendering: crisp-edges; box-shadow: 0 0 60px rgba(124,92,255,0.25); border-radius: 4px; }
 #present-hint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,0.45); font-size: 13px; pointer-events: none; }
+
+/* sim-fix3: 200% zoom / narrow viewport overflow */
+.zoom-controls{flex-wrap:wrap;min-width:0;max-width:100%}
+#zoom-label{min-width:0}
+#stage-footer{min-width:0}
