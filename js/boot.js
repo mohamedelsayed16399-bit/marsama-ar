@@ -164,6 +164,25 @@
     };
     document.getElementById('stage-footer').appendChild(btn);
     syncTxt();
+    // جولة 82: تابات الألوان/الطبقات على الموبايل — كل تاب بياخد ارتفاعه كامل من غير قص
+    (function initSideTabs() {
+      const panel = document.getElementById('sidepanel');
+      if (!panel) return;
+      const tabs = document.createElement('div');
+      tabs.id = 'side-tabs';
+      tabs.innerHTML = '<button data-tab="colors" class="st on"><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> الألوان</button>' +
+        '<button data-tab="layers" class="st"><svg class="ic" aria-hidden="true"><use href="#i-cards"></use></svg> الطبقات</button>';
+      panel.insertBefore(tabs, panel.firstChild);
+      panel.dataset.tab = 'colors';
+      tabs.querySelectorAll('.st').forEach(btn => {
+        btn.onclick = () => {
+          panel.dataset.tab = btn.dataset.tab;
+          tabs.querySelectorAll('.st').forEach(b => b.classList.toggle('on', b === btn));
+          if (M.buzz) M.buzz(8);
+          setTimeout(() => { if (M.updateSideHint) M.updateSideHint(); }, 60);
+        };
+      });
+    })();
     // مقبض سحب أعلى الدرج: اسحب لتحت يقفل (إيماءة موبايل طبيعية)
     const panel = document.getElementById('sidepanel');
     const handle = document.createElement('div');
