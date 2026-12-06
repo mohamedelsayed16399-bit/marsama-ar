@@ -99,9 +99,12 @@
       th.getContext('2d').drawImage(l.canvas, 0, 0);
       const name = document.createElement('span');
       name.className = 'lname'; name.textContent = l.name;
-      name.ondblclick = () => {
-        const nn = prompt('اسم الطبقة:', l.name);
-        if (nn) { l.name = nn; M.renderLayersList(); M.autosave(); }
+      name.title = 'دوس على الاسم عشان تغيّره';
+      name.ondblclick = () => renameLayerDialog(l);
+      // جولة 80: على الموبايل مفيش دبل كليك — ضغطة واحدة على الاسم بتفتح نافذة التسمية
+      name.onclick = ev => {
+        ev.stopPropagation();
+        if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) renameLayerDialog(l);
       };
       const vis = document.createElement('button');
       vis.className = 'lvis'; vis.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-' + (l.visible ? 'eye' : 'eye-off') + '"></use></svg>';
@@ -251,8 +254,65 @@
         nm.className = 'fname'; nm.textContent = f.name;
         t.appendChild(nm);
       }
-      t.title = (f.name ? f.name + ' — ' : '') + 'دبل كليك لتسمية الفريم';
+      t.title = (f.name ? f.name + ' — ' : '') + 'دبل كليك لتسمية الفريم · ضغطة مطوّلة تسحب الفريم لمكانه';
       t.ondblclick = () => renameFrameDialog(i);
+      t.dataset.fi = i;
+      // جولة 80: إعادة ترتيب الفريمات بالسحب — ضغطة مطوّلة (٣٨٠ms) وبعدها تسحب
+      t.addEventListener('pointerdown', ev => {
+        if (ev.button > 0) return;
+        const startX = ev.clientX, startY = ev.clientY;
+        let dragging = false, moved = false, done = false;
+        const timer = setTimeout(() => {
+          if (moved || done) return;
+          dragging = true;
+          t.classList.add('dragging');
+          if (M.buzz) M.buzz(14);
+          M.pushUndo({ label: 'ترتيب الفريمات', type: 'project', data: M.serialize() });
+        }, 380);
+        const blockScroll = e2 => { if (dragging) e2.preventDefault(); };
+        const move = e2 => {
+          if (!dragging) {
+            if (Math.abs(e2.clientX - startX) > 8 || Math.abs(e2.clientY - startY) > 8) { moved = true; clearTimeout(timer); cleanup(); }
+            return;
+          }
+          const el = document.elementFromPoint(e2.clientX, e2.clientY);
+          const target = el && el.closest ? el.closest('.frame-thumb') : null;
+          if (target && target !== t && target.parentNode === strip) {
+            const r = target.getBoundingClientRect();
+            const after = e2.clientX > r.left + r.width / 2;
+            strip.insertBefore(t, after ? target.nextSibling : target);
+          }
+        };
+        const up = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          if (dragging) {
+            dragging = false;
+            t.classList.remove('dragging');
+            const order = [...strip.children].map(el => +el.dataset.fi);
+            const frames = M.state.frames;
+            M.state.frames = order.map(k => frames[k]);
+            M.state.activeFrame = Math.max(0, order.indexOf(i));
+            M.__suppressFrameClick = true;
+            setTimeout(() => { M.__suppressFrameClick = false; }, 400);
+            M.renderAll();
+            M.autosave();
+            M.toast('اتغيّر ترتيب الفريم');
+          }
+          cleanup();
+        };
+        const cleanup = () => {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('touchmove', blockScroll);
+          window.removeEventListener('pointerup', up);
+          window.removeEventListener('pointercancel', up);
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('touchmove', blockScroll, { passive: false });
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+      });
       if ((f.delay || 1) > 1) {
         const bd = document.createElement('span');
         bd.className = 'fnum'; bd.style.right = 'auto'; bd.style.left = '2px';
@@ -260,10 +320,41 @@
         bd.title = 'مدة الفريم: ' + M.ltr(f.delay + '×');
         t.appendChild(bd);
       }
-      t.onclick = () => { M.state.activeFrame = i; M.state.activeLayer = Math.min(s.activeLayer, f.layers.length - 1); M.renderAll(); };
+      t.onclick = () => {
+        if (M.__suppressFrameClick) return;
+        M.state.activeFrame = i; M.state.activeLayer = Math.min(s.activeLayer, f.layers.length - 1); M.renderAll();
+      };
       strip.appendChild(t);
     });
   };
+
+  function renameLayerDialog(l) { // جولة 80: نافذة تسمية الطبقة (بدل prompt)
+    M.openModal(`
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-pencil"></use></svg> اسم الطبقة</h2>
+      <div class="mrow"><input id="ly-name" type="text" maxlength="24" placeholder="مثال: الخلفية، الشخصية، الظل..." style="width:100%;box-sizing:border-box;background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:14px"></div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.8">الاسم بيظهر في قائمة الطبقات، وبيتحفظ مع المشروع (حد أقصى ٢٤ حرف).</div>
+      <div class="mbtns">
+        <button class="mbtn" id="ly-cancel">إلغاء</button>
+        <button class="mbtn primary" id="ly-save">حفظ</button>
+      </div>`);
+    const inp = document.getElementById('ly-name');
+    inp.value = l.name || '';
+    inp.focus(); inp.select();
+    const save = () => {
+      const v = inp.value.trim().slice(0, 24);
+      if (v && v !== l.name) {
+        M.pushUndo({ label: 'تسمية طبقة', type: 'project', data: M.serialize() });
+        l.name = v;
+        M.renderLayersList();
+        M.autosave();
+      }
+      M.closeModal();
+      M.toast(v ? `الطبقة اسمها الآن «${v}»` : 'الاسم زي ما هو');
+    };
+    document.getElementById('ly-save').onclick = save;
+    document.getElementById('ly-cancel').onclick = () => M.closeModal();
+    inp.onkeydown = e => { if (e.key === 'Enter') save(); };
+  }
 
   function renameFrameDialog(i) { // تسمية الفريم بدبل كليك على الصورة المصغّرة
     const f = M.state.frames[i];
