@@ -219,6 +219,38 @@
       for (let i = 0; i < 12; i++) ctx.fillRect(4 + i, 24 - i, 2, 1);
       ctx.fillStyle = '#d4a373'; ctx.fillRect(0, 25, 32, 7);
     }},
+    { name: 'فطر', w: 16, h: 16, draw: ctx => {
+      ctx.fillStyle = '#e43b44'; ctx.fillRect(4, 4, 8, 2); ctx.fillRect(3, 6, 10, 3);
+      ctx.fillStyle = '#f77622'; ctx.fillRect(3, 8, 10, 1);
+      ctx.fillStyle = '#fff'; ctx.fillRect(5, 5, 2, 1); ctx.fillRect(9, 6, 1, 1); ctx.fillRect(11, 7, 1, 1);
+      ctx.fillStyle = '#f0e6d2'; ctx.fillRect(7, 9, 2, 5);
+      ctx.fillStyle = '#c8b89a'; ctx.fillRect(7, 13, 2, 1);
+      ctx.fillStyle = '#3e8948'; ctx.fillRect(4, 14, 8, 1);
+    }},
+    { name: 'قطة', w: 16, h: 16, draw: ctx => {
+      ctx.fillStyle = '#e8a33d';
+      ctx.fillRect(4, 3, 2, 2); ctx.fillRect(10, 3, 2, 2);   // ودان
+      ctx.fillRect(4, 5, 8, 5);                              // راس
+      ctx.fillRect(5, 10, 6, 5);                             // جسم
+      ctx.fillStyle = '#ffd48f'; ctx.fillRect(6, 9, 4, 2);   // بوز فاتح
+      ctx.fillStyle = '#000'; ctx.fillRect(6, 7, 1, 1); ctx.fillRect(9, 7, 1, 1);
+      ctx.fillStyle = '#e43b44'; ctx.fillRect(7, 9, 2, 1);   // مناخير
+      ctx.fillStyle = '#e8a33d'; ctx.fillRect(11, 12, 2, 1); ctx.fillRect(13, 11, 1, 1); // ديل
+      ctx.fillStyle = '#c17c22'; ctx.fillRect(5, 14, 2, 1); ctx.fillRect(9, 14, 2, 1);   // كفوف
+    }},
+    { name: 'سمكة تسبح (٤ فريمات)', w: 24, h: 16, frames: 4, draw: (ctx, fi) => {
+      ctx.fillStyle = '#124e89'; ctx.fillRect(0, 0, 24, 16);           // مية
+      ctx.fillStyle = '#41a6f6'; ctx.fillRect(0, 1, 24, 1); ctx.fillRect(0, 13, 24, 1);
+      const x = [2, 8, 14, 8][fi % 4];
+      ctx.fillStyle = '#f77622';
+      ctx.fillRect(x, 6, 7, 4); ctx.fillRect(x + 1, 5, 5, 1); ctx.fillRect(x + 1, 10, 5, 1);
+      ctx.fillStyle = '#feae34'; ctx.fillRect(x + 1, 7, 5, 2);          // بطن
+      ctx.fillStyle = '#e43b44'; ctx.fillRect(x - 2, 6, 2, 4);          // زعنفة
+      ctx.fillStyle = '#fff'; ctx.fillRect(x + 5, 6, 2, 2);
+      ctx.fillStyle = '#000'; ctx.fillRect(x + 6, 7, 1, 1);             // عين
+      ctx.fillStyle = '#9be7ff';
+      ctx.fillRect(x + 8 + (fi % 3), 3 - (fi % 2), 1, 1); ctx.fillRect(x + 10, 11 + (fi % 2), 1, 1);
+    }},
   ];
 
   function templatesDialog() {

@@ -365,3 +365,39 @@ input, select { font-family: inherit; }
 .zoom-controls{flex-wrap:wrap;min-width:0;max-width:100%}
 #zoom-label{min-width:0}
 #stage-footer{min-width:0}
+
+/* جولة 64: تخطيط موبايل — الكانفس ظاهر دايمًا فوق أزرار لمس مريحة */
+@media (max-width: 760px) {
+  #topbar { flex-wrap: nowrap; padding: 6px 8px; gap: 8px; }
+  .brand-text { display: none; }
+  .top-actions { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 6px; flex: 1; justify-content: flex-start; scrollbar-width: none; }
+  .top-actions::-webkit-scrollbar { display: none; }
+  .top-actions .tbtn { flex: 0 0 auto; min-height: 44px; white-space: nowrap; padding: 6px 10px; }
+  #canvas-wrap { min-height: 44vh; }
+  #frames-bar { max-height: 28vh; overflow-y: auto; }
+  .panel-head { flex-wrap: wrap; gap: 6px; }
+  .mini-btns { flex-wrap: wrap; }
+  .mini-btns button { width: 44px; height: 44px; font-size: 17px; }
+  #anim-controls { flex-wrap: nowrap; overflow-x: auto; gap: 12px; padding-bottom: 4px; scrollbar-width: none; }
+  #anim-controls::-webkit-scrollbar { display: none; }
+  #anim-controls > * { flex: 0 0 auto; }
+  #sidepanel {
+    position: fixed; inset-inline: 0; bottom: 0; top: auto; width: 100%;
+    max-height: 54vh; z-index: 60; border-right: none; border-top: 1px solid var(--line);
+    border-radius: 14px 14px 0 0; box-shadow: 0 -10px 34px rgba(0,0,0,.55);
+    flex-direction: row; gap: 8px; padding: 8px;
+  }
+  #toggle-side { min-height: 44px; }
+}
+
+/* جولة 64ب: منع تمرير الصفحة + خيارات المسرح في سطر واحد على الموبايل */
+@media (max-width: 760px) {
+  html { overflow: hidden; }
+  #stage-footer { flex-wrap: nowrap; overflow-x: auto; gap: 10px; padding: 6px 8px; scrollbar-width: none; }
+  #stage-footer::-webkit-scrollbar { display: none; }
+  #stage-footer > * { flex: 0 0 auto; }
+  .stage-opts { flex-wrap: nowrap; gap: 12px; }
+  .chk { min-height: 40px; }
+  .chk input[type="checkbox"] { width: 22px; height: 22px; }
+  .chk input[type="range"] { height: 22px; }
+}

@@ -144,9 +144,13 @@
   }
 
   function initSideToggle() {
+    // على الموبايل الدرج مقفول افتراضيًا عشان الكانفس ياخد المساحة
+    if (window.innerWidth <= 760 && !document.body.classList.contains('hide-side')) {
+      document.body.classList.add('hide-side');
+    }
     const btn = document.createElement('button');
     btn.id = 'toggle-side';
-    btn.textContent = '🎨 الألوان والطبقات';
+    btn.textContent = document.body.classList.contains('hide-side') ? '🎨 إظهار الألوان والطبقات' : '🎨 الألوان والطبقات';
     btn.onclick = () => {
       document.body.classList.toggle('hide-side');
       btn.textContent = document.body.classList.contains('hide-side') ? '🎨 إظهار الألوان والطبقات' : '🎨 الألوان والطبقات';
@@ -184,5 +188,10 @@
     registerSW();
     welcome();
     initSideToggle();
+    // ضبط الزوم بعد ما التخطيط يستقر (خطوط عربية + درج الموبايل) عشان الكانفس يبان كامل
+    const refit = () => { if (M.state) M.fitZoom(); };
+    requestAnimationFrame(refit);
+    setTimeout(refit, 300);
+    window.addEventListener('load', () => setTimeout(refit, 60));
   });
 })();
