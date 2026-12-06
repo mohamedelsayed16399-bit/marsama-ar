@@ -29,6 +29,22 @@
     sel.value = selectName || M.paletteName;
   };
 
+  // جولة 82: مؤشر واضح إن لوحة الألوان/الطبقات فيها محتوى تحت (بدل ما يبان مقصوص)
+  function initSideHint() {
+    const sp = document.getElementById('sidepanel');
+    if (!sp) return;
+    const upd = () => {
+      const canScroll = sp.scrollHeight > sp.clientHeight + 4;
+      const atBottom = sp.scrollHeight - sp.scrollTop - sp.clientHeight < 10;
+      sp.classList.toggle('scrollable', canScroll);
+      sp.classList.toggle('at-bottom', atBottom);
+    };
+    sp.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    setTimeout(upd, 400); setTimeout(upd, 1500);
+    M.updateSideHint = upd;
+  }
+
   function initColors() {
     const sel = $('palette-select');
     M.rebuildPaletteSelect();
@@ -80,6 +96,7 @@
       box.appendChild(b);
     });
     if (!top.length) box.innerHTML = '<span class="muted">الطبقة فاضية</span>';
+    if (M.syncColorSections) M.syncColorSections();
   };
   M.refreshUsedColors = M.renderUsedColors;
 
@@ -712,7 +729,7 @@
 
   M.initPanels = function () {
     M.loadSavedColors();
-    initColors(); initLayers(); initFrames(); initZoom(); initTools();
+    initColors(); initLayers(); initFrames(); initZoom(); initTools(); initSideHint();
     M.renderPalette();
     M.setColor(M.color);
   };

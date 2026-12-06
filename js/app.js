@@ -1329,6 +1329,16 @@ window.M = (function () {
     document.querySelectorAll('#palette-grid .swatch').forEach(el =>
       el.classList.toggle('active', el.dataset.c === hex));
   };
+  // جولة 82: نخفي أقسام الألوان الفاضية بدل ما تاخد مساحة فاضية في اللوحة
+  M.syncColorSections = function () {
+    [['recent-colors', 'recent-sub'], ['used-colors', 'used-sub']].forEach(([boxId, subId]) => {
+      const box = document.getElementById(boxId), sub = document.getElementById(subId);
+      if (!box || !sub) return;
+      const has = box.children.length > 0;
+      box.style.display = has ? '' : 'none';
+      sub.style.display = has ? '' : 'none';
+    });
+  };
   M.pushRecent = function (hex) {
     M.recentColors = [hex, ...M.recentColors.filter(c => c !== hex)].slice(0, 12);
     try { localStorage.setItem('marsama:recent', JSON.stringify(M.recentColors)); } catch (e) {}
@@ -1341,6 +1351,7 @@ window.M = (function () {
       b.onclick = () => M.setColor(c);
       box.appendChild(b);
     });
+    M.syncColorSections();
   };
   M.saveCustomPalette = function () {
     try { localStorage.setItem('marsama:custom-palette', JSON.stringify(M.PALETTES['مخصصة'] || [])); } catch (e) {}
@@ -1365,6 +1376,7 @@ window.M = (function () {
         }
       }
     } catch (e) {}
+    M.syncColorSections();
   };
   M.setPalette = function (name) {
     if (!M.PALETTES[name]) return;

@@ -332,7 +332,16 @@ input, select { font-family: inherit; }
     width: 100%; border-right: none; border-top: 1px solid var(--line);
     flex-direction: row; max-height: 168px; padding: 6px; gap: 6px;
   }
-  .panel { flex: 1; min-width: 0; padding: 7px; overflow-y: auto; }
+  /* جولة 82: اللوحة تاخد ارتفاعها الحقيقي — مفيش صف ألوان مقصوص، والسايدبان هو اللي بيتزحلق بمؤشر واضح */
+  .panel { flex: 0 0 auto; min-width: 0; padding: 7px; overflow: visible; }
+  #sidepanel { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; padding-bottom: 12px; }
+  #sidepanel::-webkit-scrollbar { width: 6px; }
+  #sidepanel::-webkit-scrollbar-thumb { background: rgba(255,255,255,.3); border-radius: 3px; }
+  #sidepanel::-webkit-scrollbar-track { background: transparent; }
+  #color-panel .panel-head { margin-bottom: 6px; }
+  #current-colors { margin-bottom: 6px; }
+  #fg-swatch { width: 40px; height: 40px; }
+  .color-meta { font-size: 11px; }
   #palette-grid { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
   #frames-bar { padding: 4px 8px; }
   .frame-thumb { min-width: 46px; width: 46px; height: 46px; }
@@ -641,11 +650,17 @@ input, select { font-family: inherit; }
 
 /* جولة 81: لوحة الطبقات بعرض كامل على الموبايل عشان صف الطبقة يدخل كامل (اسم + قفل + إظهار) */
 @media (max-width: 430px) {
-  #sidepanel { flex-direction: column; max-height: 58vh; }
-  #sidepanel .panel { flex: 0 0 auto; max-height: 27vh; }
+  #sidepanel { flex-direction: column; max-height: 62vh; }
+  #sidepanel .panel { flex: 0 0 auto; max-height: none; }
   .layer-row { min-height: 44px; gap: 5px; }
   .layer-row .lup, .layer-row .ldown { display: none; }
   .layer-row .llock, .layer-row .lvis { width: 44px; height: 44px; display: grid; place-items: center; }
   .layer-row .lname { font-size: 11px; }
   .layer-row canvas { width: 28px; height: 28px; }
 }
+
+/* جولة 82: مؤشر تمرير اللوحة الجانبية على الموبايل */
+#sidepanel.scrollable:not(.at-bottom) {
+  box-shadow: inset 0 -26px 22px -20px rgba(0,0,0,.85);
+}
+#sidepanel.scrollable:not(.at-bottom)::-webkit-scrollbar-thumb { background: rgba(255,255,255,.45); }

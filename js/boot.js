@@ -158,6 +158,9 @@
       document.body.classList.toggle('hide-side');
       syncTxt();
       if (M.buzz) M.buzz(10);
+      // جولة 82: نعيد حساب مؤشر التمرير بعد ما الدرج يظهر
+      setTimeout(() => { if (M.updateSideHint) M.updateSideHint(); }, 60);
+      setTimeout(() => { if (M.updateSideHint) M.updateSideHint(); }, 350);
     };
     document.getElementById('stage-footer').appendChild(btn);
     syncTxt();
