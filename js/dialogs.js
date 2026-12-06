@@ -966,6 +966,14 @@
   function exportDialog() {
     openModal(`
       <h2><svg class="ic" aria-hidden="true"><use href="#i-export"></use></svg> تصدير</h2>
+      <div class="ex-prev-wrap">
+        <canvas id="ex-prev" width="112" height="112" aria-label="معاينة الحركة"></canvas>
+        <div class="ex-prev-meta">
+          <b>معاينة الحركة</b>
+          <span id="ex-prev-frames"></span>
+          <span id="ex-prev-dur"></span>
+        </div>
+      </div>
       <div class="mrow"><label>مقياس التكبير للصور</label>
         <select id="ex-scale" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
           <option value="1">${M.ltr('1×')} (الحجم الأصلي)</option>
@@ -990,6 +998,33 @@
         <div class="progress-bar"><div id="ex-bar"></div></div>
       </div>
       <div class="mbtns"><button class="mbtn" id="ex-close">إغلاق</button></div>`);
+    // جولة 76: معاينة الحركة جوه حوار التصدير — المستخدم يشوف اللي هيصدّره قبل ما يضغط
+    (function exPreview() {
+      const cv = $('ex-prev');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const s = M.state;
+      if (!s || !s.frames || !s.frames.length) return;
+      const sc = Math.max(1, Math.floor(Math.min(cv.width / s.w, cv.height / s.h)));
+      const dw = s.w * sc, dh = s.h * sc;
+      const ox = Math.round((cv.width - dw) / 2), oy = Math.round((cv.height - dh) / 2);
+      const fp = $('ex-prev-frames'), dp = $('ex-prev-dur');
+      if (fp) fp.textContent = M.ltr(String(s.frames.length)) + ' فريم';
+      const total = s.frames.reduce((a, f) => a + (f.delay || 1), 0);
+      if (dp) dp.textContent = 'المدة ' + M.ltr((total / M.fps).toFixed(1)) + ' ث';
+      const cache = s.frames.map((_, idx) => flatCanvas(idx, sc, true));
+      let i = 0, t = performance.now();
+      const step = now => {
+        if (!document.getElementById('ex-prev')) return;
+        const wait = 1000 / M.fps * ((s.frames[i] && s.frames[i].delay) || 1);
+        if (now - t >= wait) { i = (i + 1) % s.frames.length; t = now; }
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.imageSmoothingEnabled = false;
+        if (cache[i]) ctx.drawImage(cache[i], ox, oy);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    })();
     $('ex-close').onclick = closeModal;
     const scale = () => +$('ex-scale').value;
     // خلفية الـ GIF
