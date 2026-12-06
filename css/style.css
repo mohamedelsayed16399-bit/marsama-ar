@@ -397,7 +397,7 @@ input, select { font-family: inherit; }
   #stage-footer::-webkit-scrollbar { display: none; }
   #stage-footer > * { flex: 0 0 auto; }
   .stage-opts { flex-wrap: nowrap; gap: 12px; }
-  .chk { min-height: 40px; }
+  .chk { min-height: 44px; }
   .chk input[type="checkbox"] { width: 22px; height: 22px; }
   .chk input[type="range"] { height: 22px; }
 }
@@ -540,7 +540,7 @@ input, select { font-family: inherit; }
   #anim-controls label { font-size: 11px !important; gap: 4px; }
   #anim-controls .lg { display: inline; }
   #anim-controls .sh { display: none; }
-  #anim-controls input[type="range"] { width: 64px; }
+  #anim-controls input[type="range"] { width: 64px; height: 44px; }
   #anim-controls label.chk { min-height: 44px; }
   #anim-controls button { min-width: 44px; min-height: 44px; }
   #frames-strip { padding: 4px 6px; }
@@ -601,3 +601,5 @@ input, select { font-family: inherit; }
 }
 .ex-prev-meta { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
 .ex-prev-meta b { color: var(--txt); font-size: 13px; }
+#ex-prev-size { color: var(--accent); font-weight: 600; }
+#ex-prev-size:empty { display: none; }

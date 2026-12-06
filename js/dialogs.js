@@ -1050,7 +1050,47 @@
       '<option value="2">نص الحجم — أخف للإرسال</option>' +
       '<option value="3">ثلث الحجم — أسرع تحميل</option></select>';
     bgRow.after(qRow);
-    const syncPrev = () => { if (window.__exPrevRebuild) window.__exPrevRebuild(); };
+    // جولة 78: قياس حجم الحركة فعليًا وعرضه في المعاينة قبل التصدير
+    const sizeEl = document.createElement('span');
+    sizeEl.id = 'ex-prev-size';
+    const metaBox = document.querySelector('.ex-prev-meta');
+    if (metaBox) metaBox.appendChild(sizeEl);
+    const fmtSize = b => b >= 1048576 ? M.ltr((b / 1048576).toFixed(1)) + ' ميجا' : M.ltr((b / 1024).toFixed(b < 102400 ? 1 : 0)) + ' كيلوبايت';
+    window.__fmtSize = fmtSize;
+    let sizeToken = 0, sizeTimer = null;
+    const sizeCache = {};
+    const sizeKey = () => {
+      const s = M.state, bgOn = $('ex-bg') && $('ex-bg').checked;
+      return [gifScale(), bgOn ? (($('ex-bg-color') || {}).value || '#ffffff') : 'شفاف', s.frames.length, s.w, s.h, M.fps, s.frames.map(f => f.delay || 1).join(',')].join('|');
+    };
+    const measureGifSize = () => {
+      const s = M.state;
+      if (!sizeEl || !document.getElementById('ex-quality')) return;
+      if (!s || !s.frames || s.frames.length < 2) { sizeEl.textContent = 'فريم واحد — مفيش حركة'; return; }
+      const k = sizeKey();
+      if (sizeCache[k] != null) { sizeEl.textContent = 'الحجم ' + fmtSize(sizeCache[k]) + (sizeCache[k] > 921600 ? ' · كبير للإرسال' : ''); return; }
+      const my = ++sizeToken;
+      sizeEl.textContent = '…بحسب الحجم';
+      const sc = gifScale();
+      const bgOn = $('ex-bg') && $('ex-bg').checked;
+      const bgCol = (($('ex-bg-color') || {}).value) || '#ffffff';
+      try {
+        const gif = new GIF({ workers: 2, quality: 10, width: s.w * sc, height: s.h * sc, workerScript: 'js/gif.worker.js', transparent: bgOn ? null : 0x000000 });
+        s.frames.forEach((f, i) => gif.addFrame(flatCanvas(i, sc, !bgOn, bgCol), { delay: Math.round(1000 / M.fps * (f.delay || 1)), copy: true }));
+        gif.on('finished', b => {
+          sizeCache[k] = b.size;
+          if (my !== sizeToken) return;
+          sizeEl.textContent = 'الحجم ' + fmtSize(b.size) + (b.size > 921600 ? ' · كبير للإرسال' : '');
+        });
+        gif.render();
+      } catch (e) { sizeEl.textContent = ''; }
+    };
+    const queueMeasure = () => { clearTimeout(sizeTimer); sizeTimer = setTimeout(measureGifSize, 400); };
+    window.__measureGifSize = measureGifSize;
+    queueMeasure();
+    if ($('ex-quality')) $('ex-quality').onchange = queueMeasure;
+    if ($('ex-scale')) $('ex-scale').addEventListener('change', queueMeasure);
+    const syncPrev = () => { if (window.__exPrevRebuild) window.__exPrevRebuild(); queueMeasure(); };
     $('ex-bg').onchange = syncPrev;
     $('ex-bg-color').oninput = syncPrev;
     $('ex-png').onclick = () => {
@@ -1125,7 +1165,7 @@
       gif.on('finished', b => {
         download(b, M.state.name + '.gif');
         document.getElementById('ex-progress').classList.add('hidden');
-        M.toast('نزّلت الصورة المتحركة');
+        M.toast('نزّلت الحركة (' + window.__fmtSize(b.size) + ')');
       });
       gif.render();
     };
@@ -1163,7 +1203,7 @@
           if (e && e.name === 'AbortError') return;
         }
         download(b, name);
-        M.toast('جهازك مش بيدعم المشاركة المباشرة — نزّلنا الحركة');
+        M.toast('جهازك مش بيدعم المشاركة المباشرة — نزّلنا الحركة (' + window.__fmtSize(b.size) + ')');
       });
       gif.render();
     };
