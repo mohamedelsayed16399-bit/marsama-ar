@@ -298,6 +298,7 @@
   function gallerySaveList(l) { localStorage.setItem('marsama:gallery', JSON.stringify(l)); }
 
   M.saveToGallery = function () {
+    if (M.buzz) M.buzz(18);
     const list = galleryList();
     const thumb = flatCanvas(M.state.activeFrame, 4, true).toDataURL('image/png');
     const item = {

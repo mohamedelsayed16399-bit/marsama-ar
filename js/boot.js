@@ -151,11 +151,41 @@
     const btn = document.createElement('button');
     btn.id = 'toggle-side';
     btn.textContent = document.body.classList.contains('hide-side') ? '🎨 إظهار الألوان والطبقات' : '🎨 الألوان والطبقات';
-    btn.onclick = () => {
-      document.body.classList.toggle('hide-side');
+    const syncTxt = () => {
       btn.textContent = document.body.classList.contains('hide-side') ? '🎨 إظهار الألوان والطبقات' : '🎨 الألوان والطبقات';
     };
+    btn.onclick = () => {
+      document.body.classList.toggle('hide-side');
+      syncTxt();
+      if (M.buzz) M.buzz(10);
+    };
     document.getElementById('stage-footer').appendChild(btn);
+    syncTxt();
+    // مقبض سحب أعلى الدرج: اسحب لتحت يقفل (إيماءة موبايل طبيعية)
+    const panel = document.getElementById('sidepanel');
+    const handle = document.createElement('div');
+    handle.id = 'sheet-handle';
+    handle.innerHTML = '<span></span>';
+    handle.title = 'اسحب لتحت للقفل';
+    panel.insertBefore(handle, panel.firstChild);
+    let sy = null;
+    const closeSheet = () => {
+      document.body.classList.add('hide-side');
+      syncTxt();
+      if (M.buzz) M.buzz(10);
+    };
+    handle.addEventListener('pointerdown', ev => {
+      sy = ev.clientY;
+      try { handle.setPointerCapture(ev.pointerId); } catch (e) {}
+      ev.preventDefault();
+    });
+    handle.addEventListener('pointermove', ev => {
+      if (sy === null) return;
+      if (ev.clientY - sy > 40) { sy = null; closeSheet(); }
+    });
+    const endDrag = () => { sy = null; };
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
   }
 
   function initTheme() {

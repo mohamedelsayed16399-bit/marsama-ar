@@ -23,6 +23,13 @@ window.M = (function () {
   M.tile = false;
   M.perfect = true;
   M.ltr = t => '\u2066' + t + '\u2069'; // عزل الأرقام والرموز LTR عشان ماتتقلبش في النص العربي
+
+  // اهتزاز خفيف (إحساس لمس على الموبايل)
+  M.haptics = true;
+  M.buzz = function (ms) {
+    if (!M.haptics) return;
+    try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {}
+  };
   M.fillShape = false; // أشكال ممتلئة (مستطيل/بيضاوي) من شريط الخيارات
   M.fillTolerance = 0; // تسامح التعبئة: أكبر من صفر يلقط الألوان القريبة
   M.showGrid = true;
@@ -1118,6 +1125,7 @@ window.M = (function () {
           floodFill(fctx, p.x, p.y, M.color);
         }
         M.pushUndo({ label: ev.altKey ? 'استبدال لون' : 'تعبئة', type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: strokeBefore });
+        M.buzz(14);
         drawing = false;
         M.renderArt(); M.afterStroke();
       }
@@ -1227,6 +1235,7 @@ window.M = (function () {
   };
 
   M.afterStroke = function () {
+    M.buzz(6);
     if (M.renderFramesStrip) M.renderFramesStrip();
     if (M.renderLayersList) M.renderLayersList();
     M.pushRecent(M.color);

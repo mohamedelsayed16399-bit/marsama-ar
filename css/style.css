@@ -407,3 +407,15 @@ input, select { font-family: inherit; }
   #frames-bar { max-height: 34vh; }
   #anim-controls { padding-bottom: 6px; }
 }
+
+/* مقبض سحب درج الألوان والطبقات على الموبايل */
+#sheet-handle { display: none; }
+@media (max-width: 760px) {
+  #sheet-handle {
+    display: flex; align-items: center; justify-content: center;
+    position: absolute; top: 0; left: 0; right: 0; height: 22px;
+    touch-action: none; cursor: grab; z-index: 2;
+  }
+  #sheet-handle span { width: 44px; height: 5px; border-radius: 99px; background: var(--line); }
+  #sidepanel { padding-top: 22px; position: fixed; }
+}

@@ -443,6 +443,7 @@
     $('opt-tileview').onchange = ev => { M.tileView = ev.target.checked; M.renderTileView(); };
     $('opt-brush').oninput = ev => M.setBrush(+ev.target.value);
     $('opt-tol').oninput = ev => { M.fillTolerance = +ev.target.value; $('tol-label').textContent = ev.target.value; };
+    $('opt-haptic').onchange = ev => { M.haptics = ev.target.checked; if (M.haptics) M.buzz(16); };
   }
 
   // ---------- الأدوات ----------
