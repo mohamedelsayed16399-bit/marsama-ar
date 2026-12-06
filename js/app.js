@@ -343,6 +343,8 @@ window.M = (function () {
   function drawBrush(ctx, x, y, erase) {
     mirrorPoints(x, y).forEach(([px, py]) => {
       if (M.tool === 'dither' && ((px + py) & 1)) return; // تنقيط: نصف البكسلات بنمط شطرنجي ثابت
+      if (M.tool === 'hatch' && ((px + py) % 3)) return; // تهشير: خطوط قطرية كل 3 بكسلات
+      if (M.tool === 'grid' && (px % 3) && (py % 3)) return; // شبكة: خطوط أفقية ورأسية كل 3 بكسلات
       if (erase) {
         const half = (M.brush - 1) / 2;
         ctx.clearRect(Math.round(px - half), Math.round(py - half), M.brush, M.brush);
@@ -1100,7 +1102,7 @@ window.M = (function () {
       strokeBefore = snapshotLayer();
       M._shadeDir = ev.shiftKey ? -26 : 22;
       shiftDraw = ev.shiftKey && (M.tool === 'pencil' || M.tool === 'eraser');
-      if (M.tool === 'pencil' || M.tool === 'eraser' || M.tool === 'spray' || M.tool === 'shade' || M.tool === 'dither') {
+      if (M.tool === 'pencil' || M.tool === 'eraser' || M.tool === 'spray' || M.tool === 'shade' || M.tool === 'dither' || M.tool === 'hatch' || M.tool === 'grid') {
         if (shiftDraw) previewShiftLine(p);
         else {
           const ctx = M.layer().canvas.getContext('2d');
@@ -1198,7 +1200,7 @@ window.M = (function () {
         }
       }
       if (strokeBefore) {
-        const TL = { pencil: 'قلم', eraser: 'ممحاة', spray: 'بخاخ', shade: 'تظليل', dither: 'تنقيط', line: 'خط', rect: 'مستطيل', ellipse: 'بيضاوي', gradient: 'تدرج لوني' };
+        const TL = { pencil: 'قلم', eraser: 'ممحاة', spray: 'بخاخ', shade: 'تظليل', dither: 'تنقيط', hatch: 'تهشير', grid: 'شبكة', line: 'خط', rect: 'مستطيل', ellipse: 'بيضاوي', gradient: 'تدرج لوني' };
         M.pushUndo({ label: TL[M.tool] || 'رسم', type: 'pixels', f: M.state.activeFrame, l: M.state.activeLayer, before: strokeBefore });
         strokeBefore = null;
       }
