@@ -538,8 +538,8 @@ input, select { font-family: inherit; }
   #frames-bar { max-height: 33vh; }
   #anim-controls { font-size: 11px; column-gap: 8px; row-gap: 6px; align-items: center; }
   #anim-controls label { font-size: 11px !important; gap: 4px; }
-  #anim-controls .lg { display: none; }
-  #anim-controls .sh { display: inline; }
+  #anim-controls .lg { display: inline; }
+  #anim-controls .sh { display: none; }
   #anim-controls input[type="range"] { width: 64px; }
   #anim-controls label.chk { min-height: 44px; }
   #anim-controls button { min-width: 44px; min-height: 44px; }
@@ -563,3 +563,23 @@ input, select { font-family: inherit; }
 #anim-controls input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); }
 
 #frames-bar { color-scheme: dark; }
+
+/* جولة 74: اختصار تدريجي مقاس فعليًا (مش بالعرض) + مربعات اختيار واضحة */
+#anim-controls.ac-l1 .lg { display: none; }
+#anim-controls.ac-l1 .sh { display: inline; }
+#anim-controls.ac-l2 label.chk[title*="بالأزرق"] { display: none; }
+#anim-controls.ac-l3 label.chk:has(#anim-pingpong) { display: none; }
+
+.chk input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none;
+  width: 20px; height: 20px; min-width: 20px; margin: 0;
+  border: 1.5px solid #8686a0; border-radius: 5px;
+  background: rgba(255,255,255,.05);
+  display: inline-grid; place-content: center; cursor: pointer;
+}
+.chk input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+.chk input[type="checkbox"]:checked::after {
+  content: ''; width: 10px; height: 5px; margin-top: -2px;
+  border-left: 2px solid #fff; border-bottom: 2px solid #fff;
+  transform: rotate(-45deg);
+}

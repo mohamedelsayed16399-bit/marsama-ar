@@ -435,6 +435,29 @@
     $('zoom-in').onclick = () => { M.zoom = Math.min(64, M.zoom + 2); M.applyZoom(); };
     $('zoom-out').onclick = () => { M.zoom = Math.max(2, M.zoom - 2); M.applyZoom(); };
     $('zoom-fit').onclick = () => M.fitZoom();
+    // قياس فعلي: لو صف الحركة أوسع من الشاشة نختصر تدريجيًا لحد ما يدخل
+    M.fitAnimControls = function () {
+      const ac = $('anim-controls');
+      if (!ac) return;
+      ac.classList.remove('ac-l1', 'ac-l2', 'ac-l3');
+      const fits = () => {
+        const box = ac.getBoundingClientRect();
+        return [...ac.children].every(c => {
+          if (getComputedStyle(c).display === 'none') return true;
+          const b = c.getBoundingClientRect();
+          return b.width === 0 || (b.left >= box.left - 0.5 && b.right <= box.right + 0.5);
+        });
+      };
+      if (fits()) return;
+      ac.classList.add('ac-l1');
+      if (fits()) return;
+      ac.classList.add('ac-l2');
+      if (fits()) return;
+      ac.classList.add('ac-l3');
+    };
+    M.fitAnimControls();
+    let acT = null;
+    window.addEventListener('resize', () => { clearTimeout(acT); acT = setTimeout(M.fitAnimControls, 150); });
     const ot = $('opts-toggle');
     if (ot) ot.onclick = () => { document.body.classList.toggle('opts-open'); if (M.buzz) M.buzz(6); if (M.sfx) M.sfx('tool'); };
     window.addEventListener('resize', () => { if (M.state) M.fitZoom(); });
