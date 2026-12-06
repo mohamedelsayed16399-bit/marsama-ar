@@ -1398,7 +1398,7 @@ window.M = (function () {
     M.playing = false;
     clearInterval(M._playTimer);
     M.sfx('stop');
-    document.getElementById('anim-play').textContent = '▶';
+    document.getElementById('anim-play').innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg>';
     document.getElementById('preview-box').classList.add('hidden');
     M.renderArt();
     if (M.renderTileView) M.renderTileView();
@@ -1408,7 +1408,7 @@ window.M = (function () {
     if (M.state.frames.length < 2) { M.toast('أضف فريمًا ثانيًا أولًا'); return; }
     M.playing = true; M._playIdx = 0; M._playDir = 1;
     M.sfx('play');
-    document.getElementById('anim-play').textContent = '⏸';
+    document.getElementById('anim-play').innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-pause"></use></svg>';
     document.getElementById('preview-box').classList.remove('hidden');
     const pc = document.getElementById('preview-canvas');
     pc.width = M.state.w; pc.height = M.state.h;

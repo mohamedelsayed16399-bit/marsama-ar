@@ -448,7 +448,7 @@
     try { if (localStorage.getItem('marsama:sound') === '0') M.sound = false; } catch (e) {}
     M.paintSound = () => {
       const b = $('btn-sound'), c = $('opt-sound');
-      if (b) { b.textContent = M.sound ? '🔊' : '🔇'; b.classList.toggle('off', !M.sound); }
+      if (b) { b.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-' + (M.sound ? 'sound' : 'mute') + '"></use></svg>'; b.classList.toggle('off', !M.sound); }
       if (c) c.checked = !!M.sound;
     };
     const setSound = (on) => {
