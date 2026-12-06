@@ -182,7 +182,7 @@ input, select { font-family: inherit; }
   background: #e43b44; cursor: pointer;
 }
 .color-meta { font-size: 12px; color: var(--muted); direction: ltr; }
-#palette-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+#palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; }
 .swatch {
   aspect-ratio: 1; border-radius: 6px; border: 1px solid rgba(255,255,255,.12);
   cursor: pointer; transition: transform .08s;
@@ -333,7 +333,7 @@ input, select { font-family: inherit; }
     flex-direction: row; max-height: 168px; padding: 6px; gap: 6px;
   }
   .panel { flex: 1; min-width: 0; padding: 7px; overflow-y: auto; }
-  #palette-grid { grid-template-columns: repeat(10, 1fr); }
+  #palette-grid { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
   #frames-bar { padding: 4px 8px; }
   .frame-thumb { min-width: 46px; width: 46px; height: 46px; }
   #stage-footer { padding: 4px 8px; font-size: 11px; }
