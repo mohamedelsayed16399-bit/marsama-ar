@@ -99,7 +99,7 @@
       const hex = '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
       freq.set(hex, (freq.get(hex) || 0) + 1);
     }
-    const top = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+    const top = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, M.colorCap ? M.colorCap() : 12);
     box.innerHTML = '';
     top.forEach(([c, n]) => {
       const b = document.createElement('button');

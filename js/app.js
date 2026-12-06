@@ -1351,8 +1351,10 @@ window.M = (function () {
       sub.style.display = has ? '' : 'none';
     });
   };
+  // جولة 84: على الموبايل «الأخيرة» صف واحد بس عشان اللوحة تفضل كلها ظاهرة
+  M.colorCap = function () { return (window.innerWidth <= 430 ? 6 : 12); };
   M.pushRecent = function (hex) {
-    M.recentColors = [hex, ...M.recentColors.filter(c => c !== hex)].slice(0, 12);
+    M.recentColors = [hex, ...M.recentColors.filter(c => c !== hex)].slice(0, M.colorCap());
     try { localStorage.setItem('marsama:recent', JSON.stringify(M.recentColors)); } catch (e) {}
     const box = document.getElementById('recent-colors');
     if (!box) return;
@@ -1375,7 +1377,7 @@ window.M = (function () {
       if (Array.isArray(cp) && cp.length) M.PALETTES['مخصصة'] = cp;
       const rc = JSON.parse(localStorage.getItem('marsama:recent') || 'null');
       if (Array.isArray(rc) && rc.length) {
-        M.recentColors = rc.slice(0, 12);
+        M.recentColors = rc.slice(0, M.colorCap());
         const box = document.getElementById('recent-colors');
         if (box) {
           box.innerHTML = '';
