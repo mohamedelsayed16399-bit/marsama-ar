@@ -378,6 +378,9 @@
       if (xBtn) xBtn.onclick = ev => { ev.stopPropagation(); closeDrawer(); };
       tabs.querySelectorAll('.st[data-tab]').forEach(btn => {
         btn.onclick = () => {
+          // جولة 147: لما الدرج يتفتح من لمسة طويلة على شريط البالِت، رفع الصباع بيعمل كليك
+          // وهمي على التبويب اللي بقى تحت الصباع — بنتجاهله في أول ٧٠٠ مللي
+          if (Date.now() - (window.__qcHold || 0) < 700) return;
           panel.dataset.tab = btn.dataset.tab;
           tabs.querySelectorAll('.st').forEach(b => b.classList.toggle('on', b === btn));
           if (M.buzz) M.buzz(8);
