@@ -63,22 +63,29 @@
     return fname;
   }
   M.download = download;
+  try { document.fonts.load('700 16px Cairo'); document.fonts.load('400 12px Cairo'); } catch (e) {}
 
   // جولة 157: شريط صغير في آخر الصورة المصدَّرة — إعلان مجاني في كل صورة اللاعب بينشرها
   function addWatermark(c) {
     const ctx = c.getContext('2d');
     const h = Math.max(26, Math.round(c.height * 0.125));
-    const g = ctx.createLinearGradient(0, c.height - h * 1.6, 0, c.height);
-    g.addColorStop(0, 'rgba(8,8,14,0)'); g.addColorStop(1, 'rgba(8,8,14,.8)');
-    ctx.fillStyle = g; ctx.fillRect(0, c.height - h * 1.6, c.width, h * 1.6);
-    const fam = ' system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(255,255,255,.94)';
-    ctx.font = '700 ' + Math.max(11, Math.round(h * 0.38)) + 'px' + fam;
-    ctx.fillText('رُسمت بـ مرسمة', c.width / 2, c.height - h * 0.60);
-    ctx.fillStyle = 'rgba(255,255,255,.72)';
-    ctx.font = '400 ' + Math.max(8, Math.round(h * 0.26)) + 'px' + fam;
-    ctx.fillText('mohamedelsayed16399-bit.github.io/marsama-ar', c.width / 2, c.height - h * 0.23);
+    // جولة 157ب: شريط غامق صريح (مش تدرّج) عشان النص يبان على أي خلفية فاتحة
+    ctx.fillStyle = 'rgba(10,10,16,.90)';
+    ctx.fillRect(0, c.height - h, c.width, h);
+    // النص بيترسم ٣× وبعدين يتصغّر — الحروف العربية تطلع موصولة ونضيفة
+    const S = 3, t = document.createElement('canvas');
+    t.width = c.width * S; t.height = h * S;
+    const g = t.getContext('2d');
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const f1 = Math.max(11, Math.round(h * 0.40)), f2 = Math.max(8, Math.round(h * 0.27));
+    g.fillStyle = '#ffffff';
+    g.font = '700 ' + (f1 * S) + 'px Cairo, system-ui, sans-serif';
+    g.fillText('رُسمت بـ مرسمة', t.width / 2, h * S * 0.36);
+    g.fillStyle = 'rgba(255,255,255,.80)';
+    g.font = '400 ' + (f2 * S) + 'px Cairo, system-ui, sans-serif';
+    g.fillText('mohamedelsayed16399-bit.github.io/marsama-ar', t.width / 2, h * S * 0.72);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(t, 0, c.height - h, c.width, h);
   }
 
   function flatCanvas(fi, scale, transparent, bgColor, wm) {
