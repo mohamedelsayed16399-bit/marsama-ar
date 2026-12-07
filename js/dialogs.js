@@ -64,7 +64,24 @@
   }
   M.download = download;
 
-  function flatCanvas(fi, scale, transparent, bgColor) {
+  // جولة 157: شريط صغير في آخر الصورة المصدَّرة — إعلان مجاني في كل صورة اللاعب بينشرها
+  function addWatermark(c) {
+    const ctx = c.getContext('2d');
+    const h = Math.max(26, Math.round(c.height * 0.125));
+    const g = ctx.createLinearGradient(0, c.height - h * 1.6, 0, c.height);
+    g.addColorStop(0, 'rgba(8,8,14,0)'); g.addColorStop(1, 'rgba(8,8,14,.8)');
+    ctx.fillStyle = g; ctx.fillRect(0, c.height - h * 1.6, c.width, h * 1.6);
+    const fam = ' system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(255,255,255,.94)';
+    ctx.font = '700 ' + Math.max(11, Math.round(h * 0.38)) + 'px' + fam;
+    ctx.fillText('رُسمت بـ مرسمة', c.width / 2, c.height - h * 0.60);
+    ctx.fillStyle = 'rgba(255,255,255,.72)';
+    ctx.font = '400 ' + Math.max(8, Math.round(h * 0.26)) + 'px' + fam;
+    ctx.fillText('mohamedelsayed16399-bit.github.io/marsama-ar', c.width / 2, c.height - h * 0.23);
+  }
+
+  function flatCanvas(fi, scale, transparent, bgColor, wm) {
     const s = M.state;
     const c = document.createElement('canvas');
     c.width = s.w * scale; c.height = s.h * scale;
@@ -75,6 +92,7 @@
     tmp.width = s.w; tmp.height = s.h;
     M.flatten(tmp.getContext('2d'), fi, true);
     ctx.drawImage(tmp, 0, 0, c.width, c.height);
+    if (wm) { try { if (localStorage.getItem('marsama:wm') !== '0') addWatermark(c); } catch (e) {} }
     return c;
   }
   M.flatCanvas = flatCanvas;
@@ -599,16 +617,20 @@
       badge.textContent = mm ? mm[2] : '';
       if (!mm) badge.classList.add('tpl-badge-empty');
       meta.appendChild(badge);
-      const tap = document.createElement('div');
-      tap.className = 'tpl-tap';
-      tap.append(c, meta);
       const mv = document.createElement('button');
       mv.className = 'tpl-play';
       mv.type = 'button';
       mv.setAttribute('aria-label', 'شوفها بتتحرك');
       mv.title = 'شوفها بتتحرك';
       mv.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg>';
-      card.append(tap, mv);
+      // جولة 157: الـ▶ بقى في ركن الصورة تحت — مش فوق راس الشخصية
+      const img = document.createElement('div');
+      img.className = 'tpl-img';
+      img.append(c, mv);
+      const tap = document.createElement('div');
+      tap.className = 'tpl-tap';
+      tap.append(img, meta);
+      card.append(tap);
       if ((t.frames || 1) > 1) animatedCards.push({ c, t });
       tap.onclick = () => loadT(t, false);
       mv.onclick = ev => { ev.stopPropagation(); loadT(t, true); };
@@ -1265,6 +1287,7 @@
         <svg class="ic ea-caret" aria-hidden="true"><use href="#i-chev"></use></svg>
       </button>
       <div class="ex-adv-body" id="ex-adv-body" hidden>
+        <label class="chk" title="شريط صغير في آخر الصورة باسم الموقع — تقدر تشيله"><input type="checkbox" id="ex-wm"><span class="tg" aria-hidden="true"></span><span class="ac-lbl">ضيف اسم الموقع على الصورة</span></label>
         <div class="mrow"><label>مقياس التكبير للصور</label>
           <select id="ex-scale" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
             <option value="1">${M.ltr('1×')} (الحجم الأصلي)</option>
@@ -1389,7 +1412,7 @@
       const rebuild = () => {
         const bgOn = $('ex-bg') && $('ex-bg').checked;
         const bgCol = (($('ex-bg-color') || {}).value) || '#ffffff';
-        cache = s.frames.map((_, idx) => flatCanvas(idx, sc, !bgOn, bgCol));
+        cache = s.frames.map((_, idx) => flatCanvas(idx, sc, !bgOn, bgCol, true));
       };
       rebuild();
       window.__exPrevRebuild = rebuild;
@@ -1425,6 +1448,11 @@
     bgRow.after(qRow);
     // جولة 139: «إعدادات أكتر» — مطوية افتراضيًا، والملخّص بيقول الاختيار الحالي من غير ما تفتحها
     (function exAdv() {
+      const wmEl = $('ex-wm');
+      if (wmEl) {
+        try { wmEl.checked = localStorage.getItem('marsama:wm') !== '0'; } catch (e) { wmEl.checked = true; }
+        wmEl.onchange = ev => { try { localStorage.setItem('marsama:wm', ev.target.checked ? '1' : '0'); } catch (e) {} M.toast(ev.target.checked ? 'الشريط هيتضاف على الصور' : 'الصور هتطلع من غير شريط'); };
+      }
       const btn = $('ex-adv'), body = $('ex-adv-body'), sum = $('ex-adv-sum');
       const syncSum = () => {
         if (!sum) return;
@@ -1438,6 +1466,8 @@
         const open = body.hidden;
         body.hidden = !open;
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        const md = document.getElementById('modal');
+        if (md) md.classList.toggle('adv-open', open);
       };
       ['ex-scale', 'ex-bg', 'ex-quality'].forEach(id => {
         const el = $(id);
@@ -1490,7 +1520,7 @@
     $('ex-bg').onchange = syncPrev;
     $('ex-bg-color').oninput = syncPrev;
     const pngExport = () => {
-      flatCanvas(M.state.activeFrame, scale(), true).toBlob(b => {
+      flatCanvas(M.state.activeFrame, scale(), true, null, true).toBlob(b => {
         download(b, M.state.name + '.png');
         M.toast('نزّلت الصورة');
       });
@@ -1499,7 +1529,7 @@
     const shareImg = () => {
       try { localStorage.setItem('marsama:hintShare', '1'); } catch (e) {}
       const sc = scale();
-      flatCanvas(M.state.activeFrame, sc, true).toBlob(async b => {
+      flatCanvas(M.state.activeFrame, sc, true, null, true).toBlob(async b => {
         if (!b) { M.toast('مش قادر أجهّز الصورة'); return; }
         const name = (M.state.name || 'marsama') + '.png';
         let file = null;
@@ -1525,7 +1555,7 @@
       const ctx = c.getContext('2d');
       ctx.imageSmoothingEnabled = false;
       s.frames.forEach((f, i) => {
-        const fc = flatCanvas(i, sc, true);
+        const fc = flatCanvas(i, sc, true, null, true);
         ctx.drawImage(fc, i * s.w * sc, 0);
       });
       c.toBlob(b => { download(b, M.state.name + '-spritesheet.png'); M.toast('نزّلت ورقة السبرايتات'); });
@@ -1536,7 +1566,7 @@
       closeModal();
       M.toast('جارٍ تنزيل ' + M.ltr(String(s.frames.length)) + ' صورة متتالية…');
       for (let i = 0; i < s.frames.length; i++) {
-        const b = await new Promise(res => flatCanvas(i, sc, true).toBlob(res));
+        const b = await new Promise(res => flatCanvas(i, sc, true, null, true).toBlob(res));
         download(b, M.state.name + '-frame-' + String(i + 1).padStart(2, '0') + '.png');
         await new Promise(r => setTimeout(r, 350)); // مسافة عشان المتصفح يقبل التنزيلات المتتالية
       }
@@ -1554,7 +1584,7 @@
       const bgOn = document.getElementById('ex-bg') && document.getElementById('ex-bg').checked;
       const bgCol = (document.getElementById('ex-bg-color') || {}).value || '#ffffff';
       s.frames.forEach((f, i) => {
-        gif.addFrame(flatCanvas(i, sc, !bgOn, bgCol), { delay: Math.round(1000 / M.fps * (f.delay || 1)), copy: true });
+        gif.addFrame(flatCanvas(i, sc, !bgOn, bgCol, true), { delay: Math.round(1000 / M.fps * (f.delay || 1)), copy: true });
       });
       gif.on('progress', p => {
         const pct = Math.round(p * 100) + '%';
@@ -1584,7 +1614,7 @@
         transparent: bgOn ? null : 0x000000,
       });
       s.frames.forEach((f, i) => {
-        gif.addFrame(flatCanvas(i, sc, !bgOn, bgCol), { delay: Math.round(1000 / M.fps * (f.delay || 1)), copy: true });
+        gif.addFrame(flatCanvas(i, sc, !bgOn, bgCol, true), { delay: Math.round(1000 / M.fps * (f.delay || 1)), copy: true });
       });
       gif.on('progress', p => {
         const pct = Math.round(p * 100) + '%';
