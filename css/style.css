@@ -1279,6 +1279,13 @@ body.frames-collapsed.fc-room #quick-colors { display: flex; }
   background: var(--bg2); border-top: 1px solid var(--line);
   box-shadow: 0 -8px 20px rgba(0,0,0,.45);
 }
+/* جولة 114: شريط تقدّم الترميز كان تحت آخر عنصر في المودال (بره الشاشة) — بقى تحت العنوان وثابت */
+#ex-progress {
+  position: sticky; top: 46px; z-index: 6;
+  margin: 0 0 10px; padding: 8px 10px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--line);
+}
+#ex-progress p { margin: 0 0 6px; }
 .ex-foot .mbtn { flex: 1 1 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; padding: 8px 6px; }
 .ex-foot .mbtn .ic { width: 16px; height: 16px; }
 @media (max-width: 380px) {

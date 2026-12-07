@@ -34,12 +34,18 @@
   }
   M.safeName = safeName;
   // جولة 103: ملف الـ GIF كان بيطلع من غير البايت الأخير (0x3B) — بعض المشغلات (واتساب مثلًا) بترفضه
+  // جولة 114: gif.js بيرجّع آخر صفحة مليانة أصفار بعد نهاية الـGIF (وكانت بتتضاف بعدها 0x3B كمان)،
+  // فالملف كان بيطلع أكبر بـ٣٣٪ وفيه بيانات ميتة بعد النهاية. هنا بنقصّ الأصفار ونتأكد إن الخاتمة 0x3B بس.
   async function gifComplete(blob) {
     try {
       const buf = new Uint8Array(await blob.arrayBuffer());
-      if (buf.length && buf[buf.length - 1] === 0x3b) return blob;
-      const out = new Uint8Array(buf.length + 1);
-      out.set(buf); out[buf.length] = 0x3b;
+      let end = buf.length;
+      while (end > 0 && buf[end - 1] === 0x00) end--;
+      if (end > 0 && buf[end - 1] === 0x3b) {
+        return end === buf.length ? blob : new Blob([buf.subarray(0, end)], { type: 'image/gif' });
+      }
+      const out = new Uint8Array(end + 1);
+      out.set(buf.subarray(0, end)); out[end] = 0x3b;
       return new Blob([out], { type: 'image/gif' });
     } catch (e) { return blob; }
   }
@@ -1202,6 +1208,10 @@
   function exportDialog() {
     openModal(`
       <div class="ex-head"><h2><svg class="ic" aria-hidden="true"><use href="#i-export"></use></svg> تصدير</h2></div>
+      <div class="progress-wrap hidden" id="ex-progress">
+        <p style="font-size:13px;color:var(--muted)">جارٍ صنع الـ GIF… <span id="ex-pct">0%</span></p>
+        <div class="progress-bar"><div id="ex-bar"></div></div>
+      </div>
       <div class="ex-prev-wrap">
         <canvas id="ex-prev" width="112" height="112" aria-label="معاينة الحركة"></canvas>
         <div class="ex-prev-meta">
@@ -1228,10 +1238,6 @@
         <button class="export-item" id="ex-sticker"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-sticker"></use></svg></span><span class="et"><b>ستيكر واتساب</b><span>الفريم الحالي بحجم 512×512 بخلفية شفافة — جاهز لتطبيقات الستيكرز</span></span></button>
         <button class="export-item" id="ex-copy"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg></span><span class="et"><b>نسخ PNG للحافظة</b><span>الصقها في أي شات أو برنامج على طول — بالمقياس المختار</span></span></button>
         <button class="export-item" id="ex-json"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-box"></use></svg></span><span class="et"><b>ملف مشروع</b><span>احتفظ بكل الطبقات والفريمات وارجع له لاحقًا</span></span></button>
-      </div>
-      <div class="progress-wrap hidden" id="ex-progress">
-        <p style="font-size:13px;color:var(--muted)">جارٍ صنع الـ GIF… <span id="ex-pct">0%</span></p>
-        <div class="progress-bar"><div id="ex-bar"></div></div>
       </div>
       <div class="mbtns"><button class="mbtn" id="ex-close">إغلاق</button></div>
       <div class="ex-foot">
@@ -1339,10 +1345,11 @@
       try {
         const gif = new GIF({ workers: 2, quality: 10, width: s.w * sc, height: s.h * sc, workerScript: 'js/gif.worker.js', transparent: bgOn ? null : 0x000000 });
         s.frames.forEach((f, i) => gif.addFrame(flatCanvas(i, sc, !bgOn, bgCol), { delay: Math.round(1000 / M.fps * (f.delay || 1)), copy: true }));
-        gif.on('finished', b => {
-          sizeCache[k] = b.size;
+        gif.on('finished', async b => {
+          const out = await gifComplete(b);
+          sizeCache[k] = out.size;
           if (my !== sizeToken) return;
-          sizeEl.textContent = 'الحجم ' + fmtSize(b.size) + (b.size > 921600 ? ' · كبير للإرسال' : '');
+          sizeEl.textContent = 'الحجم ' + fmtSize(out.size) + (out.size > 921600 ? ' · كبير للإرسال' : '');
         });
         gif.render();
       } catch (e) { sizeEl.textContent = ''; }
@@ -1426,9 +1433,10 @@
         $('ex-bar').style.width = pct;
       });
       gif.on('finished', async b => {
-        download(await gifComplete(b), M.state.name + '.gif');
+        const out = await gifComplete(b);
+        download(out, M.state.name + '.gif');
         document.getElementById('ex-progress').classList.add('hidden');
-        M.toast('نزّلت الحركة (' + window.__fmtSize(b.size) + ')');
+        M.toast('نزّلت الحركة (' + window.__fmtSize(out.size) + ')');
       });
       gif.render();
     };
@@ -1456,8 +1464,9 @@
       gif.on('finished', async b => {
         document.getElementById('ex-progress').classList.add('hidden');
         const name = (s.name || 'مرسمة') + '.gif';
+        const outBlob = await gifComplete(b);
         try {
-          const file = new File([await gifComplete(b)], name, { type: 'image/gif' });
+          const file = new File([outBlob], name, { type: 'image/gif' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file], title: s.name || 'مرسومة' });
             M.toast('اتفتحت قائمة المشاركة');
@@ -1466,8 +1475,8 @@
         } catch (e) {
           if (e && e.name === 'AbortError') return;
         }
-        download(b, name);
-        M.toast('جهازك مش بيدعم المشاركة المباشرة — نزّلنا الحركة (' + window.__fmtSize(b.size) + ')');
+        download(outBlob, name);
+        M.toast('جهازك مش بيدعم المشاركة المباشرة — نزّلنا الحركة (' + window.__fmtSize(outBlob.size) + ')');
       });
       gif.render();
     };
