@@ -733,9 +733,12 @@
     };
     const fcol = $('frames-collapse');
     if (fcol) fcol.onclick = () => M.setFramesCollapsed(!$('frames-bar').classList.contains('collapsed'));
-    let fcsaved = '0';
-    try { fcsaved = localStorage.getItem(FC_KEY) || '0'; } catch (e) {}
-    M.setFramesCollapsed(fcsaved === '1', true);
+    // جولة 136: على الموبايل لوحة الفريمات بتبدأ مطوية — الكانفس ياخد المساحة.
+    // أي اختيار صريح من المستخدم بيتحفظ وبيغلب الافتراضي ده.
+    let fcsaved = null;
+    try { fcsaved = localStorage.getItem(FC_KEY); } catch (e) {}
+    const startCollapsed = fcsaved === null ? window.innerWidth <= 430 : fcsaved === '1';
+    M.setFramesCollapsed(startCollapsed, true);
     $('frame-right').onclick = () => moveFrame(1);
     $('frame-left').onclick = () => moveFrame(-1);
     function moveFrame(dir) {

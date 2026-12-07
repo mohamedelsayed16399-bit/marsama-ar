@@ -1471,3 +1471,14 @@ body { overflow-x: clip; overscroll-behavior-x: none; }
   #btn-more { display: none !important; }
   #top-more-menu[hidden] { display: contents !important; }
 }
+
+
+/* ===== جولة 136: شيت «المزيد» شبكة عمودين مضغوطة — التسعة يدخلوا من غير سكرول ===== */
+.tm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.tm-grid .export-item.tm-item {
+  min-height: 46px; padding: 4px 10px; gap: 8px;
+}
+.tm-grid + .mbtns { margin-top: 10px; }
+.tm-grid + .mbtns .mbtn { min-height: 44px; }
+.tm-grid .tm-item .ei .ic { width: 18px; height: 18px; }
+.tm-grid .tm-item .et b { font-size: 12px; }

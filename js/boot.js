@@ -26,31 +26,31 @@
   }
 
   function starterArt() {
-    // لوحة ترحيبية صغيرة تعلّم الأدوات
-    M.newProject(48, 32, 'أول رسمة');
+    // لوحة ترحيبية صغيرة تعلّم الأدوات — مربع ٣٢×٣٢ (مقاس رسم طبيعي مش شريط أفقي)
+    M.newProject(32, 32, 'أول رسمة');
     const ctx = M.layer().canvas.getContext('2d');
     // سماء متدرجة
     const sky = ['#1a1c2c', '#29366f', '#3b5dc9'];
     for (let y = 0; y < 20; y++) {
       ctx.fillStyle = sky[Math.min(2, Math.floor(y / 7))];
-      ctx.fillRect(0, y, 48, 1);
+      ctx.fillRect(0, y, 32, 1);
     }
-    ctx.fillStyle = '#fee761'; ctx.fillRect(36, 4, 5, 5); // شمس
-    ctx.fillStyle = '#fff'; ctx.fillRect(37, 5, 2, 2);
+    ctx.fillStyle = '#fee761'; ctx.fillRect(23, 4, 5, 5); // شمس
+    ctx.fillStyle = '#fff'; ctx.fillRect(24, 5, 2, 2);
     // أرض
-    ctx.fillStyle = '#3e8948'; ctx.fillRect(0, 20, 48, 12);
+    ctx.fillStyle = '#3e8948'; ctx.fillRect(0, 20, 32, 12);
     ctx.fillStyle = '#63c74d';
-    for (let x = 0; x < 48; x += 5) ctx.fillRect(x, 20, 2, 1);
+    for (let x = 0; x < 32; x += 5) ctx.fillRect(x, 20, 2, 1);
     // شجرة
-    ctx.fillStyle = '#7a5c3e'; ctx.fillRect(9, 16, 3, 5);
-    ctx.fillStyle = '#265c42'; ctx.fillRect(6, 8, 9, 8);
-    ctx.fillStyle = '#3e8948'; ctx.fillRect(8, 9, 3, 3);
+    ctx.fillStyle = '#7a5c3e'; ctx.fillRect(6, 16, 3, 5);
+    ctx.fillStyle = '#265c42'; ctx.fillRect(3, 8, 9, 8);
+    ctx.fillStyle = '#3e8948'; ctx.fillRect(5, 9, 3, 3);
     // قطة بسيطة
     ctx.fillStyle = '#f4f4f4';
-    ctx.fillRect(26, 22, 7, 4); ctx.fillRect(31, 20, 4, 4);
-    ctx.fillRect(31, 19, 1, 1); ctx.fillRect(34, 19, 1, 1); // ودن
-    ctx.fillStyle = '#000'; ctx.fillRect(32, 21, 1, 1); ctx.fillRect(34, 21, 1, 1);
-    ctx.fillStyle = '#f4f4f4'; ctx.fillRect(25, 21, 1, 4); // ذيل
+    ctx.fillRect(17, 22, 6, 4); ctx.fillRect(21, 20, 4, 4);
+    ctx.fillRect(21, 19, 1, 1); ctx.fillRect(24, 19, 1, 1); // ودن
+    ctx.fillStyle = '#000'; ctx.fillRect(22, 21, 1, 1); ctx.fillRect(24, 21, 1, 1);
+    ctx.fillStyle = '#f4f4f4'; ctx.fillRect(16, 21, 1, 4); // ذيل
     M.renderAll();
   }
 
@@ -182,7 +182,7 @@
           '<span class="ei"><svg class="ic" aria-hidden="true"><use href="' + href + '"></use></svg></span>' +
           '<span class="et"><b>' + label + '</b></span></button>';
       }).join('');
-      M.openModal('<h2>المزيد</h2><div class="export-list">' + rows + '</div>' +
+      M.openModal('<h2>المزيد</h2><div class="export-list tm-grid">' + rows + '</div>' +
         '<div class="mbtns"><button class="mbtn" id="tm-close">إغلاق</button></div>');
       document.querySelectorAll('#modal .tm-item').forEach(el => {
         el.onclick = () => {
