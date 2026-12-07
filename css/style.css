@@ -1604,3 +1604,6 @@ body.drawer-big #coach { display: none; }
   #modal.ex-sheet .ex-scroll { padding-bottom: 6px; }
   #modal.ex-sheet .ex-adv { min-height: 40px; }
 }
+/* جولة 153: شاشة «ابدأ بحاجة» — القالب المختار عليه إطار واضح */
+.tpl-card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(124,92,255,.5); }
+.tpl-acts { margin-bottom: 6px; }
