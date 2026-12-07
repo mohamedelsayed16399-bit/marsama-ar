@@ -1607,3 +1607,5 @@ body.drawer-big #coach { display: none; }
 /* جولة 153: شاشة «ابدأ بحاجة» — القالب المختار عليه إطار واضح */
 .tpl-card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(124,92,255,.5); }
 .tpl-acts { margin-bottom: 6px; }
+/* جولة 153ب: الزراير اللي لسه مش مفعّلة تبان باهتة، و«كانفس فاضي» جنبهم فوق القوالب */
+.tpl-acts #tpl-go:disabled, .tpl-acts #tpl-move:disabled { opacity: .42; }
