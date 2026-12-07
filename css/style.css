@@ -1301,13 +1301,18 @@ input, select { font-family: inherit; }
 }
 
 /* جولة 112: شريط ألوان سريع تحت الكانفس في الوضع المطوي فقط — طبقة فوقية مش بتحرك الكانفس */
+/* جولة 147: البالِت بقى صف محجوز تحت الكانفس بدل ما يكون عائم فوقه.
+   الكانفس نفسه مش بيتصغّر: مقاسه محدود بعرض الشاشة مش بالطول. */
 #quick-colors {
-  display: none; position: absolute; left: 8px; right: 8px; bottom: 8px;
-  gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 2px; z-index: 5;
-  scrollbar-width: none;
+  display: flex; flex: 0 0 auto; gap: 8px;
+  overflow-x: auto; overflow-y: hidden; padding: 8px 12px;
+  background: var(--bg2); border-top: 1px solid var(--line);
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
 }
 #quick-colors::-webkit-scrollbar { display: none; }
-body.frames-collapsed.fc-room #quick-colors { display: flex; }
+#quick-colors[hidden] { display: none; }
+#quick-colors .qc-sw.on { outline: 2px solid #fff; outline-offset: 1px; }
+#quick-colors .qc-sw.hold { transform: scale(.9); }
 #quick-colors .qc-sw {
   flex: 0 0 auto; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
   border-radius: 10px; border: 1px solid rgba(255,255,255,.28); cursor: pointer;
