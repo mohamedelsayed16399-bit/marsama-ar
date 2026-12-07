@@ -550,27 +550,29 @@ window.M = (function () {
   };
 
   // تدرّج حقيقي: مسافة كل بكسل عن الحافة (chamfer 3-4) → تغميق ناعم بيختفي عند العمق
+  // جولة 95: الظل بقى طبقة منفصلة اسمها «ظل» فوق الرسم — تقدر تخفيها أو تمسحها،
+  // وإعادة الظل بتحسب الطبقة من الرسم نفسه (مش فوق نفسها)، فتغيير العمق مش محتاج تراجع
+  M.SHADE_LAYER_NAME = 'ظل';
+  const isShadeLayer = (l) => !!(l && (l.isShade || l.name === M.SHADE_LAYER_NAME));
+  const shadeLayerOf = (f) => f.layers.find(isShadeLayer) || null;
+  const artComposite = (f) => {   // الرسم كله مجمّع، من غير طبقة الظل
+    const st = M.state, c = document.createElement('canvas');
+    c.width = st.w; c.height = st.h;
+    const cx = c.getContext('2d');
+    f.layers.forEach(l => { if (!l.visible || isShadeLayer(l)) return; cx.drawImage(l.canvas, 0, 0); });
+    return cx.getImageData(0, 0, st.w, st.h);
+  };
+
   M.autoShade = function () {
-    const s = M.state, lay = M.layer();
-    if (!lay) return;
-    if (lay.locked) { M.toast('الطبقة مقفولة — افتحها الأول'); return; }
+    const s = M.state, lay = M.layer(), f = M.frame();
+    if (!lay || !f) return;
+    if (lay.locked) { if (!M._shadeSilent) M.toast('الطبقة مقفولة — افتحها الأول'); return; }
     const cfg = Object.assign({ level: 'medium', outer: true, inner: true }, M.shadeSettings || {});
     const lvl = M.shadeLevel();
     const W = s.w, H = s.h, N = W * H;
-    const ctx = lay.canvas.getContext('2d');
-    const before = ctx.getImageData(0, 0, W, H);
-    // لو الكانفس لسه زي آخر نتيجة ظل، ابدأ من الأصل — عشان دوس «ظل» تاني أو تغيير العمق ما يغمّقش فوق بعضه
-    M._shadeCache = M._shadeCache || new Map();
-    const ck = s.activeFrame + ':' + s.activeLayer;
-    const cached = M._shadeCache.get(ck);
-    let baseData = before.data;
-    if (cached && cached.out && cached.out.length === before.data.length) {
-      let same = true;
-      for (let i = 0; i < before.data.length; i++) { if (before.data[i] !== cached.out[i]) { same = false; break; } }
-      if (same) baseData = cached.base;
-    }
-    const d = baseData;
-    const out = new Uint8ClampedArray(d);
+    const before = artComposite(f);
+    const d = before.data;
+    const out = new Uint8ClampedArray(N * 4);   // شفاف إلا عند بكسلات الظل
     const op = new Uint8Array(N);
     for (let i = 0; i < N; i++) op[i] = d[i * 4 + 3] >= 20 ? 1 : 0;
     const differ = (a, b) => Math.abs(d[a * 4] - d[b * 4]) + Math.abs(d[a * 4 + 1] - d[b * 4 + 1]) + Math.abs(d[a * 4 + 2] - d[b * 4 + 2]) > 60;
@@ -690,17 +692,24 @@ window.M = (function () {
       out[i * 4] = Math.round(d[i * 4] * DR);
       out[i * 4 + 1] = Math.round(d[i * 4 + 1] * DG);
       out[i * 4 + 2] = Math.round(d[i * 4 + 2] * DB);
+      out[i * 4 + 3] = 255;
       n++;
     }
-    if (!n) { if (!M._shadeSilent) M.toast('مفيش شكل في الطبقة دي ياخد ظل — الأشكال أقل من ٣ بكسل مابتتظلّلش'); return; }
-    ctx.putImageData(new ImageData(out, W, H), 0, 0);
-    M._shadeCache.set(ck, { base: new Uint8ClampedArray(d), out: new Uint8ClampedArray(out) });
-    if (M._shadeSilent) { M._shadeTotal = (M._shadeTotal || 0) + n; return; }
-    M.pushUndo({ label: 'ظل تلقائي', type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+    if (!M._shadeSilent) M.pushUndo({ label: 'ظل تلقائي', type: 'project', data: M.serialize() });
+    let sl = shadeLayerOf(f);
+    if (!sl && n) { sl = M.makeLayer(M.SHADE_LAYER_NAME, W, H); sl.isShade = true; f.layers.push(sl); }
+    if (sl) {
+      const sctx = sl.canvas.getContext('2d');
+      sctx.clearRect(0, 0, W, H);
+      if (n) sctx.putImageData(new ImageData(out, W, H), 0, 0);
+    }
+    if (!n) { if (!M._shadeSilent) { M.renderAll(); M.toast('مفيش شكل ياخد ظل — الأشكال أقل من ٣ بكسل مابتتظلّلش'); } return; }
+    M._shadeTotal = (M._shadeTotal || 0) + n;
+    if (M._shadeSilent) return;
     M.renderAll();
     if (M.renderUsedColors) M.renderUsedColors();
     M.autosave();
-    M.toast('اتظلّل ' + n + ' بكسل (' + lvl.label + ') — Ctrl+Z يرجّعهم');
+    M.toast('اتظلّل ' + n + ' بكسل (' + lvl.label + ') على طبقة «ظل» — تقدر تخفيها أو تمسحها');
   };
 
   // جولة 94: ظل بضغطة واحدة على كل الفريمات والطبقات (للأنيميشن) — تراجع واحد يرجّع الكل
@@ -714,12 +723,9 @@ window.M = (function () {
     try {
       s.frames.forEach((f, fi) => {
         s.activeFrame = fi;
+        s.activeLayer = 0;
         const mark = M._shadeTotal;
-        f.layers.forEach((L, li) => {
-          if (L.locked) return;
-          s.activeLayer = li;
-          try { M.autoShade(); } catch (e) {}
-        });
+        try { M.autoShade(); } catch (e) {}
         if (M._shadeTotal > mark) framesTouched++;
       });
     } finally {
@@ -737,7 +743,7 @@ window.M = (function () {
     M.renderAll();
     if (M.renderUsedColors) M.renderUsedColors();
     M.autosave();
-    M.toast('اتظلّل ' + n + ' بكسل في ' + framesTouched + ' فريم (' + M.shadeLevel().label + ') — Ctrl+Z يرجّع الكل');
+    M.toast('اتظلّل ' + n + ' بكسل في ' + framesTouched + ' فريم على طبقات «ظل» (' + M.shadeLevel().label + ') — Ctrl+Z يرجّع الكل');
   };
 
   // جولة 88: تصدير/استيراد اللوحة المخصصة كملف
