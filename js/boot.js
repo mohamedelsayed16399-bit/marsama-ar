@@ -14,6 +14,50 @@
     } catch (e) { return false; }
   }
 
+  function escHTML(x) {
+    return String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // جولة 158: لينك تحدي — ?ch=الكلمة&n=الاسم
+  function challengeFromURL() {
+    let q;
+    try { q = new URLSearchParams(location.search); } catch (e) { return false; }
+    const w = (q.get('ch') || '').trim().slice(0, 24);
+    if (!w) return false;
+    const n = (q.get('n') || '').trim().slice(0, 16);
+    // شغل صاحب الجهاز ما يتمسحش عشان فتح لينك تحدي
+    try {
+      const raw = localStorage.getItem('marsama:autosave');
+      if (raw) {
+        let nm = '';
+        try { nm = String((JSON.parse(raw) || {}).name || ''); } catch (e) {}
+        if (nm.indexOf('تحدي:') !== 0) localStorage.setItem('marsama:autosave:bak', raw);
+      }
+    } catch (e) {}
+    M.newProject(32, 32, 'تحدي: ' + w);
+    M.renderAll();
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    setTimeout(() => showChallengeBanner(w, n), 80);
+    return true;
+  }
+
+  function showChallengeBanner(word, name) {
+    const stage = document.getElementById('stage');
+    if (!stage || document.getElementById('ch-banner')) return;
+    const el = document.createElement('div');
+    el.id = 'ch-banner';
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="ch-txt"><b>' + escHTML(name || 'صاحبك') + '</b> بيتحداك ترسم: <b>' + escHTML(word) + '</b></span>' +
+      '<button type="button" class="ch-btn" id="ch-send">ابعت ردك</button>' +
+      '<button type="button" class="ch-x" id="ch-x" aria-label="اقفل التحدي" title="اقفل التحدي"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg></button>';
+    stage.insertBefore(el, stage.firstChild);
+    const x = document.getElementById('ch-x');
+    if (x) x.onclick = () => { el.remove(); if (M.fitZoom) M.fitZoom(); };
+    const sb = document.getElementById('ch-send');
+    if (sb) sb.onclick = () => { if (M.openExport) M.openExport(); };
+    if (M.fitZoom) setTimeout(() => M.fitZoom(), 60);
+  }
+
   function loadAutosave() {
     try {
       const raw = localStorage.getItem('marsama:autosave');
@@ -486,9 +530,17 @@
     M.initPanels();
     M.initDialogs();
     const shared = loadFromHash();
+    const chal = !shared && challengeFromURL();
     let restored = false;
-    if (!shared) { restored = loadAutosave(); if (!restored) starterArt(); else M.renderAll(); }
-    else M.renderAll();
+    if (!shared && !chal) {
+      // لو آخر حاجة على الجهاز كانت رسمة تحدي، رجّع شغل صاحب الجهاز
+      try {
+        const bak = localStorage.getItem('marsama:autosave:bak');
+        if (bak) { localStorage.setItem('marsama:autosave', bak); localStorage.removeItem('marsama:autosave:bak'); }
+      } catch (e) {}
+      restored = loadAutosave();
+      if (!restored) starterArt(); else M.renderAll();
+    } else M.renderAll();
     let firstRun = false;
     try { firstRun = !localStorage.getItem('marsama:seen'); } catch (e) {}
     if (restored && !firstRun) {
@@ -500,7 +552,7 @@
     if (shared) M.toast('فُتحت رسمة مشاركة — عدّل عليها براحتك');
     shortcuts();
     registerSW();
-    welcome(shared);
+    welcome(shared || chal);
     initColorBtn();
     initSideToggle();
     initDrawerRoom();
