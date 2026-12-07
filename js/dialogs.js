@@ -70,7 +70,8 @@
     const ctx = c.getContext('2d');
     const W = c.width, H = c.height;
     // جولة 158: الشريط بيتقاس بنسبة من الصورة بحد أقصى وأدنى — التصدير الصغير كان الشريط بياكل خمُسه
-    const h = Math.max(10, Math.min(40, Math.round(H * 0.125)));
+    // جولة 158ج: حد أدنى ٢٢ بكسل عشان النص يفضل مقروء على التصدير الصغير، وحد أقصى ٢٨٪ من الصورة
+    const h = Math.min(Math.round(H * 0.28), Math.max(22, Math.min(40, Math.round(H * 0.125))));
     ctx.fillStyle = 'rgba(10,10,16,.90)';
     ctx.fillRect(0, H - h, W, h);
     const S = 3, t = document.createElement('canvas');
