@@ -1016,3 +1016,105 @@ input, select { font-family: inherit; }
 @media (max-width: 760px) and (max-height: 700px) {
   #frames-strip { min-height: 58px; }
 }
+
+/* جولة 108: تثبيت «+» و«−» في أول صف الزووم (ناحية بداية القراءة) والأرقام هي اللي تتزحلق،
+   وترتيب الشريط العلوي بقى شبكة ٥ أعمدة ثابتة فمابيتقلبش بين 320 و360 */
+#stage-footer .fl { display: none; }
+@media (max-width: 760px) {
+  #stage-footer {
+    flex-wrap: nowrap; overflow-x: visible; row-gap: 0; column-gap: 4px; align-items: center;
+  }
+  #stage-footer .fl {
+    display: inline-block; font-size: 10px; font-weight: 800; color: var(--muted);
+    white-space: nowrap; order: -3;
+  }
+  .zoom-controls { display: contents; }
+  #zoom-out { order: -2; }
+  #zoom-label { order: -1; min-width: 26px; text-align: center; }
+  #zoom-in { order: 0; }
+  #brush-quick {
+    order: 1; flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: none; padding-bottom: 0;
+  }
+  #brush-quick::-webkit-scrollbar { display: none; }
+  #zoom-fit { order: 2; flex: 0 0 auto; }
+  #save-note { order: 2; }
+  #opts-toggle { order: 3; flex: 0 0 auto; }
+  .stage-opts { order: 4; }
+
+  .top-actions {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px; width: 100%; flex: 1 1 auto; overflow: visible;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  .top-actions > .tbtn { width: 100%; min-width: 0; padding: 6px 4px; justify-content: center; }
+}
+
+/* جولة 108ب: «ضبط العرض» و«خيارات» بقوا أيقونتين على الموبايل عشان الأرقام تلاقي مساحة تتزحلق فيها */
+@media (max-width: 430px) {
+  #stage-footer #zoom-fit .tl, #stage-footer #opts-toggle > span { display: none; }
+  #stage-footer #zoom-fit, #stage-footer #opts-toggle { min-width: 44px; padding: 6px; }
+  #stage-footer #zoom-fit { gap: 0; }
+}
+
+/* جولة 108ج: الأرقام كانت بتتقلّص لعرض صفر — أساس فليكس صفر عشان تاخد المساحة الباقية فعلًا */
+@media (max-width: 760px) {
+  #stage-footer #brush-quick { flex: 1 1 0px; }
+}
+
+/* جولة 108د: الحل النهائي لصف الزووم — مجموعة الزووم ثابتة (sticky) على بداية الصف،
+   والباقي (أرقام الفرشاة، ضبط العرض، خيارات، الألوان) بيتزحلق تحتها */
+@media (max-width: 760px) {
+  #stage-footer {
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: none; column-gap: 6px; align-items: center;
+  }
+  #stage-footer::-webkit-scrollbar { display: none; }
+  #stage-footer .zoom-controls {
+    display: inline-flex; align-items: center; gap: 4px; order: -1;
+    position: sticky; right: 0; z-index: 3;
+    background: var(--bg2); padding: 0 2px 0 8px; min-height: 44px;
+    box-shadow: -8px 0 10px -6px rgba(0,0,0,.55);
+  }
+  #stage-footer .fl { order: 0; display: inline-block; }
+  #stage-footer #brush-quick { flex: 0 0 auto; overflow: visible; min-width: 0; }
+  #stage-footer #zoom-fit, #stage-footer #opts-toggle, #stage-footer #toggle-side { order: 2; flex: 0 0 auto; }
+  #stage-footer .stage-opts { order: 3; }
+}
+
+/* جولة 108هـ: صف الزووم على الموبايل بقى سطرين واضحين بدل زحلقة:
+   سطر (تكبير − ×2 + ضبط العرض خيارات الألوان) وسطر أرقام الفرشاة — كله ظاهر من غير سحب */
+@media (max-width: 760px) {
+  #stage-footer {
+    flex-wrap: wrap; overflow: visible; row-gap: 4px; column-gap: 6px; align-items: center; justify-content: flex-start;
+  }
+  #stage-footer .zoom-controls {
+    position: static; box-shadow: none; background: transparent; padding: 0; min-height: 0; order: -1;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  #stage-footer #zoom-fit, #stage-footer #opts-toggle, #stage-footer #toggle-side { order: 1; }
+  #stage-footer #brush-quick { order: 5; flex: 0 0 auto; overflow: visible; min-width: 0; }
+}
+
+/* جولة 108و: زر «الألوان والطبقات» أيقونة بس على الموبايل عشان الصف يبقى سطرين بالظبط */
+@media (max-width: 430px) {
+  #stage-footer #toggle-side { min-width: 44px; padding: 6px; gap: 0; }
+  #stage-footer #toggle-side span, #stage-footer #toggle-side .tl { display: none; }
+}
+
+/* جولة 108ز: الرجوع لسطر واحد متزحلق مع تثبيت مجموعة الزووم (كانت أنضف من اللف على ٣ سطور) */
+@media (max-width: 760px) {
+  #stage-footer { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; row-gap: 0; column-gap: 6px; align-items: center; }
+  #stage-footer .zoom-controls {
+    display: inline-flex; align-items: center; gap: 4px; order: -1;
+    position: sticky; right: 0; z-index: 3; background: var(--bg2);
+    padding: 0 2px 0 8px; min-height: 44px; box-shadow: -8px 0 10px -6px rgba(0,0,0,.55);
+  }
+  #stage-footer #brush-quick { order: 0; flex: 0 0 auto; overflow: visible; }
+  #stage-footer #zoom-fit, #stage-footer #opts-toggle, #stage-footer #toggle-side { order: 2; }
+}
+
+/* جولة 108ح: لابل «تكبير» في أول المجموعة (ناحية بداية القراءة) قبل − و×2 و+ */
+@media (max-width: 760px) {
+  #stage-footer .zoom-controls .fl { order: -3; margin-inline-end: 2px; }
+}
