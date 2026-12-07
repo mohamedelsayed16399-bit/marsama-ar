@@ -1464,6 +1464,8 @@ body { overflow-x: clip; overscroll-behavior-x: none; }
 .ex-more.on { display: block; }
 /* جولة 139: الفوتر ٢×٢ على الموبايل (٤ أزرار في صف واحد على ٣٢٠ = ٦٤ بكسل للزرار = نص مبتقراش) */
 .ex-foot .ex-more { grid-column: 1 / -1; }
+/* جولة 142: صف الأزرار اللي فوق كان ٧٢ واللي تحت ٤٦ — الأربعة بقوا ٥٢ بالظبط */
+.ex-foot .mbtn { height: 52px; min-height: 52px; }
 @media (min-width: 431px) { .ex-foot { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* ===== جولة 139: «إعدادات أكتر» — الإعدادات مطوية تحت سطر واحد ===== */
@@ -1513,3 +1515,21 @@ body { overflow-x: clip; overscroll-behavior-x: none; }
 .tm-grid + .mbtns .mbtn { min-height: 44px; }
 .tm-grid .tm-item .ei .ic { width: 18px; height: 18px; }
 .tm-grid .tm-item .et b { font-size: 12px; }
+
+/* ===== جولة 142: رأس الدرج ملزوق فوق المحتوى =====
+   كان بيبان شريط من مربعات الألوان فوق التابات (المحتوى بيرسم فوق المقبض في حشو الدرج).
+   المقبض والتابات بقوا رأس ثابت فوق كل حاجة، واللي بيتزحلق بيعدّي تحتهم. */
+@media (max-width: 430px) {
+  #sidepanel#sidepanel { padding-top: 0; }
+  #sheet-handle {
+    position: sticky; top: 0; z-index: 4; margin: 0 -8px;
+    flex: 0 0 22px; height: 22px; min-height: 22px;
+    background: var(--bg2); border-radius: 14px 14px 0 0;
+  }
+  #side-tabs { top: 22px; margin: 0 -8px 6px; padding: 8px 8px 6px; flex: 0 0 auto; }
+}
+/* جولة 143: الدرج المتمدّد — نص الشاشة تقريبًا، والكانفس بيصغر عشان يفضل كامل فوقه */
+@media (max-width: 430px) {
+  body.drawer-big #sidepanel { max-height: var(--drawer-big-h, 52vh); }
+  #sheet-handle { touch-action: none; }
+}
