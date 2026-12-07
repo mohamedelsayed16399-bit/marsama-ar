@@ -1294,7 +1294,12 @@
       const box = document.querySelector('#modal .ex-scroll') || $('modal');
       // السطر يظهر بس لو فيه محتوى مخفي فعلًا تحت — سطر بيوعد بحاجة مش موجودة أسوأ من مفيش سطر
       const below = () => box ? (box.scrollHeight - box.scrollTop - box.clientHeight) : 0;
-      const sync = () => { if (below() > 24) more.classList.add('on'); else more.classList.remove('on'); };
+      const sync = () => {
+        const b = below();
+        if (b > 24) more.classList.add('on'); else more.classList.remove('on');
+        // جولة 146: عند آخر الشيت مفيش حاجة تحت، فالفيد بيتشال عشان زر «إغلاق» مايبقاش باهت
+        if (box && box.classList) box.classList.toggle('at-end', b <= 24);
+      };
       if (box) box.addEventListener('scroll', sync, { passive: true });
       requestAnimationFrame(sync);
       setTimeout(sync, 120);
