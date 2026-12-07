@@ -618,9 +618,10 @@
   }
   function gallerySaveList(l) { localStorage.setItem('marsama:gallery', JSON.stringify(l)); }
 
-  M.saveToGallery = function () {
-    if (M.buzz) M.buzz(18);
-    if (M.sfx) M.sfx('save');
+  M.saveToGallery = function (opts) {
+    const silent = !!(opts && opts.silent);
+    if (!silent && M.buzz) M.buzz(18);
+    if (!silent && M.sfx) M.sfx('save');
     const list = galleryList();
     const thumb = flatCanvas(M.state.activeFrame, 4, true).toDataURL('image/png');
     const item = {
@@ -634,7 +635,7 @@
     else list.unshift(item);
     while (list.length > 40) list.pop();
     try { gallerySaveList(list); } catch (e) { list.shift(); gallerySaveList(list); }
-    M.toast('حُفظ "' + item.name + '" في المعرض');
+    if (!silent) M.toast('حُفظ "' + item.name + '" في المعرض');
   };
 
   function galleryDialog() {

@@ -164,7 +164,7 @@ input, select { font-family: inherit; }
   transition: opacity .18s ease;
 }
 #coach {
-  position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: 4px; left: 108px; right: 6px; transform: none; justify-content: center;
   z-index: 41; pointer-events: none; display: inline-flex; align-items: center; gap: 6px;
   font-size: 12px; font-weight: 800; white-space: nowrap;
   padding: 4px 12px; border-radius: 999px;
@@ -173,10 +173,20 @@ input, select { font-family: inherit; }
   animation: coachPulse 1.6s ease-in-out infinite;
 }
 #coach.hidden { display: none; }
+/* اسم المشروع: حقل صغير في الشريط الفاضي فوق الكانفس (مش بيغطي أي زرار) */
+#proj-name {
+  position: absolute; top: 3px; left: 6px; z-index: 42;
+  width: 96px; max-width: 34%; height: 24px; min-height: 24px;
+  font: 800 11px/1 'Cairo', system-ui, sans-serif; color: var(--fg, #eee);
+  background: rgba(26, 26, 40, .92); border: 1px solid var(--line);
+  border-radius: 999px; padding: 0 8px; text-align: center;
+  outline: none; -webkit-appearance: none; appearance: none;
+}
+#proj-name:focus { border-color: #7c5cff; color: #fff; }
 /* رسالة قصيرة في الشريط الفاضي فوق الكانفس — مش بتغطي أي زرار ولا الكانفس */
 #coach.tiny { font-size: 11px; padding: 3px 10px; animation: none; }
 #coach .ic { width: 13px; height: 13px; }
-@keyframes coachPulse { 0%,100% { transform: translateX(-50%) translateY(0) } 50% { transform: translateX(-50%) translateY(3px) } }
+@keyframes coachPulse { 0%,100% { transform: translateY(0) } 50% { transform: translateY(3px) } }
 #save-note.sn-show { opacity: 1; }
 #save-note.sn-err { background: #7a1f2b; border-color: #ff6b6b; color: #ffe3e3; }
 #save-note.sn-ok { color: #9fe6b4; }

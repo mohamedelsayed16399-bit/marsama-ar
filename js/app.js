@@ -176,6 +176,7 @@ window.M = (function () {
       activeFrame: 0, activeLayer: 0,
     };
     M.undoStack = []; M.redoStack = [];
+    if (M.syncNameField) M.syncNameField(true);
     M.fitZoom();
     M.renderAll();
   };
@@ -819,7 +820,39 @@ window.M = (function () {
     M.toast('اتضاف ' + added + ' لون للوحة «مخصصة»');
   };
 
+  // ---------- اسم المشروع في الهيدر ----------
+  M.syncNameField = function (force) {
+    const el = document.getElementById('proj-name');
+    if (el && (force || document.activeElement !== el)) el.value = (M.state && M.state.name) || 'بدون عنوان';
+  };
+
+  // أول تعديل على المثال: المثال الأصلي بيفضل في المعرض، والشغل بيبقى نسخة اسمها «مشروعي»
+  M.materializeDemo = function () {
+    try { if (localStorage.getItem('marsama:isDemo') !== '1') return false; } catch (e) { return false; }
+    try { localStorage.removeItem('marsama:isDemo'); } catch (e) {}
+    if (M.state) M.state.name = 'مشروعي';
+    M.syncNameField();
+    try { if (M.autosave) M.autosave(); } catch (e) {}
+    return true;
+  };
+
+  (function bindNameField() {
+    const el = document.getElementById('proj-name');
+    if (!el) return;
+    el.addEventListener('input', () => {
+      if (M.materializeDemo && M.state && M.state.name === 'كرة بتتنطط') M.materializeDemo();
+      if (M.state) M.state.name = el.value.trim() || 'بدون عنوان';
+      M.dirty = true;
+    });
+    el.addEventListener('change', () => { if (M.autosave) M.autosave(); });
+    el.addEventListener('blur', () => {
+      if (!el.value.trim()) { el.value = 'بدون عنوان'; if (M.state) M.state.name = 'بدون عنوان'; }
+      if (M.autosave) M.autosave();
+    });
+  })();
+
   M.pushUndo = function (entry) {
+    if (M.materializeDemo) M.materializeDemo();
     M.undoStack.push(entry);
     if (M.undoStack.length > 60) M.undoStack.shift();
     M.redoStack = [];
@@ -877,6 +910,12 @@ window.M = (function () {
   };
 
   M.deserialize = function (obj) {
+    let pendingImgs = 0;
+    const afterImgs = () => {
+      M.renderArt();
+      if (M.renderFramesStrip) { try { M.renderFramesStrip(); } catch (e) {} }
+      if (M.renderTileView) { try { M.renderTileView(); } catch (e) {} }
+    };
     const s = {
       name: obj.name || 'بدون عنوان', w: obj.w, h: obj.h,
       activeFrame: obj.activeFrame || 0, activeLayer: obj.activeLayer || 0,
@@ -890,7 +929,12 @@ window.M = (function () {
           if (l.data) {
             const img = new Image();
             img.src = l.data; // متزامن للرسم بعد onload
-            img.onload = () => { nl.canvas.getContext('2d').drawImage(img, 0, 0); M.renderArt(); };
+            pendingImgs++;
+            img.onload = () => {
+              nl.canvas.getContext('2d').drawImage(img, 0, 0);
+              // بعد آخر صورة: نعيد رسم اللوحة ومصغرات الفريمات (فتح من المعرض)
+              if (--pendingImgs <= 0) afterImgs();
+            };
           }
           return nl;
         }),
@@ -916,6 +960,7 @@ window.M = (function () {
       const fl = document.getElementById('fps-label'); if (fl) fl.textContent = String(M.fps);
     }
     M.state = s;
+    if (M.syncNameField) M.syncNameField(true);
     M.panX = 0; M.panY = 0;
     M.applyZoom();
   };

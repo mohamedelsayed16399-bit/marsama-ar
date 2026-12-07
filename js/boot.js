@@ -223,6 +223,11 @@
           coachMsg('دورك: دوس على فريم ٣ وغيّر الكورة', 7000);
         } catch (e) {}
       }, 2300);
+      // المثال الأصلي بيتحفظ في المعرض باسمه — أول تعديل بيبقى نسخة اسمها «مشروعي»
+      M.state.name = 'كرة بتتنطط';
+      if (M.syncNameField) M.syncNameField();
+      try { localStorage.setItem('marsama:isDemo', '1'); } catch (e) {}
+      if (M.saveToGallery) { try { M.saveToGallery({ silent: true }); } catch (e) {} }
       if (M.autosave) M.autosave();
     } catch (e) { if (M.toast) M.toast('مش قادر أفتح المثال — جرّب ترسم على طول'); }
   }
