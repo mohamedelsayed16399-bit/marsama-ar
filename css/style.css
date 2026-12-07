@@ -1539,7 +1539,7 @@ body { overflow-x: clip; overscroll-behavior-x: none; }
    الفقاعة بتختفي في الحالة دي بس؛ بتختفي كمان لوحدها بعد ١٢ ثانية وبأول لمسة على الكانفس */
 body.drawer-big #coach { display: none; }
 /* جولة 144: زر «إغلاق» كان بيطلع في آخر الشيت صغير لوحده على الشمال زي عنصر سايب — بقى صف كامل بعرض الشيت */
-.ex-close-row { display: grid; margin-top: 10px; margin-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.ex-close-row { display: grid; margin-top: 10px; margin-bottom: 0; }
 .ex-close-row .mbtn { width: 100%; min-height: 46px; }
 
 /* ===== جولة 145: شيت التصدير — الشريط السفلي برّه منطقة السكرول ===== */
@@ -1547,9 +1547,11 @@ body.drawer-big #coach { display: none; }
    الحل: المودال بقى عمود، المحتوى في صندوق سكرول لوحده، والشريط تحته في التخطيط مش فوقه. */
 #modal.ex-sheet { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
 #modal.ex-sheet .ex-scroll {
-  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px;
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 18px;
   /* آخر ٢٦ بكسل من منطقة السكرول بتخفّ تدريجيًا — الصف اللي على الحرف بيموت مش بيتقصّ نصّه */
   -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 26px), transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 26px), transparent 100%);
 }
 #modal.ex-sheet .ex-foot { position: static; bottom: auto; margin: 0 -20px 0; }
+/* جولة 146: الفيد بيتشال عند آخر الشيت — مفيش محتوى تحت خلاص فمش محتاج يخفّف حاجة */
+#modal.ex-sheet .ex-scroll.at-end { -webkit-mask-image: none; mask-image: none; }
