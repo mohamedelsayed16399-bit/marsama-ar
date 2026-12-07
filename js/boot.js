@@ -167,6 +167,35 @@
   window.M = window.M || {};
   window.M.coachMsg = coachMsg;
 
+  // جولة 135: «...» في الهيدر — الباقي من أزرار الشريط العلوي في شيت واحد
+  function initTopMore() {
+    const btn = document.getElementById('btn-more');
+    const menu = document.getElementById('top-more-menu');
+    if (!btn || !menu) return;
+    btn.onclick = () => {
+      const list = [...menu.querySelectorAll('button')];
+      const rows = list.map((b, i) => {
+        const use = b.querySelector('use');
+        const href = use ? use.getAttribute('href') : '#i-tools';
+        const label = (b.querySelector('.tl') || {}).textContent || b.title || '';
+        return '<button class="export-item tm-item" data-i="' + i + '">' +
+          '<span class="ei"><svg class="ic" aria-hidden="true"><use href="' + href + '"></use></svg></span>' +
+          '<span class="et"><b>' + label + '</b></span></button>';
+      }).join('');
+      M.openModal('<h2>المزيد</h2><div class="export-list">' + rows + '</div>' +
+        '<div class="mbtns"><button class="mbtn" id="tm-close">إغلاق</button></div>');
+      document.querySelectorAll('#modal .tm-item').forEach(el => {
+        el.onclick = () => {
+          const target = list[+el.dataset.i];
+          M.closeModal();
+          if (target) setTimeout(() => target.click(), 30);
+        };
+      });
+      const c = document.getElementById('tm-close');
+      if (c) c.onclick = M.closeModal;
+    };
+  }
+
   // مثال متحرك جاهز: كورة بتتنطط في ٦ فريمات — المستخدم يشوف قيمة التطبيق قبل ما يرسم حاجة
   let demoT = null;
   function demoAnim() {
@@ -260,9 +289,19 @@
   // جولة 132: زرار «ألوان» في شريط الأدوات بيفتح لوحة الألوان على طول
   function initColorBtn() {
     const btn = document.getElementById('btn-colors');
+    const btnT = document.getElementById('btn-colors-t');
+    const dots = [document.getElementById('c-dot'), document.getElementById('c-dot-t')].filter(Boolean);
+    if (dots.length && M.color) dots.forEach(d => { d.style.background = M.color; });
+    const open = () => {
+      document.body.classList.remove('hide-side');
+      const tab = document.querySelector('#side-tabs [data-tab="colors"]');
+      if (tab) tab.click();
+      if (M.buzz) M.buzz(10);
+      setTimeout(() => { if (M.updateSideHint) M.updateSideHint(); }, 80);
+      setTimeout(() => { if (M.updateSideHint) M.updateSideHint(); }, 350);
+    };
+    if (btnT) btnT.onclick = open;
     if (!btn) return;
-    const dot = document.getElementById('c-dot');
-    if (dot && M.color) dot.style.background = M.color;
     btn.onclick = () => {
       document.body.classList.remove('hide-side');
       const tab = document.querySelector('#side-tabs [data-tab="colors"]');
@@ -355,7 +394,7 @@
     try { light = localStorage.getItem('marsama:theme') === 'light'; } catch (e) {}
     const apply = () => {
       document.body.classList.toggle('light', light);
-      btn.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-' + (light ? 'moon' : 'sun') + '"></use></svg>';
+      btn.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-' + (light ? 'moon' : 'sun') + '"></use></svg><span class="tl">المظهر</span>';
       btn.title = light ? 'التبديل للمظهر الداكن' : 'التبديل للمظهر الفاتح';
     };
     btn.onclick = () => {
@@ -388,6 +427,7 @@
     welcome(shared);
     initColorBtn();
     initSideToggle();
+    initTopMore();
     // ضبط الزوم بعد ما التخطيط يستقر (خطوط عربية + درج الموبايل) عشان الكانفس يبان كامل
     const refit = () => { if (M.state) M.fitZoom(); };
     requestAnimationFrame(refit);

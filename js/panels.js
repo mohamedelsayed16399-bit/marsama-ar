@@ -816,7 +816,7 @@
     try { if (localStorage.getItem('marsama:sound') === '0') M.sound = false; } catch (e) {}
     M.paintSound = () => {
       const b = $('btn-sound'), c = $('opt-sound');
-      if (b) { b.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-' + (M.sound ? 'sound' : 'mute') + '"></use></svg>'; b.classList.toggle('off', !M.sound); }
+      if (b) { b.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-' + (M.sound ? 'sound' : 'mute') + '"></use></svg><span class="tl">الصوت</span>'; b.classList.toggle('off', !M.sound); }
       if (c) c.checked = !!M.sound;
     };
     const setSound = (on) => {
@@ -838,6 +838,7 @@
       btn.onclick = () => M.selectTool(btn.dataset.tool);
     });
     $('btn-undo').onclick = () => M.undo();
+    const ut = $('btn-undo-t'); if (ut) ut.onclick = () => M.undo();
     const fb = (id, fn) => { const b = $(id); if (b) b.onclick = ev => { ev.preventDefault(); fn(); }; };
     fb('fb-stamp', () => M.stampFloat());
     fb('fb-flipx', () => M.flipFloat('x'));
@@ -847,6 +848,7 @@
     fb('fb-cancel', () => { M.cancelFloat(); M.sel = null; });
 
     $('btn-redo').onclick = () => M.redo();
+    const rt = $('btn-redo-t'); if (rt) rt.onclick = () => M.redo();
     const tm = $('tools-more');
     if (tm) tm.onclick = () => openToolsSheet();
   }

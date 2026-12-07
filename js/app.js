@@ -1705,7 +1705,9 @@ window.M = (function () {
     if (sw) sw.style.background = hex;
     // جولة 132: الزرار الظاهر في شريط الأدوات بيعرض اللون الحالي
     const dot = document.getElementById('c-dot');
+    const dotT = document.getElementById('c-dot-t');
     if (dot) dot.style.background = hex;
+    if (dotT) dotT.style.background = hex;
     const hx = document.getElementById('color-hex');
     if (hx) hx.textContent = hex.toUpperCase();
     const ci = document.getElementById('color-input');

@@ -1429,12 +1429,45 @@ body { overflow-x: clip; overscroll-behavior-x: none; }
   color: var(--muted); padding-bottom: 2px;
 }
 .ex-foot::before { height: 26px; top: -26px; background: linear-gradient(to top, var(--bg2) 35%, rgba(0,0,0,0)); }
-.export-item.need2 { opacity: .45; }
-.ex-foot .mbtn.need2 { opacity: .5; }
-.gif-why { display: none; font-size: 9px; font-weight: 700; color: var(--muted); }
-.ex-foot .mbtn.need2 .gif-why { display: block; }
-.ex-foot .mbtn.need2 { flex-direction: column; gap: 0; }
+/* جولة 135: الزرار المعطّل بيهدى، لكن السطر اللي بيقول السبب لازم يتقرأ */
+.export-item.need2 { opacity: 1; }
+.export-item.need2 .ei, .export-item.need2 .et b { opacity: .45; }
+.export-item.need2 .et span { color: #d6d2f0; }
+.ex-foot .mbtn.need2 {
+  opacity: 1; flex-direction: column; gap: 0; padding: 6px 4px 8px;
+  background: rgba(255,255,255,.05); border: 1px dashed var(--line); color: var(--muted);
+}
+.ex-foot .mbtn.need2 .ic { opacity: .45; }
+.ex-foot .mbtn.need2 .fl { font-size: 12px; opacity: .55; }
+.gif-why { display: none; }
+.ex-foot .mbtn.need2 .gif-why { display: block; font-size: 9px; font-weight: 800; color: #e8e4ff; margin-top: 2px; white-space: nowrap; }
 
 /* ١ب) صف الفريمات وسطر الحركة محتاجين paint containment: كانوا بيسرّبوا عرضهم (763 على شاشة 320)
    لـbody فالصفحة كلها تبقى قابلة للإزاحة الأفقية. القص هنا على صندوق العنصر نفسه، مش إخفاء للعرض الزيادة. */
 #frames-bar, #anim-controls { contain: paint; }
+
+
+/* ===== جولة 135: الشريط العلوي سطر واحد — الكانفس ياخد مساحة السطر التاني ===== */
+/* السطر مش بيظهر غير لما يكون فيه محتوى مخفي فعلًا تحت (بيتحسب بالبكسل في dialogs.js) */
+.ex-more { display: none; }
+.ex-more.on { display: block; }
+.top-m { display: none; }
+@media (max-width: 430px) {
+  .top-m { display: flex; }
+  #toolbar #btn-colors, #toolbar #btn-undo, #toolbar #btn-redo { display: none; }
+  .top-actions { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 0; }
+  .top-actions > .tbtn, .top-actions #btn-more { min-height: 46px; padding: 4px 2px; }
+  .top-actions .top-m, .top-actions #btn-export, .top-actions #btn-more { flex-direction: column; gap: 1px; justify-content: center; }
+  .top-actions .top-m .tl, .top-actions #btn-export .tl, .top-actions #btn-more .tl {
+    display: block; font-size: 9px; line-height: 1; font-weight: 700; opacity: .95;
+  }
+  .top-actions .color-btn { background: rgba(26,26,40,.95); border: 1px solid var(--line) !important; border-radius: 10px; }
+  .top-actions .color-btn .c-dot { width: 18px; height: 18px; flex: 0 0 18px; border-width: 1px; }
+  #top-more-menu { display: none !important; }
+  /* الكانفس: هوامش أقل على الموبايل */
+  #canvas-wrap { padding-top: 24px; }
+}
+@media (min-width: 431px) {
+  #btn-more { display: none !important; }
+  #top-more-menu[hidden] { display: contents !important; }
+}

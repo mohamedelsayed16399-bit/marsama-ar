@@ -1274,9 +1274,12 @@
       let box = more.parentElement;
       while (box && box !== document.body && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
       if (!box || box === document.body) box = $('modal');
-      const kill = () => { if (more.parentNode) more.remove(); };
-      if (box) box.addEventListener('scroll', () => { if (box.scrollTop > 8) kill(); }, { passive: true });
-      requestAnimationFrame(() => { if (!box || box.scrollHeight <= box.clientHeight + 4) kill(); });
+      // السطر يظهر بس لو فيه محتوى مخفي فعلًا تحت — سطر بيوعد بحاجة مش موجودة أسوأ من مفيش سطر
+      const below = () => box ? (box.scrollHeight - box.scrollTop - box.clientHeight) : 0;
+      const sync = () => { if (below() > 24) more.classList.add('on'); else more.classList.remove('on'); };
+      if (box) box.addEventListener('scroll', sync, { passive: true });
+      requestAnimationFrame(sync);
+      setTimeout(sync, 120);
     })();
     // جولة 134: بفريم واحد مفيش حركة — زرار GIF بيبان معطّل وبيقول السبب بدل ما يفشل بعد الضغط
     (function exSingleFrame() {
@@ -1286,7 +1289,13 @@
       const row = $('ex-gif'), row2 = $('ex-share-gif'), fb = $('ex-f-gif');
       if (row) { row.classList.add('need2'); row.disabled = true; const sp = row.querySelector('.et span'); if (sp) sp.textContent = 'محتاج فريمين على الأقل — ضيف فريم من شريط الفريمات'; }
       if (row2) { row2.classList.add('need2'); row2.disabled = true; const sp = row2.querySelector('.et span'); if (sp) sp.textContent = 'محتاج فريمين على الأقل'; }
-      if (fb) { fb.classList.add('need2'); fb.disabled = true; fb.title = 'محتاج فريمين'; if (!fb.querySelector('.gif-why')) fb.insertAdjacentHTML('beforeend', '<span class="gif-why">محتاج فريمين</span>'); }
+      if (fb) {
+        const u = fb.querySelector('use');
+        const href = u ? u.getAttribute('href') : '#i-sparkle';
+        fb.innerHTML = '<svg class="ic" aria-hidden="true"><use href="' + href + '"></use></svg>' +
+          '<span class="fl">صورة GIF</span><span class="gif-why">محتاج فريمين</span>';
+        fb.classList.add('need2'); fb.disabled = true; fb.title = 'محتاج فريمين — ضيف فريم تاني';
+      }
       const share = $('ex-f-share');
       if (share && $('ex-share-img')) { share.onclick = () => $('ex-share-img').click(); share.title = 'بفريم واحد بتبعت الصورة'; }
     })();

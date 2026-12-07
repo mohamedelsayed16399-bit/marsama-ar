@@ -39,16 +39,23 @@ button,[role="button"],input[type="button"],input[type="submit"],input[type="res
     </div>
   </div>
   <nav class="top-actions">
-    <button id="btn-new" class="tbtn" title="مشروع جديد"><svg class="ic" aria-hidden="true"><use href="#i-new"></use></svg><span class="tl">جديد</span></button>
-    <button id="btn-gallery" class="tbtn" title="معرض أعمالك"><svg class="ic" aria-hidden="true"><use href="#i-gallery"></use></svg><span class="tl">المعرض</span></button>
-    <button id="btn-templates" class="tbtn" title="قوالب جاهزة"><svg class="ic" aria-hidden="true"><use href="#i-templates"></use></svg><span class="tl">قوالب</span></button>
-    <button id="btn-save" class="tbtn" title="حفظ في المعرض"><svg class="ic" aria-hidden="true"><use href="#i-save"></use></svg><span class="tl">حفظ</span></button>
+    <!-- جولة 135: ٤ أساسيين في سطر واحد + «...» للباقي — الكانفس ياخد مساحة السطر التاني -->
+    <button id="btn-undo-t" class="tbtn top-m" title="تراجع (Ctrl+Z)"><svg class="ic" aria-hidden="true"><use href="#i-undo"></use></svg><span class="tl">تراجع</span></button>
+    <button id="btn-redo-t" class="tbtn top-m" title="إعادة (Ctrl+Y)"><svg class="ic" aria-hidden="true"><use href="#i-redo"></use></svg><span class="tl">إعادة</span></button>
+    <button id="btn-colors-t" class="tbtn top-m color-btn" title="الألوان — غيّر لون الرسم" aria-label="الألوان — غيّر لون الرسم"><span class="c-dot" id="c-dot-t" aria-hidden="true"></span><span class="tl">ألوان</span></button>
     <button id="btn-export" class="tbtn" title="تصدير الصورة أو الحركة"><svg class="ic" aria-hidden="true"><use href="#i-export"></use></svg><span class="tl">تصدير</span></button>
-    <button id="btn-share" class="tbtn accent2" title="لينك مشاركة لفنك"><svg class="ic" aria-hidden="true"><use href="#i-share"></use></svg><span class="tl">مشاركة</span></button>
-    <button id="btn-tools" class="tbtn" title="أدوات إضافية: استيراد صورة، حجم اللوحة"><svg class="ic" aria-hidden="true"><use href="#i-tools"></use></svg><span class="tl">أدوات</span></button>
-    <button id="btn-keys" class="tbtn" title="اختصارات لوحة المفاتيح"><svg class="ic" aria-hidden="true"><use href="#i-keys"></use></svg></button>
-    <button id="btn-theme" class="tbtn" title="تبديل المظهر الفاتح/الداكن"><svg class="ic" aria-hidden="true"><use href="#i-theme"></use></svg></button>
-    <button id="btn-sound" class="tbtn" title="تشغيل/إقفال الأصوات"><svg class="ic" aria-hidden="true"><use href="#i-sound"></use></svg></button>
+    <button id="btn-more" class="tbtn" title="المزيد" aria-label="المزيد"><svg class="ic" aria-hidden="true"><use href="#i-tools"></use></svg><span class="tl">المزيد</span></button>
+    <div id="top-more-menu" hidden>
+      <button id="btn-new" class="tbtn" title="مشروع جديد"><svg class="ic" aria-hidden="true"><use href="#i-new"></use></svg><span class="tl">جديد</span></button>
+      <button id="btn-gallery" class="tbtn" title="معرض أعمالك"><svg class="ic" aria-hidden="true"><use href="#i-gallery"></use></svg><span class="tl">المعرض</span></button>
+      <button id="btn-templates" class="tbtn" title="قوالب جاهزة"><svg class="ic" aria-hidden="true"><use href="#i-templates"></use></svg><span class="tl">قوالب</span></button>
+      <button id="btn-save" class="tbtn" title="حفظ في المعرض"><svg class="ic" aria-hidden="true"><use href="#i-save"></use></svg><span class="tl">حفظ</span></button>
+      <button id="btn-share" class="tbtn accent2" title="لينك مشاركة لفنك"><svg class="ic" aria-hidden="true"><use href="#i-share"></use></svg><span class="tl">مشاركة</span></button>
+      <button id="btn-tools" class="tbtn" title="أدوات إضافية: استيراد صورة، حجم اللوحة"><svg class="ic" aria-hidden="true"><use href="#i-tools"></use></svg><span class="tl">أدوات</span></button>
+      <button id="btn-keys" class="tbtn" title="اختصارات لوحة المفاتيح"><svg class="ic" aria-hidden="true"><use href="#i-keys"></use></svg><span class="tl">اختصارات</span></button>
+      <button id="btn-theme" class="tbtn" title="تبديل المظهر الفاتح/الداكن"><svg class="ic" aria-hidden="true"><use href="#i-theme"></use></svg><span class="tl">المظهر</span></button>
+      <button id="btn-sound" class="tbtn" title="تشغيل/إقفال الأصوات"><svg class="ic" aria-hidden="true"><use href="#i-sound"></use></svg><span class="tl">الصوت</span></button>
+    </div>
   </nav>
 </header>
 
