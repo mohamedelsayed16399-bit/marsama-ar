@@ -1612,19 +1612,22 @@ body.drawer-big #coach { display: none; }
 /* جولة 155: كارت واحد = أكشن واحد. الكارت كله «ابدأ»، وعلامة ▶ ٢٤×٢٤ في ركن الصورة «شوفها بتتحرك» */
 .tpl-card { padding: 6px; position: relative; }
 .tpl-tap { cursor: pointer; display: block; }
+.tpl-img { position: relative; display: inline-block; line-height: 0; border-radius: 8px; }
 .tpl-card .tpl-play {
-  position: absolute; top: 10px; inset-inline-start: 10px; width: 24px; height: 24px; min-width: 24px; min-height: 24px;
+  position: absolute; bottom: 2px; inset-inline-start: 2px; width: 24px; height: 24px; min-width: 24px; min-height: 24px;
   display: inline-flex; align-items: center; justify-content: center; padding: 0;
   border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(12,12,20,.72);
   color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .tpl-card .tpl-play .ic { width: 13px; height: 13px; }
-.tpl-card .tpl-play::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
+.tpl-card .tpl-play::after { content: ''; position: absolute; top: -6px; left: -6px; right: -10px; bottom: -10px; border-radius: 50%; }
 .tpl-card .tpl-play:hover { border-color: var(--accent); }
 @media (max-width: 430px) {
   #modal .templates-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .tpl-card canvas { width: 56px; height: 56px; }
+  .tpl-card canvas { width: 64px; height: 64px; }
   .tpl-card .tpl-meta { min-height: 0; margin-top: 2px; }
   .tpl-card .tpl-name { font-size: 11px; }
   .tpl-card .tpl-badge { font-size: 9.5px; padding: 0 4px; }
 }
+/* جولة 157: لما «إعدادات أكتر» تتفتح، الشيت يطول شوية بدل ما آخر خيار يتقصّ */
+#modal.ex-sheet.adv-open { max-height: 94vh; }
