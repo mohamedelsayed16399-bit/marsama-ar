@@ -1436,10 +1436,16 @@ body { overflow-x: clip; overscroll-behavior-x: none; }
 /* جولة 137: الفوتر شبه شفاف مع بلور — الصف اللي تحته بيبان من وراه (زي إنستجرام)،
    والفيد قصير عشان القطع يبان بدل ما يتغطى */
 .ex-foot {
-  background: rgba(24,24,38,.86) !important;
-  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  /* جولة 144: كان شبه شفاف + بلور، فالصف اللي تحته كان بيبان نصّه من وراه (المستخدم شافه ومقبولش) —
+     بقى معتم بالكامل: أي صف تحت الشريط بيختفي كامل، مش مقطوع نصّه */
+  background: var(--bg2) !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-.ex-foot::before { height: 10px; top: -10px; background: linear-gradient(to top, rgba(24,24,38,.75), rgba(0,0,0,0)); }
+.ex-foot::before {
+  /* جولة 144: شريط معتم فوق الفوتر بدل الفيد الشفاف — الصف بيتقطع عند حرف نضيف مش نصّه باين */
+  height: 12px; top: -12px; background: var(--bg2);
+  border-top: 1px solid var(--line);
+}
 /* جولة 135: الزرار المعطّل بيهدى، لكن السطر اللي بيقول السبب لازم يتقرأ */
 .export-item.need2 { opacity: 1; }
 .export-item.need2 .ei, .export-item.need2 .et b { opacity: .45; }
@@ -1533,3 +1539,9 @@ body { overflow-x: clip; overscroll-behavior-x: none; }
   body.drawer-big #sidepanel { max-height: var(--drawer-big-h, 52vh); }
   #sheet-handle { touch-action: none; }
 }
+/* جولة 144: لما الدرج يتمدد الكانفس بيطلع لفوق ويلمس فقاعة «ارسم بإصبعك» (اتقاست: تداخل ١١ بكسل على ٣٢٠) —
+   الفقاعة بتختفي في الحالة دي بس؛ بتختفي كمان لوحدها بعد ١٢ ثانية وبأول لمسة على الكانفس */
+body.drawer-big #coach { display: none; }
+/* جولة 144: زر «إغلاق» كان بيطلع في آخر الشيت صغير لوحده على الشمال زي عنصر سايب — بقى صف كامل بعرض الشيت */
+.ex-close-row { display: grid; margin-top: 10px; margin-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.ex-close-row .mbtn { width: 100%; min-height: 46px; }
