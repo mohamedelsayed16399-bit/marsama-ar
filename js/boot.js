@@ -148,6 +148,7 @@
   }
 
   // مثال متحرك جاهز: كورة بتتنطط في ٦ فريمات — المستخدم يشوف قيمة التطبيق قبل ما يرسم حاجة
+  let demoT = null;
   function demoAnim() {
     try {
       M.newProject(48, 32, 'كرة بتتنطط');
@@ -199,6 +200,17 @@
       if (M.setFramesCollapsed) M.setFramesCollapsed(false, true);
       if (M.togglePlay) M.togglePlay();
       M.toast('ده مثال متحرك — دوس على أي فريم وارسم', { bottom: true, ms: 5000 });
+      // بعد دورتين العرض بيقف لوحده وبيختار فريم ٣: الطريق من «شفت» لـ«عدّلت»
+      clearTimeout(demoT);
+      demoT = setTimeout(() => {
+        try {
+          if (M.playing && M.togglePlay) M.togglePlay();
+          s.activeFrame = 2; s.activeLayer = 0;
+          M.renderAll();
+          if (M.renderTileView) M.renderTileView();
+          M.toast('دورك: دوس على فريم ٣ وغيّر الكورة', { bottom: true, ms: 6000 });
+        } catch (e) {}
+      }, 2300);
       if (M.autosave) M.autosave();
     } catch (e) { if (M.toast) M.toast('مش قادر أفتح المثال — جرّب ترسم على طول'); }
   }
