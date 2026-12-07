@@ -663,11 +663,8 @@ input, select { font-family: inherit; }
   .frame-thumb { min-width: 44px; width: 44px; height: 44px; }
 }
 
-/* جولة 73ج: على 320 (أضيق شاشة) نخفي الخيارين الأقل استخدامًا من صف الحركة عشان مفيش قص */
-@media (max-width: 360px) {
-  #anim-controls label.chk[title*="بالأزرق"] { display: none; }
-  #anim-controls label.chk:has(#anim-pingpong) { display: none; }
-}
+/* جولة 103: مفيش إخفاء لخيارات الحركة — بقت بتلف على سطرين بدل ما تتقص */
+
 
 /* جولة 73د: مربعات الاختيار في صف الحركة بحجم متناسق ولون الأكسنت */
 #anim-controls input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); }
@@ -849,4 +846,19 @@ input, select { font-family: inherit; }
 .mbtn.wfull { flex: 1 1 auto; min-height: 46px; }
 @media (max-width: 430px) {
   #modal .mbtns { flex-wrap: wrap; }
+}
+
+/* جولة 103: صف الحركة على الموبايل بيلف على سطرين — قبل كده «مدة الفريم» و«للكل» و«جلد البصل»
+   و«ذهاب وعودة» كانوا بره الشاشة (x = -53 و -99 و -129) ومفيش طريقة توصلهم باللمس. */
+@media (max-width: 430px) {
+  #anim-controls {
+    flex-wrap: wrap; overflow: visible; height: auto; min-height: 44px;
+    row-gap: 6px; column-gap: 8px; padding: 2px 0 4px;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  #anim-controls > * { flex: 0 0 auto; }
+  #anim-controls label.chk { min-height: 44px; }
+  #anim-controls button { min-width: 44px; min-height: 44px; }
+  #anim-controls label > button { min-width: 44px; min-height: 44px; }
+  #frames-bar { max-height: 40vh; }
 }

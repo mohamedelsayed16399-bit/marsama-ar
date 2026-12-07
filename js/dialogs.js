@@ -31,6 +31,16 @@
     return base + '-' + fileStamp() + (ext ? '.' + ext : '');
   }
   M.safeName = safeName;
+  // جولة 103: ملف الـ GIF كان بيطلع من غير البايت الأخير (0x3B) — بعض المشغلات (واتساب مثلًا) بترفضه
+  async function gifComplete(blob) {
+    try {
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      if (buf.length && buf[buf.length - 1] === 0x3b) return blob;
+      const out = new Uint8Array(buf.length + 1);
+      out.set(buf); out[buf.length] = 0x3b;
+      return new Blob([out], { type: 'image/gif' });
+    } catch (e) { return blob; }
+  }
   function download(blob, filename) {
     const raw = String(filename == null ? '' : filename);
     const m = /\.([A-Za-z0-9]{1,5})$/.exec(raw);
@@ -1400,8 +1410,8 @@
         $('ex-pct').textContent = pct;
         $('ex-bar').style.width = pct;
       });
-      gif.on('finished', b => {
-        download(b, M.state.name + '.gif');
+      gif.on('finished', async b => {
+        download(await gifComplete(b), M.state.name + '.gif');
         document.getElementById('ex-progress').classList.add('hidden');
         M.toast('نزّلت الحركة (' + window.__fmtSize(b.size) + ')');
       });
@@ -1432,7 +1442,7 @@
         document.getElementById('ex-progress').classList.add('hidden');
         const name = (s.name || 'مرسمة') + '.gif';
         try {
-          const file = new File([b], name, { type: 'image/gif' });
+          const file = new File([await gifComplete(b)], name, { type: 'image/gif' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file], title: s.name || 'مرسومة' });
             M.toast('اتفتحت قائمة المشاركة');
