@@ -1788,9 +1788,15 @@ window.M = (function () {
     t.classList.remove('hidden');
     clearTimeout(toastT);
     toastT = setTimeout(() => t.classList.add('hidden'), opts.ms || (opts.bottom ? 5000 : 2200));
-    if (opts.bottom && !t._tapBound) {
-      t._tapBound = true;
-      t.addEventListener('pointerdown', () => { clearTimeout(toastT); t.classList.add('hidden'); });
+    if (opts.bottom) {
+      // الشريط تحت بيعدّي اللمس للأزرار اللي تحته، فأي لمسة في الصفحة بتشيله
+      if (!t._tapBound) {
+        t._tapBound = true;
+        document.addEventListener('pointerdown', () => {
+          if (!t.classList.contains('toast-bottom') || t.classList.contains('hidden')) return;
+          clearTimeout(toastT); t.classList.add('hidden');
+        }, true);
+      }
     }
   };
 

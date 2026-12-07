@@ -422,7 +422,7 @@ input, select { font-family: inherit; }
 #toast.toast-bottom {
   top: auto; bottom: 8px;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  pointer-events: auto; cursor: pointer;
+  pointer-events: none;
 }
 #toast {
   position: absolute; top: 8px; bottom: auto; right: 50%; transform: translateX(50%);
