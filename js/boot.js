@@ -29,9 +29,23 @@
     try {
       const raw = localStorage.getItem('marsama:autosave');
       if (raw) {
-        let nm = '';
-        try { nm = String((JSON.parse(raw) || {}).name || ''); } catch (e) {}
-        if (nm.indexOf('تحدي:') !== 0) localStorage.setItem('marsama:autosave:bak', raw);
+        let o = {};
+        try { o = JSON.parse(raw) || {}; } catch (e) {}
+        const nm = String(o.name || '');
+        if (nm.indexOf('تحدي:') !== 0) {
+          localStorage.setItem('marsama:autosave:bak', raw);
+          // نسخة في المعرض كمان — شغل صاحب الجهاز ما يضيعش لو حصل أي حاجة
+          const list = JSON.parse(localStorage.getItem('marsama:gallery') || '[]');
+          const item = {
+            id: 'g' + Date.now().toString(36), name: (nm || 'شغلك السابق') + ' (قبل التحدي)',
+            date: Date.now(), w: o.w || 32, h: o.h || 32,
+            frames: (o.frames && o.frames.length) || 1, demo: 0, thumb: '', data: raw,
+          };
+          const ix = list.findIndex(g => g && g.name === item.name);
+          if (ix >= 0) list[ix] = item; else list.unshift(item);
+          while (list.length > 40) list.pop();
+          localStorage.setItem('marsama:gallery', JSON.stringify(list));
+        }
       }
     } catch (e) {}
     M.newProject(32, 32, 'تحدي: ' + w);
@@ -56,6 +70,30 @@
     const sb = document.getElementById('ch-send');
     if (sb) sb.onclick = () => { if (M.openExport) M.openExport(); };
     if (M.fitZoom) setTimeout(() => M.fitZoom(), 60);
+  }
+
+  // جولة 158ج: لو آخر حاجة كانت رسمة تحدي، احفظها في المعرض وارجّع شغل صاحب الجهاز
+  function rescueChallengeSave() {
+    try {
+      const bak = localStorage.getItem('marsama:autosave:bak');
+      if (!bak) return false;
+      const raw = localStorage.getItem('marsama:autosave');
+      let o = null;
+      try { o = raw ? JSON.parse(raw) : null; } catch (e) {}
+      if (o && String(o.name || '').indexOf('تحدي:') === 0) {
+        const list = JSON.parse(localStorage.getItem('marsama:gallery') || '[]');
+        list.unshift({
+          id: 'g' + Date.now().toString(36), name: o.name, date: Date.now(),
+          w: o.w || 32, h: o.h || 32, frames: (o.frames && o.frames.length) || 1,
+          demo: 0, thumb: '', data: raw,
+        });
+        while (list.length > 40) list.pop();
+        localStorage.setItem('marsama:gallery', JSON.stringify(list));
+      }
+      localStorage.setItem('marsama:autosave', bak);
+      localStorage.removeItem('marsama:autosave:bak');
+      return true;
+    } catch (e) { return false; }
   }
 
   function loadAutosave() {
@@ -533,11 +571,7 @@
     const chal = !shared && challengeFromURL();
     let restored = false;
     if (!shared && !chal) {
-      // لو آخر حاجة على الجهاز كانت رسمة تحدي، رجّع شغل صاحب الجهاز
-      try {
-        const bak = localStorage.getItem('marsama:autosave:bak');
-        if (bak) { localStorage.setItem('marsama:autosave', bak); localStorage.removeItem('marsama:autosave:bak'); }
-      } catch (e) {}
+      rescueChallengeSave();
       restored = loadAutosave();
       if (!restored) starterArt(); else M.renderAll();
     } else M.renderAll();
