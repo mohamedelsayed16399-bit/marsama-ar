@@ -549,8 +549,6 @@
       <h2><svg class="ic" aria-hidden="true"><use href="#i-templates"></use></svg> ${firstRun ? 'ابدأ بحاجة' : 'قوالب جاهزة'}</h2>
       <p style="font-size:13px;color:var(--muted);margin-bottom:10px">ابدأ من قالب وعدّل عليه بحرية. اختيار قالب يبدأ مشروعًا جديدًا.</p>
       <div class="mbtns tpl-acts">
-        <button class="mbtn primary" id="tpl-go" disabled>ابدأ من القالب</button>
-        <button class="mbtn" id="tpl-move" disabled>شوفها بتتحرك</button>
         <button class="mbtn" id="tpl-empty">كانفس فاضي</button>
       </div>
       <div class="templates-grid" id="tpl-grid"></div>
@@ -559,7 +557,6 @@
       </div>`);
     const grid = document.getElementById('tpl-grid');
     const animatedCards = [];
-    let sel = null;
     const loadT = (t, animate) => {
       M.newProject(t.w, t.h, t.name);
       const nf = t.frames || 1;
@@ -604,19 +601,20 @@
       badge.textContent = mm ? mm[2] : '';
       if (!mm) badge.classList.add('tpl-badge-empty');
       meta.appendChild(badge);
-      card.append(c, meta);
+      const tap = document.createElement('div');
+      tap.className = 'tpl-tap';
+      tap.append(c, meta);
+      const mv = document.createElement('button');
+      mv.className = 'tpl-move';
+      mv.type = 'button';
+      mv.textContent = 'شوفها بتتحرك';
+      card.append(tap, mv);
       if ((t.frames || 1) > 1) animatedCards.push({ c, t });
-      card.onclick = () => {
-        sel = t;
-        [...grid.children].forEach(k => k.classList.toggle('sel', k === card));
-        $('tpl-go').disabled = false;
-        $('tpl-move').disabled = false;
-      };
+      tap.onclick = () => loadT(t, false);
+      mv.onclick = ev => { ev.stopPropagation(); loadT(t, true); };
       grid.appendChild(card);
     });
-    $('tpl-go').onclick = () => { if (sel) loadT(sel, false); };
     $('tpl-cancel').onclick = closeModal;
-    $('tpl-move').onclick = () => { if (sel) loadT(sel, true); };
     $('tpl-empty').onclick = () => { M.newProject(32, 32, 'بدون عنوان'); M.renderAll(); closeModal(); M.toast('كانفس فاضي — ارسم براحتك'); };
     $('tpl-cancel').onclick = closeModal;
     // جولة 79: القوالب المتحركة بتتحرك في المعرض نفسه عشان المستخدم يشوف الحركة قبل ما يختار
