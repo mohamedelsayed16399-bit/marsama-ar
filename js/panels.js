@@ -775,14 +775,41 @@
     fb('fb-cancel', () => { M.cancelFloat(); M.sel = null; });
 
     $('btn-redo').onclick = () => M.redo();
+    const tm = $('tools-more');
+    if (tm) tm.onclick = () => openToolsSheet();
   }
+  // جولة 106: على الموبايل شريط الأدوات بيتزحلق أفقيًا وأغلب الأدوات كانت بره الشاشة،
+  // فبقى فيه زر «أدوات» بيفتح كل الأدوات مرة واحدة في شبكة
+  function openToolsSheet() {
+    const tools = [...document.querySelectorAll('#toolbar .tool[data-tool]')];
+    const html = '<h2>كل الأدوات</h2><div class="ts-grid">' + tools.map(b => {
+      const use = b.querySelector('use');
+      const href = use ? use.getAttribute('href') : '';
+      const sp = b.querySelector('span');
+      const label = sp ? sp.textContent : b.dataset.tool;
+      const title = (b.getAttribute('title') || '').replace(/"/g, '&quot;');
+      return '<button class="ts-item' + (b.classList.contains('active') ? ' active' : '') + '" data-tool="' + b.dataset.tool + '" title="' + title + '">'
+        + '<svg class="ic" aria-hidden="true"><use href="' + href + '"></use></svg><span>' + label + '</span></button>';
+    }).join('') + '</div>';
+    M.openModal(html);
+    document.querySelectorAll('#modal .ts-item').forEach(b => {
+      b.onclick = () => { M.selectTool(b.dataset.tool); M.closeModal(); };
+    });
+  }
+
   M.selectTool = function (t) {
     if (t !== 'select' && M.tool === 'select') M.leaveSelect();
     if (M.cancelCurve) M.cancelCurve();
     if (t !== M.tool && M.sfx) M.sfx('tool');
     M.tool = t;
-    document.querySelectorAll('#toolbar .tool[data-tool]').forEach(b =>
-      b.classList.toggle('active', b.dataset.tool === t));
+    document.querySelectorAll('#toolbar .tool[data-tool]').forEach(b => {
+      const on = b.dataset.tool === t;
+      b.classList.toggle('active', on);
+      // الأداة المختارة لازم تبان في الشريط حتى لو كانت بره الشاشة
+      if (on && innerWidth <= 760 && b.scrollIntoView) {
+        try { b.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { /* متصفح قديم */ }
+      }
+    });
   };
 
   M.initPanels = function () {
