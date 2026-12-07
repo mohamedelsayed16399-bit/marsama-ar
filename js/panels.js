@@ -70,6 +70,8 @@
       M.saveCustomPalette();
       M.toast(added ? 'أُضيفت ' + added + ' درجات للوحة المخصصة' : 'الدرجات موجودة بالفعل');
     };
+    const sh = $('palette-shade');
+    if (sh) sh.onclick = () => { if (M.autoShade) M.autoShade(); };
     $('color-input').oninput = ev => { M.setColor(ev.target.value); M.pushRecent(ev.target.value); };
     $('fg-swatch').onclick = () => $('color-input').click();
     // جولة 83: ظل / ضوء — ياخد الدرجة بضغطة ويسجّلها في «الأخيرة»

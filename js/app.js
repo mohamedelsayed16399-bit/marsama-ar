@@ -527,6 +527,69 @@ window.M = (function () {
   function snapshotProject() { // للعمليات الهيكلية
     return M.serialize();
   }
+  // جولة 88: ظل تلقائي — يغمّق حواف الشكل السفلية واليمين بضغطة، بديتيرنج خفيف
+  M.autoShade = function () {
+    const s = M.state, lay = M.layer();
+    if (!lay) return;
+    if (lay.locked) { M.toast('الطبقة مقفولة — افتحها الأول'); return; }
+    const ctx = lay.canvas.getContext('2d');
+    const before = ctx.getImageData(0, 0, s.w, s.h);
+    const d = before.data;
+    const out = new Uint8ClampedArray(d);
+    const at = (x, y) => (y * s.w + x) * 4;
+    let n = 0;
+    for (let y = 0; y < s.h; y++) {
+      for (let x = 0; x < s.w; x++) {
+        const i = at(x, y);
+        if (d[i + 3] < 20) continue;
+        const belowEmpty = (y === s.h - 1) || d[at(x, y + 1) + 3] < 20;
+        const rightEmpty = (x === s.w - 1) || d[at(x + 1, y) + 3] < 20;
+        if (!belowEmpty && !rightEmpty) continue;
+        const amt = belowEmpty ? 30 : ((x + y) % 2 ? 22 : 10);   // ديتيرنج على الحافة اليمين
+        const k = 1 - amt / 100;
+        out[i] = Math.round(d[i] * k);
+        out[i + 1] = Math.round(d[i + 1] * k);
+        out[i + 2] = Math.round(d[i + 2] * k);
+        n++;
+      }
+    }
+    if (!n) { M.toast('مفيش شكل في الطبقة دي أظلّله'); return; }
+    ctx.putImageData(new ImageData(out, s.w, s.h), 0, 0);
+    M.pushUndo({ label: 'ظل تلقائي', type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
+    M.renderAll();
+    if (M.renderUsedColors) M.renderUsedColors();
+    M.autosave();
+    M.toast('اتظلّل ' + n + ' بكسل — Ctrl+Z يرجّعهم');
+  };
+
+  // جولة 88: تصدير/استيراد اللوحة المخصصة كملف
+  M.exportCustomPalette = function () {
+    const pal = (M.PALETTES['مخصصة'] || []);
+    if (!pal.length) { M.toast('لوحة «مخصصة» فاضية — ضيف ألوان الأول'); return; }
+    const blob = new Blob([JSON.stringify({ app: 'marsama', kind: 'palette', colors: pal }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'marsama-palette.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    M.toast('اتصدّرت ' + pal.length + ' لون');
+  };
+  M.importCustomPalette = function (text) {
+    let data;
+    try { data = JSON.parse(text); } catch (e) { M.toast('الملف مش JSON صالح'); return; }
+    const list = Array.isArray(data) ? data : (data && Array.isArray(data.colors) ? data.colors : null);
+    if (!list) { M.toast('الملف مفيهوش ألوان'); return; }
+    const clean = list.filter(c => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)).map(c => c.toLowerCase());
+    if (!clean.length) { M.toast('مفيش أكواد ألوان صالحة في الملف'); return; }
+    if (!M.PALETTES['مخصصة']) M.PALETTES['مخصصة'] = [];
+    let added = 0;
+    clean.forEach(c => { if (!M.PALETTES['مخصصة'].includes(c)) { M.PALETTES['مخصصة'].push(c); added++; } });
+    M.saveCustomPalette();
+    M.setPalette('مخصصة');
+    M.rebuildPaletteSelect('مخصصة');
+    M.toast('اتضاف ' + added + ' لون للوحة «مخصصة»');
+  };
+
   M.pushUndo = function (entry) {
     M.undoStack.push(entry);
     if (M.undoStack.length > 60) M.undoStack.shift();

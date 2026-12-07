@@ -685,11 +685,15 @@
         <button class="export-item" id="tl-trim"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-scissors"></use></svg></span><span class="et"><b>اقتصاص حول الرسم</b><span>يشيل الحواف الفاضية ويصغّر اللوحة على قد المحتوى — لكل الفريمات والطبقات</span></span></button>
         <button class="export-item" id="tl-clear"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-broom"></use></svg></span><span class="et"><b>مسح الطبقة الحالية</b><span>يمسح كل اللي على الطبقة (يتحفظ في التراجع)</span></span></button>
         <button class="export-item" id="tl-grad"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-gradient"></use></svg></span><span class="et"><b>لون التدرج الثاني</b><span>التدرج (A) يمتد من لونك الحالي لهذا اللون</span></span></button>
+        <button class="export-item" id="tl-autoshade"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-shade"></use></svg></span><span class="et"><b>ظل تلقائي للطبقة</b><span>يغمّق حواف الشكل السفلية بضغطة — يتحفظ في التراجع</span></span></button>
+        <button class="export-item" id="tl-pal-export"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg></span><span class="et"><b>تصدير لوحة الألوان المخصصة</b><span>ملف JSON فيه ألوانك — تشاركه أو تحتفظ بيه</span></span></button>
+        <button class="export-item" id="tl-pal-import"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-new"></use></svg></span><span class="et"><b>استيراد لوحة ألوان</b><span>اختار ملف JSON وضيف ألوانه للوحة «مخصصة»</span></span></button>
         <button class="export-item" id="tl-ref"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-pin"></use></svg></span><span class="et"><b>صورة مرجعية</b><span>ثبّت صورة تحت اللوحة ترسم عليها زي الكالك — لا تدخل في التصدير</span></span></button>
       </div>
       <div class="mbtns"><button class="mbtn" id="tl-close">إغلاق</button></div>
       <input type="file" id="tl-file" accept="image/*" class="hidden">
-      <input type="file" id="tl-palfile" accept="image/*" class="hidden">`);
+      <input type="file" id="tl-palfile" accept="image/*" class="hidden">
+      <input type="file" id="tl-paljson" accept="application/json,.json" class="hidden">`);
     $('tl-close').onclick = closeModal;
     $('tl-grad').onclick = () => {
       openModal(`
@@ -702,6 +706,16 @@
         </div>`);
       $('gc-ok').onclick = () => { M.gradColor2 = $('gc2').value; M.toast('لون التدرج الثاني اتحدّث'); closeModal(); };
       $('gc-cancel').onclick = closeModal;
+    };
+    $('tl-autoshade').onclick = () => { closeModal(); M.autoShade(); };
+    $('tl-pal-export').onclick = () => { M.exportCustomPalette(); };
+    $('tl-pal-import').onclick = () => $('tl-paljson').click();
+    $('tl-paljson').onchange = ev => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { M.importCustomPalette(String(r.result || '')); closeModal(); };
+      r.readAsText(f);
     };
     $('tl-ref').onclick = refImageDialog;
     // استخراج لوحة ألوان من صورة

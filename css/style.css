@@ -205,6 +205,11 @@ input, select { font-family: inherit; }
   flex: 1; background: var(--bg2); color: var(--txt); border: 1px solid var(--line);
   border-radius: 8px; padding: 5px; font-size: 12px;
 }
+#palette-shade {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px; min-width: 44px; font-weight: 700;
+}
+#palette-shade .ic { width: 16px; height: 16px; }
 .palette-foot button {
   background: var(--bg2); border: 1px solid var(--line); border-radius: 8px;
   padding: 5px 9px; font-size: 12px;
