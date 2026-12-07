@@ -821,7 +821,16 @@
       M.updateAnimDur();
       if (M.playing) { M.stopPlay(); M.togglePlay(); }
     };
-    $('anim-onion').onchange = ev => { M.onion = ev.target.checked; M.renderArt(); };
+    const onionBtn = $('frame-onion');
+    const syncOnion = () => {
+      const on = !!M.onion;
+      if (onionBtn) { onionBtn.classList.toggle('on', on); onionBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    };
+    if (onionBtn) onionBtn.onclick = () => {
+      M.onion = !M.onion; syncOnion(); M.renderArt();
+      if (M.toast) M.toast(M.onion ? 'شفافية الفريم السابق: شغّالة' : 'شفافية الفريم السابق: مقفولة');
+    };
+    syncOnion();
     $('anim-onion-next').onchange = ev => { M.onionNext = ev.target.checked; M.renderArt(); };
     $('anim-pingpong').onchange = ev => { M.pingpong = ev.target.checked; };
   }
