@@ -247,19 +247,21 @@ window.M = (function () {
   M.flatten = function (ctx, fi, skipOnion) {
     const s = M.state, f = s.frames[fi];
     ctx.clearRect(0, 0, s.w, s.h);
-    // جلد البصل: السابق أحمر والتالي أزرق، شبه شفافين
+    // جلد البصل: السابق أزرق فاتح والتالي برتقالي، ٣٠% — معاينة بس (skipOnion في كل مسارات التصدير)
     if (!skipOnion && M.onion && fi === s.activeFrame && s.frames.length > 1) {
       const n = s.frames.length;
       const tinted = (fr, color) => {
         const t = document.createElement('canvas'); t.width = s.w; t.height = s.h;
         const tc = t.getContext('2d');
         fr.layers.forEach(l => { if (l.visible) tc.drawImage(l.canvas, 0, 0); });
-        tc.globalCompositeOperation = 'source-in';
-        tc.fillStyle = color; tc.fillRect(0, 0, s.w, s.h);
+        // نصبغ فوق الرسم نفسه (مش نستبدل ألوانه) عشان الشبح يبان شكله مش مربع مصبوغ
+        tc.globalCompositeOperation = 'source-atop';
+        tc.globalAlpha = 0.5; tc.fillStyle = color; tc.fillRect(0, 0, s.w, s.h);
+        tc.globalAlpha = 1; tc.globalCompositeOperation = 'source-over';
         ctx.save(); ctx.globalAlpha = 0.3; ctx.drawImage(t, 0, 0); ctx.restore();
       };
-      tinted(s.frames[(fi - 1 + n) % n], '#ff4444');
-      if (M.onionNext) tinted(s.frames[(fi + 1) % n], '#44aaff');
+      if (fi > 0) tinted(s.frames[fi - 1], '#5fb0ff');
+      if (M.onionNext && fi < n - 1) tinted(s.frames[fi + 1], '#ff9a3c');
     }
     f.layers.forEach(l => {
       if (!l.visible) return;
