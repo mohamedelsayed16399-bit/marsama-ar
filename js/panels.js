@@ -382,7 +382,7 @@
     const el = $('anim-dur');
     if (el && M.state) {
       const total = M.state.frames.reduce((a, f) => a + (f.delay || 1), 0);
-      el.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-timer"></use></svg> إجمالي ' + M.ltr((total / M.fps).toFixed(1)) + ' ث';
+      el.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-timer"></use></svg> <span class="dur-w">إجمالي </span>' + M.ltr((total / M.fps).toFixed(1)) + ' ث';
     }
     const fd = $('fd-val');
     if (fd && M.state) fd.textContent = M.ltr((M.frame().delay || 1) + '×');

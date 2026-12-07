@@ -8,6 +8,8 @@
     const xb = $('modal').querySelector('.modal-x');
     if (xb) xb.onclick = closeModal;
     document.getElementById('modal-backdrop').classList.remove('hidden');
+    // جولة 113: توست قديم كان بيفضل طاير فوق المودال (مثال: تنبيه «اللوحة أكبر من الشاشة») — بيتشال وقت الفتح
+    const _t = document.getElementById('toast'); if (_t) _t.classList.add('hidden');
     if (M.sfx) M.sfx('open');
   }
   function closeModal() {
@@ -1199,7 +1201,7 @@
   // ---------- التصدير ----------
   function exportDialog() {
     openModal(`
-      <h2><svg class="ic" aria-hidden="true"><use href="#i-export"></use></svg> تصدير</h2>
+      <div class="ex-head"><h2><svg class="ic" aria-hidden="true"><use href="#i-export"></use></svg> تصدير</h2></div>
       <div class="ex-prev-wrap">
         <canvas id="ex-prev" width="112" height="112" aria-label="معاينة الحركة"></canvas>
         <div class="ex-prev-meta">
@@ -1231,7 +1233,20 @@
         <p style="font-size:13px;color:var(--muted)">جارٍ صنع الـ GIF… <span id="ex-pct">0%</span></p>
         <div class="progress-bar"><div id="ex-bar"></div></div>
       </div>
-      <div class="mbtns"><button class="mbtn" id="ex-close">إغلاق</button></div>`);
+      <div class="mbtns"><button class="mbtn" id="ex-close">إغلاق</button></div>
+      <div class="ex-foot">
+        <button class="mbtn primary" id="ex-f-png"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg> صورة PNG</button>
+        <button class="mbtn primary" id="ex-f-gif"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg> صورة GIF</button>
+        <button class="mbtn" id="ex-f-share"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg> مشاركة</button>
+      </div>`);
+    // جولة 113: العنوان والـX في سطر واحد + فوتر ثابت بأزرار التصدير الأساسية
+    (function exportChrome() {
+      const mx = $('modal').querySelector('.modal-x');
+      const head = $('modal').querySelector('.ex-head');
+      if (mx && head) head.appendChild(mx);
+      const wire = (fid, tid) => { const f = $(fid), t = $(tid); if (f && t) f.onclick = () => t.click(); };
+      wire('ex-f-png', 'ex-png'); wire('ex-f-gif', 'ex-gif'); wire('ex-f-share', 'ex-share-gif');
+    })();
     // جولة 79: تلميح أول استخدام لأزرار المشاركة (مرة واحدة بس)
     try {
       if (!localStorage.getItem('marsama:hintShare')) {

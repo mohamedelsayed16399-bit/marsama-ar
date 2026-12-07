@@ -1221,14 +1221,18 @@ input, select { font-family: inherit; }
   #anim-controls #anim-dur { font-size: 10px; }
   #anim-controls #anim-dur .ic { width: 12px; height: 12px; }
   #anim-controls {
-    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, rgba(0,0,0,.5) 4px, #000 10px);
-    mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, rgba(0,0,0,.5) 4px, #000 10px);
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, rgba(0,0,0,.22) 10px, rgba(0,0,0,.62) 18px, #000 24px);
+    mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, rgba(0,0,0,.22) 10px, rgba(0,0,0,.62) 18px, #000 24px);
   }
 }
 
-/* جولة 112: على 320 كلمة «السرعة» بتاكل مساحة سطر الحركة — الرقم ٦ جنب السلايدر بيكفي */
+/* جولة 113: «السرعة» تفضل موجودة على 320، واللي يتقصّر هو «إجمالي» (الأيقونة بتقول إنها مدة) */
 @media (max-width: 380px) {
-  #anim-controls .ac-speed .ac-lbl { display: none; }
+  #anim-dur .dur-w { display: none; }
+}
+/* لو ١٢٠ مش سايبة مكان لـ«0.2 ث» على 320×568، السلايدر ينزل ١٠٠ بس — الكانفس مايتلمسش */
+@media (max-width: 380px) and (max-height: 660px) {
+  #anim-controls .ac-speed #anim-fps { width: 100px; }
 }
 
 /* جولة 112: شريط ألوان سريع تحت الكانفس في الوضع المطوي فقط — طبقة فوقية مش بتحرك الكانفس */
@@ -1259,4 +1263,25 @@ body.frames-collapsed.fc-room #quick-colors { display: flex; }
   background-image: radial-gradient(circle, rgba(255,255,255,.06) 1px, transparent 1.2px);
   background-size: 18px 18px;
   background-position: center;
+}
+
+/* جولة 113: رأس مودال التصدير في سطر واحد + فوتر ثابت بأزرار التصدير الأساسية */
+.ex-head {
+  position: sticky; top: 0; z-index: 7; display: flex; align-items: center;
+  justify-content: space-between; gap: 8px; margin: -6px 0 6px;
+  padding: 4px 0 8px; background: var(--bg2);
+}
+.ex-head h2 { margin: 0; display: flex; align-items: center; gap: 8px; }
+.ex-head .modal-x { position: static; margin: 0; flex: 0 0 auto; }
+.ex-foot {
+  position: sticky; bottom: -20px; z-index: 7; display: flex; gap: 8px; flex-wrap: nowrap;
+  margin: 10px -20px -20px; padding: 10px 20px;
+  background: var(--bg2); border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 20px rgba(0,0,0,.45);
+}
+.ex-foot .mbtn { flex: 1 1 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; padding: 8px 6px; }
+.ex-foot .mbtn .ic { width: 16px; height: 16px; }
+@media (max-width: 380px) {
+  .ex-foot .mbtn { font-size: 12px; gap: 4px; }
+  .ex-foot .mbtn .ic { width: 14px; height: 14px; }
 }
