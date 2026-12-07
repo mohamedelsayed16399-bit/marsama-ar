@@ -707,21 +707,64 @@
       requestAnimationFrame(() => { if (M.syncQuickColorsRoom) M.syncQuickColorsRoom(); });
       setTimeout(() => { if (M.syncQuickColorsRoom) M.syncQuickColorsRoom(); }, 220);
     };
-    // جولة 112: شريط ألوان سريع تحت الكانفس — يظهر بس في الوضع المطوي ولما يكون فيه مساحة
+    // اللمسة الطويلة بتفتح الدرج وهو بيغطي الشريط، فرفع الصباع كان بيدوس على تبويب تحته
+    // (الطبقات) — بنبلع أول كليك بعد الفتح
+    let qcSwallowUntil = 0;
+    document.addEventListener('click', ev => {
+      if (Date.now() < qcSwallowUntil) { ev.stopPropagation(); ev.preventDefault(); qcSwallowUntil = 0; }
+    }, true);
+    // جولة 147: صف البالِت تحت الكانفس — نفس مصدر ألوان الدرج (الحالي + الأخيرة + اللوحة)،
+    // مساحة محجوزة في التخطيط، سكرول أفقي لو أكتر من ١٢، واللمسة الطويلة تفتح المنتقي الكامل
     M.renderQuickColors = function () {
       const box = $('quick-colors');
       if (!box) return;
-      const list = (M.recentColors || []).slice(0, 12);
+      const seen = Object.create(null), list = [];
+      const add = c => {
+        if (!c) return;
+        const k = String(c).toLowerCase();
+        if (seen[k]) return;
+        seen[k] = 1; list.push(c);
+      };
+      add(M.color);
+      (M.recentColors || []).forEach(add);
+      (M.palette || []).forEach(add);
+      const cur = String(M.color || '').toLowerCase();
       box.innerHTML = '';
-      list.forEach(c => {
+      list.slice(0, 12).forEach(c => {
         const b = document.createElement('button');
-        b.className = 'qc-sw'; b.style.background = c; b.dataset.c = c; b.title = c;
+        b.className = 'qc-sw' + (String(c).toLowerCase() === cur ? ' on' : '');
+        b.style.background = c;
+        b.dataset.c = c;
+        b.title = c;
         b.setAttribute('aria-label', 'اللون ' + c);
-        b.onclick = () => { M.setColor(c); M.pushRecent(c); };
+        let hold = null, fired = false;
+        const cancel = () => { if (hold) { clearTimeout(hold); hold = null; } b.classList.remove('hold'); };
+        b.addEventListener('pointerdown', () => {
+          fired = false;
+          b.classList.add('hold');
+          hold = setTimeout(() => {
+            hold = null; fired = true;
+            b.classList.remove('hold');
+            M.setColor(c); M.pushRecent(c);
+            qcSwallowUntil = Date.now() + 700;
+            if (M.openColorDrawer) M.openColorDrawer();
+          }, 480);
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, cancel));
+        b.addEventListener('pointermove', cancel);
+        b.onclick = () => { if (fired) { fired = false; return; } M.setColor(c); M.pushRecent(c); };
         box.appendChild(b);
       });
-      if (!list.length) box.style.display = 'none';
-      else box.style.display = '';
+      box.hidden = list.length === 0;
+    };
+    // اللمسة الطويلة = المنتقي الكامل (الدرج على تبويب الألوان)
+    M.openColorDrawer = function () {
+      window.__qcHold = Date.now();
+      document.body.classList.remove('hide-side');
+      const tab = document.querySelector('#side-tabs [data-tab="colors"]');
+      if (tab) tab.click();
+      if (M.buzz) M.buzz(10);
+      if (M.updateSideHint) { setTimeout(() => M.updateSideHint(), 80); setTimeout(() => M.updateSideHint(), 350); }
     };
     M.syncQuickColorsRoom = function () {
       const wrap = $('canvas-wrap'), holder = $('canvas-holder');
