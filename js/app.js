@@ -496,10 +496,10 @@ window.M = (function () {
     if (!M.perfect || path.length < 3) return path;
     const out = [path[0]];
     for (let i = 1; i < path.length - 1; i++) {
-      const [px, py] = path[i - 1], [cx, cy] = path[i], [nx, ny] = path[i + 1];
-      const diagPrev = px !== cx && py !== cy;      // الحالي قطري عن السابق
-      const orthNext = nx === cx || ny === cy;       // التالي مجاور محوريًا
-      if (diagPrev && orthNext) continue;            // زاوية درج: احذفها
+      const [px, py] = path[i - 1], [nx, ny] = path[i + 1];
+      // نحذف البكسل بس لو اللي قبله واللي بعده لازقين فيه (جيرة ٨ اتجاهات)،
+      // كده بنشيل زوايا الدرج الزيادة والخط يفضل متصل من غير أي نقط مقطوعة.
+      if (Math.abs(nx - px) <= 1 && Math.abs(ny - py) <= 1) continue;
       out.push(path[i]);
     }
     out.push(path[path.length - 1]);
@@ -1552,6 +1552,7 @@ window.M = (function () {
         let drawSeg = seg;
         if (M.tool === 'pencil' && M.brush === 1 && M.perfect) {
           curPath = curPath.concat(seg.slice(1));
+          if (curPath.length > 96) curPath = curPath.slice(-48); // نحافظ على سرعة الرسم في السحبات الطويلة
           drawSeg = perfectFilter(curPath).slice(-seg.length);
         }
         drawSeg.forEach(([x, y]) => drawBrush(ctx, x, y, M.tool === 'eraser'));

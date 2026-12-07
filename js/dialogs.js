@@ -1531,8 +1531,8 @@
       ${tooBig
         ? '<p style="color:var(--danger);font-size:13px">الرسمة كبيرة جدًا على لينك واحد (كثير من الفريمات/الطبقات). صدّرها كملف مشروع أو GIF بدلًا من ذلك.</p>'
         : '<div class="share-link-box" id="sh-link"></div>'}
-      <div class="mbtns">
-        ${tooBig ? '' : '<button class="mbtn primary" id="sh-copy"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg> نسخ اللينك</button>'}
+      ${tooBig ? '' : '<div class="mbtns" style="margin-top:12px"><button class="mbtn primary wfull" id="sh-copy"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg> نسخ اللينك</button></div>'}
+      <div class="mbtns" style="margin-top:8px">
         ${tooBig ? '' : '<button class="mbtn" id="sh-native"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg> إرسال</button>'}
         <button class="mbtn" id="sh-close">إغلاق</button>
       </div>`);

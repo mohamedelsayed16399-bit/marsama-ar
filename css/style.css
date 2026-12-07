@@ -830,3 +830,23 @@ input, select { font-family: inherit; }
 @media (max-width: 760px) {
   #preview-box { left: 50%; transform: translateX(-50%); bottom: auto; top: 90px; padding: 10px; }
 }
+
+/* جولة 102: كروت المعرض على الموبايل — صف أفقي بدل عمودين ضيقين.
+   قبل كده زرار الحذف كان بيتقص بره الكارت (overflow:hidden) والأزرار كانت ~31 بكسل. */
+@media (max-width: 430px) {
+  .gallery-grid { grid-template-columns: 1fr; }
+  .g-card {
+    display: grid; grid-template-columns: 68px minmax(0, 1fr);
+    align-items: center; gap: 6px 8px; padding: 8px;
+  }
+  .g-card img { width: 68px; height: 68px; grid-row: 1 / span 2; border-radius: 8px; }
+  .g-card .g-meta { padding: 0; min-width: 0; }
+  .g-card .g-btns { padding: 0; gap: 6px; }
+  .g-card .g-btns button { min-width: 44px; min-height: 44px; font-size: 12px; padding: 0 4px; }
+}
+
+/* جولة 102: «نسخ اللينك» بقى زرار بعرض النافذة لوحده — كان بيلف على سطرين جوه زرار ١٢٨ بكسل */
+.mbtn.wfull { flex: 1 1 auto; min-height: 46px; }
+@media (max-width: 430px) {
+  #modal .mbtns { flex-wrap: wrap; }
+}

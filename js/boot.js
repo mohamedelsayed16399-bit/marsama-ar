@@ -132,10 +132,11 @@
     }
   }
 
-  function welcome() {
+  function welcome(shared) {
     let seen = false;
     try { seen = !!localStorage.getItem('marsama:seen'); } catch (e) {}
-    if (seen) return;
+    // اللي داخل من لينك مشاركة يشوف الرسمة على طول — من غير مودال ترحيب يغطيها
+    if (seen || shared) return;
     try { localStorage.setItem('marsama:seen', '1'); } catch (e) {}
     M.openModal(`
       <h2>أهلًا بيك في مرسمة</h2>
@@ -253,7 +254,7 @@
     if (shared) M.toast('فُتحت رسمة مشاركة — عدّل عليها براحتك');
     shortcuts();
     registerSW();
-    welcome();
+    welcome(shared);
     initSideToggle();
     // ضبط الزوم بعد ما التخطيط يستقر (خطوط عربية + درج الموبايل) عشان الكانفس يبان كامل
     const refit = () => { if (M.state) M.fitZoom(); };
