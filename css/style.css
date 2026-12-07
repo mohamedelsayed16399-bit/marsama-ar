@@ -182,6 +182,21 @@ input, select { font-family: inherit; }
   background: #e43b44; cursor: pointer;
 }
 .color-meta { font-size: 12px; color: var(--muted); direction: ltr; }
+/* جولة 89: زرار إعدادات الظل واللوحة جوه رأس لوحة الألوان */
+.ph-right { display: flex; align-items: center; gap: 6px; }
+#palette-menu {
+  width: 44px; height: 44px; min-width: 44px; display: grid; place-items: center;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; color: var(--txt);
+}
+#palette-menu .ic { width: 18px; height: 18px; }
+.seg { display: flex; gap: 6px; margin: 8px 0 10px; }
+.seg button {
+  flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg3); color: var(--muted); font-family: inherit; font-size: 13px; cursor: pointer;
+}
+.seg button.on { background: rgba(124,92,255,.22); color: var(--txt); border-color: var(--accent); font-weight: 700; }
+.chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 13px; }
+.chk input { width: 22px; height: 22px; accent-color: var(--accent); }
 /* جولة 83: ظل وضوء سريع للون الحالي */
 .shade-pair { display: flex; gap: 6px; margin-inline-start: auto; }
 .shade-btn {

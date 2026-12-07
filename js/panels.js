@@ -72,6 +72,9 @@
     };
     const sh = $('palette-shade');
     if (sh) sh.onclick = () => { if (M.autoShade) M.autoShade(); };
+    if (M.loadShadeSettings) M.loadShadeSettings();
+    const pm = $('palette-menu');
+    if (pm) pm.onclick = () => M.paletteMenuDialog();
     $('color-input').oninput = ev => { M.setColor(ev.target.value); M.pushRecent(ev.target.value); };
     $('fg-swatch').onclick = () => $('color-input').click();
     // جولة 83: ظل / ضوء — ياخد الدرجة بضغطة ويسجّلها في «الأخيرة»
@@ -99,6 +102,46 @@
     });
     if (M.updateShades) M.updateShades();
   }
+
+  // جولة 89: نافذة إعدادات الظل + تصدير/استيراد لوحة الألوان (من لوحة الألوان نفسها)
+  M.paletteMenuDialog = function () {
+    const cfg = M.shadeSettings || { strength: 24, outer: true, inner: true };
+    const levels = [[14, 'خفيف'], [24, 'متوسط'], [36, 'قوي']];
+    M.openModal(`
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> لوحة الألوان والظل</h2>
+      <p style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:4px">شدة الظل التلقائي:</p>
+      <div class="seg" id="sh-seg">
+        ${levels.map(([v, n]) => `<button data-v="${v}" class="${cfg.strength === v ? 'on' : ''}">${n}</button>`).join('')}
+      </div>
+      <label class="chk"><input type="checkbox" id="sh-outer" ${cfg.outer ? 'checked' : ''}> ظل حواف الشكل</label>
+      <label class="chk"><input type="checkbox" id="sh-inner" ${cfg.inner ? 'checked' : ''}> ظل الحدود بين الألوان جوه الشكل</label>
+      <div class="export-list" style="margin-top:10px">
+        <button class="export-item" id="pm-export"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-export"></use></svg></span><span class="et"><b>تصدير لوحة «مخصصة»</b><span>ملف JSON بألوانك</span></span></button>
+        <button class="export-item" id="pm-import"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-new"></use></svg></span><span class="et"><b>استيراد لوحة ألوان</b><span>اختار ملف JSON وضيف ألوانه</span></span></button>
+      </div>
+      <div class="mbtns"><button class="mbtn primary" id="pm-done">تم</button></div>
+      <input type="file" id="pm-file" accept="application/json,.json" class="hidden">`);
+    const seg = $('sh-seg');
+    seg.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+        M.shadeSettings.strength = +btn.dataset.v;
+        M.saveShadeSettings();
+      };
+    });
+    $('sh-outer').onchange = ev => { M.shadeSettings.outer = ev.target.checked; M.saveShadeSettings(); };
+    $('sh-inner').onchange = ev => { M.shadeSettings.inner = ev.target.checked; M.saveShadeSettings(); };
+    $('pm-export').onclick = () => M.exportCustomPalette();
+    $('pm-import').onclick = () => $('pm-file').click();
+    $('pm-file').onchange = ev => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { M.importCustomPalette(String(r.result || '')); M.closeModal(); };
+      r.readAsText(f);
+    };
+    $('pm-done').onclick = () => M.closeModal();
+  };
 
   // ألوان مستخدمة في الطبقة الحالية — اضغط لاختيارها
   M.renderUsedColors = function () {

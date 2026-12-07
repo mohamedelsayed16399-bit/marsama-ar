@@ -527,30 +527,61 @@ window.M = (function () {
   function snapshotProject() { // للعمليات الهيكلية
     return M.serialize();
   }
-  // جولة 88: ظل تلقائي — يغمّق حواف الشكل السفلية واليمين بضغطة، بديتيرنج خفيف
+  // جولة 89: إعدادات الظل (شدة + خارجي/داخلي) محفوظة
+  M.shadeSettings = { strength: 24, outer: true, inner: true };
+  M.loadShadeSettings = function () {
+    try {
+      const s = JSON.parse(localStorage.getItem('marsama:shade') || 'null');
+      if (s && typeof s === 'object') M.shadeSettings = Object.assign(M.shadeSettings, s);
+    } catch (e) {}
+  };
+  M.saveShadeSettings = function () {
+    try { localStorage.setItem('marsama:shade', JSON.stringify(M.shadeSettings)); } catch (e) {}
+  };
+
+  // جولة 89: ظل تلقائي — حواف الشكل + الحدود بين الألوان جوه الشكل، بديتيرنج
   M.autoShade = function () {
     const s = M.state, lay = M.layer();
     if (!lay) return;
     if (lay.locked) { M.toast('الطبقة مقفولة — افتحها الأول'); return; }
+    const cfg = M.shadeSettings || { strength: 24, outer: true, inner: true };
     const ctx = lay.canvas.getContext('2d');
     const before = ctx.getImageData(0, 0, s.w, s.h);
     const d = before.data;
     const out = new Uint8ClampedArray(d);
     const at = (x, y) => (y * s.w + x) * 4;
+    const opaque = i => d[i + 3] >= 20;
+    const differ = (i, j) => Math.abs(d[i] - d[j]) + Math.abs(d[i + 1] - d[j + 1]) + Math.abs(d[i + 2] - d[j + 2]) > 60;
+    const base = cfg.strength / 100;
+    const darken = (i, k) => {
+      out[i] = Math.round(d[i] * k); out[i + 1] = Math.round(d[i + 1] * k); out[i + 2] = Math.round(d[i + 2] * k);
+    };
     let n = 0;
     for (let y = 0; y < s.h; y++) {
       for (let x = 0; x < s.w; x++) {
         const i = at(x, y);
-        if (d[i + 3] < 20) continue;
-        const belowEmpty = (y === s.h - 1) || d[at(x, y + 1) + 3] < 20;
-        const rightEmpty = (x === s.w - 1) || d[at(x + 1, y) + 3] < 20;
-        if (!belowEmpty && !rightEmpty) continue;
-        const amt = belowEmpty ? 30 : ((x + y) % 2 ? 22 : 10);   // ديتيرنج على الحافة اليمين
-        const k = 1 - amt / 100;
-        out[i] = Math.round(d[i] * k);
-        out[i + 1] = Math.round(d[i + 1] * k);
-        out[i + 2] = Math.round(d[i + 2] * k);
-        n++;
+        if (!opaque(i)) continue;
+        const belowI = (y < s.h - 1) ? at(x, y + 1) : -1;
+        const rightI = (x < s.w - 1) ? at(x + 1, y) : -1;
+        const belowOpaque = belowI >= 0 && opaque(belowI);
+        const rightOpaque = rightI >= 0 && opaque(rightI);
+        const outerBelow = !belowOpaque;              // حافة الشكل
+        const outerRight = !rightOpaque;
+        let hit = false, k = 1;
+        if (cfg.outer && (outerBelow || outerRight)) {
+          hit = true;
+          k = 1 - (outerBelow ? base : ((x + y) % 2 ? base * 0.75 : base * 0.35));
+        } else if (cfg.inner) {
+          // حد بين لونين مختلفين جوه نفس الشكل
+          const inBelow = belowOpaque && differ(i, belowI);
+          const inRight = rightOpaque && differ(i, rightI);
+          if (inBelow || inRight) {
+            hit = true;
+            k = 1 - (inBelow ? base * 0.85 : ((x + y) % 2 ? base * 0.6 : base * 0.3));
+          }
+        }
+        if (!hit) continue;
+        darken(i, k); n++;
       }
     }
     if (!n) { M.toast('مفيش شكل في الطبقة دي أظلّله'); return; }

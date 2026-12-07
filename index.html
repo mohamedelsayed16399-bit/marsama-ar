@@ -171,7 +171,10 @@ button,[role="button"],input[type="button"],input[type="submit"],input[type="res
   <aside id="sidepanel">
     <div class="panel" id="color-panel">
       <div class="panel-head"><span>الألوان</span>
-        <input type="color" id="color-input" value="#e43b44" title="اختر لونًا">
+        <span class="ph-right">
+          <button id="palette-menu" title="إعدادات الظل وتصدير/استيراد لوحة الألوان"><svg class="ic" aria-hidden="true"><use href="#i-tools"></use></svg></button>
+          <input type="color" id="color-input" value="#e43b44" title="اختر لونًا">
+        </span>
       </div>
       <div id="current-colors">
         <div id="fg-swatch" title="اللون الحالي"></div>
