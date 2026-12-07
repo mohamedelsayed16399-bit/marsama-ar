@@ -1842,6 +1842,8 @@ window.M = (function () {
     const t = document.getElementById('toast');
     opts = opts || {};
     t.textContent = msg;
+    // جولة 129: التوست والتنبيه في نفس الشريط — التنبيه بيسيب مكانه للتوست
+    const _co = document.getElementById('coach'); if (_co) _co.classList.add('hidden');
     t.classList.toggle('toast-bottom', !!opts.bottom);
     t.classList.remove('hidden');
     clearTimeout(toastT);
