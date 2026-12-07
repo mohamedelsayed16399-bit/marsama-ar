@@ -1,4 +1,4 @@
-const CACHE = 'marsama-v99';
+const CACHE = 'marsama-v100';
 const ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,9 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
-  './icons/cover.png'
+  './icons/cover.png',
+  './fonts/cairo-arabic.woff2',
+  './fonts/cairo-latin.woff2'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
