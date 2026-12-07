@@ -605,9 +605,11 @@
       tap.className = 'tpl-tap';
       tap.append(c, meta);
       const mv = document.createElement('button');
-      mv.className = 'tpl-move';
+      mv.className = 'tpl-play';
       mv.type = 'button';
-      mv.textContent = 'شوفها بتتحرك';
+      mv.setAttribute('aria-label', 'شوفها بتتحرك');
+      mv.title = 'شوفها بتتحرك';
+      mv.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg>';
       card.append(tap, mv);
       if ((t.frames || 1) > 1) animatedCards.push({ c, t });
       tap.onclick = () => loadT(t, false);
