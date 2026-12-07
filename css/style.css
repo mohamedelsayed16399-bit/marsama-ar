@@ -118,6 +118,7 @@ input, select { font-family: inherit; }
 #stage { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 #canvas-wrap {
   flex: 1; position: relative; overflow: hidden; min-height: 0; min-width: 0;
+  padding-top: 26px;
   background:
     radial-gradient(circle at 30% 20%, rgba(124,92,255,.06), transparent 50%),
     var(--bg);
@@ -152,7 +153,20 @@ input, select { font-family: inherit; }
 #float-bar button:hover { background: rgba(255,255,255,.16); }
 #float-bar .fb-ok { background: rgba(60,180,90,.25); border-color: rgba(60,180,90,.5); }
 #float-bar .fb-no { background: rgba(220,70,70,.22); border-color: rgba(220,70,70,.5); }
-#save-note { font-size: 11px; opacity: .55; margin-inline-start: 8px; }
+/* جولة 115: مؤشر الحفظ — شريط صغير فوق الكانفس، ظاهر بس بعد حفظ ناجح (أو خطأ) */
+#save-note {
+  display: inline-flex; align-items: center; gap: 4px;
+  position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+  z-index: 40; pointer-events: none; opacity: 0;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+  padding: 3px 10px; border-radius: 999px;
+  background: rgba(26, 26, 40, .92); border: 1px solid var(--line);
+  transition: opacity .18s ease;
+}
+#save-note.sn-show { opacity: 1; }
+#save-note.sn-err { background: #7a1f2b; border-color: #ff6b6b; color: #ffe3e3; }
+#save-note.sn-ok { color: #9fe6b4; }
+#save-note .sn-ic { width: 12px; height: 12px; }
 #stage-footer {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 6px 12px; background: var(--bg2); border-top: 1px solid var(--line);
@@ -789,7 +803,7 @@ input, select { font-family: inherit; }
 /* جولة 99: مساحة رسم أكبر على الموبايل — سطر واحد لكل شريط بدل اللف والزحلقة */
 @media (max-width: 430px) {
   #stage-footer { row-gap: 6px; }
-  #save-note { display: none; }
+
   #anim-controls {
     flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
     height: 44px; padding-bottom: 0; scrollbar-width: none;

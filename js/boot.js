@@ -248,8 +248,14 @@
     M.initPanels();
     M.initDialogs();
     const shared = loadFromHash();
-    if (!shared && !loadAutosave()) starterArt();
+    let restored = false;
+    if (!shared) { restored = loadAutosave(); if (!restored) starterArt(); else M.renderAll(); }
     else M.renderAll();
+    if (restored) {
+      // المستخدم لازم يعرف إن شغله رجع، وإلا هيفتكر إنه فتح على رسمة قديمة
+      setTimeout(() => { if (M.toast) M.toast('رجّعت شغلك اللي كان محفوظ على الجهاز'); }, 700);
+      if (M.paintSaveState) setTimeout(() => M.paintSaveState('ok', 'اتحفظ ' + M.ltr(String(new Date().getHours()).padStart(2,'0') + ':' + String(new Date().getMinutes()).padStart(2,'0'))), 750);
+    }
     M.initInput();
     if (shared) M.toast('فُتحت رسمة مشاركة — عدّل عليها براحتك');
     shortcuts();
@@ -261,5 +267,10 @@
     requestAnimationFrame(refit);
     setTimeout(refit, 300);
     window.addEventListener('load', () => setTimeout(refit, 60));
+    // جولة 115: اكتب فورًا قبل ما الصفحة تختفي (قفل الموبايل / تغيير التاب / إغلاق)
+    const flush = () => { try { if (M.autosaveNow) M.autosaveNow(); } catch (e) {} };
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('beforeunload', flush);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
   });
 })();

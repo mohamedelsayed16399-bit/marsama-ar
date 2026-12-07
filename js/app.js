@@ -1736,18 +1736,49 @@ window.M = (function () {
   };
 
   // ---------- حفظ تلقائي ----------
-  let autosaveT = null;
+  // جولة 115: المؤشر ما بيكدبش — «اتحفظ» مابتظهرش غير بعد ما الكتابة تنجح فعلًا،
+  // ولو فشلت (الذاكرة مليانة) بيقول «مش قادر أحفظ» ويفضل ظاهر + تنبيه بالحل.
+  let autosaveT = null, saveNoteT = null;
+  const snEl = () => document.getElementById('save-note');
+  const hhmm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const snIcon = n => '<svg class="ic sn-ic" aria-hidden="true"><use href="#i-' + n + '"></use></svg>';
+  function paintSave(state, txt) {
+    const el = snEl(); if (!el) return;
+    el.classList.remove('sn-show', 'sn-ok', 'sn-err');
+    if (state === 'pending') { el.innerHTML = snIcon('save') + 'بيتحفظ…'; el.classList.add('sn-show'); }
+    else if (state === 'ok') { el.innerHTML = snIcon('check') + txt; el.classList.add('sn-show', 'sn-ok'); }
+    else if (state === 'err') { el.innerHTML = snIcon('warn') + 'مش قادر أحفظ'; el.classList.add('sn-show', 'sn-err'); }
+    clearTimeout(saveNoteT);
+    if (state === 'ok') saveNoteT = setTimeout(() => { el.classList.remove('sn-show'); }, 2600);
+    // حالة الخطأ بتفضل ظاهرة لحد ما حفظ بعدها ينجح
+  }
+  function writeAutosave() {
+    try {
+      localStorage.setItem('marsama:autosave', JSON.stringify(M.serialize()));
+      M._saveFailed = false; M._saveWarned = false;
+      M.saveAt = new Date();
+      paintSave('ok', 'اتحفظ ' + M.ltr(hhmm(M.saveAt)));
+      return true;
+    } catch (e) {
+      M._saveFailed = true;
+      paintSave('err');
+      if (!M._saveWarned) {
+        M._saveWarned = true;
+        M.toast('مش قادر أحفظ على الجهاز — المساحة مليانة. نزّل ملف المشروع (تصدير ← ملف مشروع) عشان متخسرش شغلك');
+        // التنبيه بيغطي الشريط الأحمر — نخفيه لحد ما التنبيه يمشي وبعدها يفضل ظاهر
+        const el = snEl(); if (el) { el.classList.remove('sn-show'); setTimeout(() => paintSave('err'), 2400); }
+      }
+      return false;
+    }
+  }
   M.autosave = function () {
+    if (M._saveFailed) paintSave('err'); else paintSave('pending');
     clearTimeout(autosaveT);
-    autosaveT = setTimeout(() => {
-      try {
-        localStorage.setItem('marsama:autosave', JSON.stringify(M.serialize()));
-        const sn = document.getElementById('save-note');
-        if (sn) { const d = new Date(); const t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-          sn.innerHTML = '<svg class="ic sn-ic" aria-hidden="true"><use href="#i-check"></use></svg>' + 'اتحفظ ' + M.ltr(t); }
-      } catch (e) {}
-    }, 800);
+    autosaveT = setTimeout(writeAutosave, 800);
   };
+  // كتابة فورية عند إخفاء الصفحة/قفل التاب — الموبايل بيقتل التابات من غير تحذير
+  M.autosaveNow = function () { clearTimeout(autosaveT); return writeAutosave(); };
+  M.paintSaveState = paintSave;
 
   // ---------- توست ----------
   let toastT = null;
