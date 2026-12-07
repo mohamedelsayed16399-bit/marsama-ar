@@ -1633,3 +1633,29 @@ body.drawer-big #coach { display: none; }
 }
 /* جولة 157: لما «إعدادات أكتر» تتفتح، الشيت يطول شوية بدل ما آخر خيار يتقصّ */
 #modal.ex-sheet.adv-open { max-height: 94vh; }
+/* ===== جولة 158: تحدّي الرسم ===== */
+#ch-banner {
+  display: flex; align-items: center; gap: 8px; margin: 6px 8px 0; padding: 4px 6px 4px 10px;
+  border-radius: 12px; background: rgba(124,92,255,.16); border: 1px solid rgba(124,92,255,.55);
+  font-size: 13px; line-height: 1.4; color: var(--txt);
+}
+#ch-banner .ch-txt { flex: 1 1 auto; min-width: 0; }
+#ch-banner b { color: #fff; font-weight: 800; }
+#ch-banner .ch-btn {
+  flex: 0 0 auto; min-height: 44px; padding: 0 12px; border-radius: 10px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+#ch-banner .ch-x {
+  flex: 0 0 auto; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center;
+  justify-content: center; border-radius: 10px; color: var(--muted); cursor: pointer;
+}
+#ch-banner .ch-x .ic { width: 16px; height: 16px; }
+@media (max-width: 380px) {
+  #ch-banner { font-size: 12px; gap: 6px; }
+  #ch-banner .ch-btn { padding: 0 8px; font-size: 12px; }
+}
+.ch-word {
+  font-size: 34px; font-weight: 800; text-align: center; padding: 14px 10px; margin: 2px 0 10px;
+  border-radius: 14px; background: rgba(124,92,255,.14); border: 1px solid rgba(124,92,255,.45);
+}
+.ch-note { font-size: 10.5px; color: var(--muted); margin: 10px 0 0; word-break: break-all; direction: ltr; text-align: left; min-height: 14px; }
