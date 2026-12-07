@@ -391,8 +391,9 @@ input, select { font-family: inherit; }
 .empty-note { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 8px; }
 
 /* توست */
+#stage { position: relative; }
 #toast {
-  position: fixed; bottom: 22px; right: 50%; transform: translateX(50%);
+  position: absolute; top: 8px; bottom: auto; right: 50%; transform: translateX(50%);
   background: #2c2c44; border: 1px solid var(--line); color: var(--txt);
   padding: 9px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
   z-index: 100; box-shadow: 0 8px 30px rgba(0,0,0,.5); animation: toastIn .2s ease;
@@ -1189,3 +1190,44 @@ input, select { font-family: inherit; }
 #frames-bar.collapsed #frames-collapse .fcl { font-size: 12px; font-weight: 800; }
 #frames-bar.collapsed #frames-collapse #frames-count { font-size: 11px; opacity: .75; }
 #frames-bar.collapsed #frames-collapse .ic { transform: rotate(180deg); }
+
+/* جولة 111: التوست جوه المسرح فوق الكانفس — عمره ما يقعد فوق زرار أو شريط أدوات */
+@media (max-width: 760px) {
+  #toast { top: 6px; font-size: 12px; padding: 8px 12px; }
+}
+
+/* جولة 111: على الشاشات القصيرة الكانفس له حد أدنى حقيقي، وشريط الفريمات هو اللي يضغط
+   ويتزحلق جواه، وسطر الحركة يبقى سطر واحد بيتزحلق بدل ٣ سطور = ١٤٤ بكسل */
+@media (max-width: 760px) and (max-height: 660px) {
+  #canvas-wrap { min-height: 184px; }
+  #frames-bar { overflow-y: auto; }
+  #frames-strip { min-height: 46px; }
+  #anim-controls {
+    flex-direction: row; flex-wrap: nowrap; align-items: center;
+    height: 44px; min-height: 44px; gap: 10px; padding: 0; margin: 0 0 4px;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  }
+  #anim-controls::-webkit-scrollbar { display: none; }
+  #anim-controls {
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 30px);
+    mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 30px);
+  }
+  #anim-controls .ac-row { display: contents; }
+  #anim-controls .ac-row > * { flex: 0 0 auto; }
+  #anim-controls .ac-durgrp { align-self: center; }
+}
+
+/* جولة 111: الفيد على حرف شريط الأدوات بقى واضح (٣٦ بكسل) عشان القطع يبان إنه زحلقة */
+@media (max-width: 760px) {
+  body:not(.opts-open) #stage-footer {
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, rgba(0,0,0,.25) 10px, rgba(0,0,0,.7) 24px, #000 36px);
+    mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, rgba(0,0,0,.25) 10px, rgba(0,0,0,.7) 24px, #000 36px);
+  }
+}
+
+/* جولة 111: خلفية المسرح شبكة نقط خفيفة عشان المساحة الفاضية تبان «لوحة رسم» مش فراغ أسود */
+#canvas-wrap {
+  background-image: radial-gradient(circle, rgba(255,255,255,.06) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  background-position: center;
+}
