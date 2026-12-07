@@ -1287,6 +1287,18 @@
       mod.insertBefore(wrap, foot);
       mod.classList.add('ex-sheet');
     })();
+    // جولة 149: من غير Web Share، زرار «مشاركة» مابيعملش حاجة — زرار مخفي أحسن من زرار بيكدب.
+    // الـPNG والـGIF جنبه وبيعملوا الشغل، والستيكر بياخد عرض الشريط كله مكانه
+    (function exShareFit() {
+      if (typeof navigator.share === 'function') return;
+      const sh = document.getElementById('ex-f-share');
+      // بنخفيه مش بنشيله: كود تاني بيربط onclick عليه بعد كده
+      if (sh) { sh.style.display = 'none'; sh.disabled = true; sh.setAttribute('aria-hidden', 'true'); }
+      const st = document.getElementById('ex-f-sticker');
+      if (st) st.style.gridColumn = '1 / -1';
+      const more = document.getElementById('ex-more');
+      if (more) more.textContent = 'احفظ من تحت ↓';
+    })();
     // جولة 148: لو الفريم النشط فاضي، التصدير بيطلع ملف فاضي من غير أي تحذير — بنقولها قبل ما يصدّر
     (function exEmptyWarn() {
       const cv = document.getElementById('art-canvas');
