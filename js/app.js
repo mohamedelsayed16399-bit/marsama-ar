@@ -262,26 +262,26 @@ window.M = (function () {
         fr.layers.forEach(l => { if (l.visible) tc.drawImage(l.canvas, 0, 0); });
         const mask = tc.getImageData(0, 0, s.w, s.h).data;
         const under = ctx.getImageData(0, 0, s.w, s.h).data;
-        // خلفية الفريم السابق: لكل سطر اللون الغالب — لو سطر مليان بلون واحد يبقى ده خلفية ومنلوش
-        const rowBg = new Array(s.h).fill(-1);
-        for (let y = 0; y < s.h; y++) {
-          const h2 = new Map();
-          for (let x = 0; x < s.w; x++) {
-            const k = (y * s.w + x) * 4;
-            if (mask[k + 3] < 200) continue;
-            const key = (mask[k] << 16) | (mask[k + 1] << 8) | mask[k + 2];
-            h2.set(key, (h2.get(key) || 0) + 1);
-          }
-          let bk = -1, bn = 0;
-          h2.forEach((v, k) => { if (v > bn) { bn = v; bk = k; } });
-          if (bn >= s.w * 0.7) rowBg[y] = bk;
-        }
+        // خلفية الفريم السابق: ألوان حدود الفريم (اللي بتغطي أغلب الحواف) — مش لون السطر،
+        // عشان خط الأفق في الرسم الافتراضي مايتحسبش رسم ويفضل شبح
+        const hb = new Map();
+        const addB = (x, y) => {
+          const k = (y * s.w + x) * 4;
+          if (mask[k + 3] < 200) return;
+          const key = (mask[k] << 16) | (mask[k + 1] << 8) | mask[k + 2];
+          hb.set(key, (hb.get(key) || 0) + 1);
+        };
+        for (let x = 0; x < s.w; x++) { addB(x, 0); addB(x, s.h - 1); }
+        for (let y = 1; y < s.h - 1; y++) { addB(0, y); addB(s.w - 1, y); }
+        let bTotal = 0; hb.forEach(v => { bTotal += v; });
+        // كل لون لامس حدود الفريم = خلفية. الرسم اللي جوه مش لامس الحدود فمش بيتشال
+        const bgSet = new Set();
+        if (bTotal) hb.forEach((v, k) => { if (v >= 2) bgSet.add(k); });
         const out = tc.createImageData(s.w, s.h);
         const o = out.data;
         for (let k = 0; k < mask.length; k += 4) {
           if (mask[k + 3] < 40) continue;
-          const py = (k / 4 / s.w) | 0;
-          if (rowBg[py] >= 0 && ((mask[k] << 16) | (mask[k + 1] << 8) | mask[k + 2]) === rowBg[py]) continue;
+          if (bgSet.size && bgSet.has((mask[k] << 16) | (mask[k + 1] << 8) | mask[k + 2])) continue;
           const a = under[k + 3];
           const lum = a < 20 ? 18 : 0.299 * under[k] + 0.587 * under[k + 1] + 0.114 * under[k + 2];
           const c = lum > 128 ? dark : light;
