@@ -1118,3 +1118,19 @@ input, select { font-family: inherit; }
 @media (max-width: 760px) {
   #stage-footer .zoom-controls .fl { order: -3; margin-inline-end: 2px; }
 }
+
+/* جولة 109: لابل «فرشاة» قبل أرقام المقاسات + فاصل بينها وبين الزووم،
+   وفيد على حد شريط الأدوات عشان القص يبان مقصود */
+@media (max-width: 760px) {
+  #stage-footer #brush-quick { display: inline-flex; align-items: center; gap: 4px; }
+  #stage-footer #brush-quick .fb {
+    display: inline-block; font-size: 10px; font-weight: 800; color: var(--muted);
+    white-space: nowrap; padding-inline-end: 4px; border-inline-end: 1px solid var(--line);
+    align-self: center;
+  }
+  #toolbar { position: relative; }
+  #toolbar::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 18px;
+    background: linear-gradient(to right, var(--bg2), transparent); pointer-events: none; z-index: 4;
+  }
+}
