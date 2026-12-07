@@ -527,70 +527,124 @@ window.M = (function () {
   function snapshotProject() { // للعمليات الهيكلية
     return M.serialize();
   }
-  // جولة 89: إعدادات الظل (شدة + خارجي/داخلي) محفوظة
-  M.shadeSettings = { strength: 24, outer: true, inner: true };
+  // جولة 90: إعدادات الظل — ٣ شدات كل واحدة بعمق مختلف (مسافة الظل) مش لون مختلف
+  M.SHADE_LEVELS = [
+    { key: 'light',  label: 'خفيف',  depth: 2, strength: 0.16 },
+    { key: 'medium', label: 'متوسط', depth: 4, strength: 0.24 },
+    { key: 'strong', label: 'قوي',   depth: 6, strength: 0.32 }
+  ];
+  M.shadeSettings = { level: 'medium', outer: true, inner: true };
   M.loadShadeSettings = function () {
     try {
       const s = JSON.parse(localStorage.getItem('marsama:shade') || 'null');
       if (s && typeof s === 'object') M.shadeSettings = Object.assign(M.shadeSettings, s);
     } catch (e) {}
+    if (!M.SHADE_LEVELS.some(l => l.key === M.shadeSettings.level)) M.shadeSettings.level = 'medium';
   };
   M.saveShadeSettings = function () {
     try { localStorage.setItem('marsama:shade', JSON.stringify(M.shadeSettings)); } catch (e) {}
   };
+  M.shadeLevel = function () {
+    const k = (M.shadeSettings && M.shadeSettings.level) || 'medium';
+    return M.SHADE_LEVELS.find(l => l.key === k) || M.SHADE_LEVELS[1];
+  };
 
-  // جولة 89: ظل تلقائي — حواف الشكل + الحدود بين الألوان جوه الشكل، بديتيرنج
+  // تدرّج حقيقي: مسافة كل بكسل عن الحافة (chamfer 3-4) → تغميق ناعم بيختفي عند العمق
   M.autoShade = function () {
     const s = M.state, lay = M.layer();
     if (!lay) return;
     if (lay.locked) { M.toast('الطبقة مقفولة — افتحها الأول'); return; }
-    const cfg = M.shadeSettings || { strength: 24, outer: true, inner: true };
+    const cfg = Object.assign({ level: 'medium', outer: true, inner: true }, M.shadeSettings || {});
+    const lvl = M.shadeLevel();
+    const depth = lvl.depth, strength = lvl.strength;
+    const W = s.w, H = s.h, N = W * H;
     const ctx = lay.canvas.getContext('2d');
-    const before = ctx.getImageData(0, 0, s.w, s.h);
-    const d = before.data;
+    const before = ctx.getImageData(0, 0, W, H);
+    // لو الكانفس لسه زي آخر نتيجة ظل، ابدأ من الأصل — عشان تدوس «ظل» تاني أو تغيّر الشدة ما يغمّقش فوق بعضه
+    let baseData = before.data;
+    if (M._shadeBase && M._shadeOut && M._shadeF === s.activeFrame && M._shadeL === s.activeLayer && M._shadeOut.length === before.data.length) {
+      let same = true;
+      for (let i = 0; i < before.data.length; i++) { if (before.data[i] !== M._shadeOut[i]) { same = false; break; } }
+      if (same) baseData = M._shadeBase;
+    }
+    const d = baseData;
     const out = new Uint8ClampedArray(d);
-    const at = (x, y) => (y * s.w + x) * 4;
-    const opaque = i => d[i + 3] >= 20;
-    const differ = (i, j) => Math.abs(d[i] - d[j]) + Math.abs(d[i + 1] - d[j + 1]) + Math.abs(d[i + 2] - d[j + 2]) > 60;
-    const base = cfg.strength / 100;
-    const darken = (i, k) => {
-      out[i] = Math.round(d[i] * k); out[i + 1] = Math.round(d[i + 1] * k); out[i + 2] = Math.round(d[i + 2] * k);
+    const op = new Uint8Array(N);
+    for (let i = 0; i < N; i++) op[i] = d[i * 4 + 3] >= 20 ? 1 : 0;
+    const differ = (a, b) => Math.abs(d[a * 4] - d[b * 4]) + Math.abs(d[a * 4 + 1] - d[b * 4 + 1]) + Math.abs(d[a * 4 + 2] - d[b * 4 + 2]) > 60;
+
+    // خريطة مسافات: boundary[i] يبدأ ١ وبعدين انتشار chamfer جوه البكسلات المعتمة بس
+    const distMap = boundary => {
+      const dist = new Float32Array(N);
+      for (let i = 0; i < N; i++) dist[i] = boundary[i] ? 1 : (op[i] ? 1e9 : -1);
+      const relax = (i, j, w) => { if (dist[j] > 0 && dist[j] + w < dist[i]) dist[i] = dist[j] + w; };
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (dist[i] <= 0) continue;
+        if (x > 0) relax(i, i - 1, 1);
+        if (y > 0) relax(i, i - W, 1);
+        if (x > 0 && y > 0) relax(i, i - W - 1, 1.4142);
+        if (x < W - 1 && y > 0) relax(i, i - W + 1, 1.4142);
+      }
+      for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
+        const i = y * W + x;
+        if (dist[i] <= 0) continue;
+        if (x < W - 1) relax(i, i + 1, 1);
+        if (y < H - 1) relax(i, i + W, 1);
+        if (x < W - 1 && y < H - 1) relax(i, i + W + 1, 1.4142);
+        if (x > 0 && y < H - 1) relax(i, i + W - 1, 1.4142);
+      }
+      return dist;
+    };
+
+    // حواف اتجاهية: BR = تحت/يمين (الظل القوي)، TL = فوق/شمال (ظل خفيف) عشان الشكل يبان مستنير من فوق
+    const oBR = new Uint8Array(N), oTL = new Uint8Array(N), iBR = new Uint8Array(N), iTL = new Uint8Array(N);
+    const nb = (x, y) => (x < 0 || x >= W || y < 0 || y >= H) ? -1 : y * W + x;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (!op[i]) continue;
+      const below = nb(x, y + 1), right = nb(x + 1, y), above = nb(x, y - 1), left = nb(x - 1, y);
+      const trans = j => j < 0 || !op[j];
+      const diff = j => j >= 0 && op[j] && differ(i, j);
+      if (trans(below) || trans(right)) oBR[i] = 1;
+      if (trans(above) || trans(left)) oTL[i] = 1;
+      if (diff(below) || diff(right)) iBR[i] = 1;
+      if (diff(above) || diff(left)) iTL[i] = 1;
+    }
+
+    const dOBR = cfg.outer ? distMap(oBR) : null;
+    const dOTL = cfg.outer ? distMap(oTL) : null;
+    const dIBR = cfg.inner ? distMap(iBR) : null;
+    const dITL = cfg.inner ? distMap(iTL) : null;
+    // factor: ١ = بدون تغميق، وأغمق قيمة عند الحافة
+    const falloff = dd => {
+      if (!(dd > 0) || dd > 1e8) return 1;
+      const t = Math.min(1, (dd - 1) / depth);
+      return 1 - strength * (1 - t);
     };
     let n = 0;
-    for (let y = 0; y < s.h; y++) {
-      for (let x = 0; x < s.w; x++) {
-        const i = at(x, y);
-        if (!opaque(i)) continue;
-        const belowI = (y < s.h - 1) ? at(x, y + 1) : -1;
-        const rightI = (x < s.w - 1) ? at(x + 1, y) : -1;
-        const belowOpaque = belowI >= 0 && opaque(belowI);
-        const rightOpaque = rightI >= 0 && opaque(rightI);
-        const outerBelow = !belowOpaque;              // حافة الشكل
-        const outerRight = !rightOpaque;
-        let hit = false, k = 1;
-        if (cfg.outer && (outerBelow || outerRight)) {
-          hit = true;
-          k = 1 - (outerBelow ? base : ((x + y) % 2 ? base * 0.75 : base * 0.35));
-        } else if (cfg.inner) {
-          // حد بين لونين مختلفين جوه نفس الشكل
-          const inBelow = belowOpaque && differ(i, belowI);
-          const inRight = rightOpaque && differ(i, rightI);
-          if (inBelow || inRight) {
-            hit = true;
-            k = 1 - (inBelow ? base * 0.85 : ((x + y) % 2 ? base * 0.6 : base * 0.3));
-          }
-        }
-        if (!hit) continue;
-        darken(i, k); n++;
-      }
+    const soft = (f, w) => 1 - (1 - f) * w;   // تخفيف شدة اتجاه معيّن
+    for (let i = 0; i < N; i++) {
+      if (!op[i]) continue;
+      let f = 1;
+      if (dOBR) { f = Math.min(f, falloff(dOBR[i])); f = Math.min(f, soft(falloff(dOTL[i]), 0.45)); }
+      if (dIBR) { f = Math.min(f, soft(falloff(dIBR[i]), 0.85)); f = Math.min(f, soft(falloff(dITL[i]), 0.4)); }
+      if (f >= 0.999) continue;
+      out[i * 4] = Math.round(d[i * 4] * f);
+      out[i * 4 + 1] = Math.round(d[i * 4 + 1] * f);
+      out[i * 4 + 2] = Math.round(d[i * 4 + 2] * f);
+      n++;
     }
-    if (!n) { M.toast('مفيش شكل في الطبقة دي أظلّله'); return; }
-    ctx.putImageData(new ImageData(out, s.w, s.h), 0, 0);
+    if (!n) { M.toast('مفيش شكل في الطبقة دي ياخد ظل'); return; }
+    ctx.putImageData(new ImageData(out, W, H), 0, 0);
+    M._shadeBase = new Uint8ClampedArray(d);
+    M._shadeOut = new Uint8ClampedArray(out);
+    M._shadeF = s.activeFrame; M._shadeL = s.activeLayer;
     M.pushUndo({ label: 'ظل تلقائي', type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
     M.renderAll();
     if (M.renderUsedColors) M.renderUsedColors();
     M.autosave();
-    M.toast('اتظلّل ' + n + ' بكسل — Ctrl+Z يرجّعهم');
+    M.toast('اتظلّل ' + n + ' بكسل (' + lvl.label + ') — Ctrl+Z يرجّعهم');
   };
 
   // جولة 88: تصدير/استيراد اللوحة المخصصة كملف

@@ -103,15 +103,15 @@
     if (M.updateShades) M.updateShades();
   }
 
-  // جولة 89: نافذة إعدادات الظل + تصدير/استيراد لوحة الألوان (من لوحة الألوان نفسها)
+  // جولة 90: نافذة إعدادات الظل + تصدير/استيراد لوحة الألوان (من لوحة الألوان نفسها)
   M.paletteMenuDialog = function () {
-    const cfg = M.shadeSettings || { strength: 24, outer: true, inner: true };
-    const levels = [[14, 'خفيف'], [24, 'متوسط'], [36, 'قوي']];
+    const cfg = M.shadeSettings || { level: 'medium', outer: true, inner: true };
+    const levels = M.SHADE_LEVELS || [{ key: 'medium', label: 'متوسط', depth: 4, strength: 0.24 }];
     M.openModal(`
       <h2><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> لوحة الألوان والظل</h2>
-      <p style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:4px">شدة الظل التلقائي:</p>
+      <p style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:4px">قوة الظل التلقائي (بتغيّر عمق التدرّج):</p>
       <div class="seg" id="sh-seg">
-        ${levels.map(([v, n]) => `<button data-v="${v}" class="${cfg.strength === v ? 'on' : ''}">${n}</button>`).join('')}
+        ${levels.map(l => `<button data-k="${l.key}" class="${cfg.level === l.key ? 'on' : ''}">${l.label}</button>`).join('')}
       </div>
       <label class="chk"><input type="checkbox" id="sh-outer" ${cfg.outer ? 'checked' : ''}> ظل حواف الشكل</label>
       <label class="chk"><input type="checkbox" id="sh-inner" ${cfg.inner ? 'checked' : ''}> ظل الحدود بين الألوان جوه الشكل</label>
@@ -125,7 +125,7 @@
     seg.querySelectorAll('button').forEach(btn => {
       btn.onclick = () => {
         seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
-        M.shadeSettings.strength = +btn.dataset.v;
+        M.shadeSettings.level = btn.dataset.k;
         M.saveShadeSettings();
       };
     });
