@@ -1609,3 +1609,19 @@ body.drawer-big #coach { display: none; }
 .tpl-acts { margin-bottom: 6px; }
 /* جولة 153ب: الزراير اللي لسه مش مفعّلة تبان باهتة، و«كانفس فاضي» جنبهم فوق القوالب */
 .tpl-acts #tpl-go:disabled, .tpl-acts #tpl-move:disabled { opacity: .42; }
+/* جولة 154: الكروت هي الزراير — مفيش زرار كبير معطّل، ولكل قالب زرار «شوفها بتتحرك» ٤٤ بكسل */
+.tpl-card { padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+.tpl-tap { cursor: pointer; display: block; }
+.tpl-card .tpl-move {
+  min-height: 44px; width: 100%; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--bg2); color: var(--txt); font-family: inherit; font-size: 11.5px; font-weight: 700;
+  cursor: pointer; padding: 2px 4px; line-height: 1.2;
+}
+.tpl-card .tpl-move:hover { border-color: var(--accent); }
+@media (max-width: 430px) {
+  #modal .templates-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tpl-card canvas { width: 56px; height: 56px; }
+  .tpl-card .tpl-meta { min-height: 0; margin-top: 2px; }
+  .tpl-card .tpl-name { font-size: 11px; }
+  .tpl-card .tpl-badge { font-size: 9.5px; padding: 0 4px; }
+}
