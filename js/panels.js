@@ -694,7 +694,35 @@
       if (btn) btn.setAttribute('aria-expanded', on ? 'false' : 'true');
       try { localStorage.setItem(FC_KEY, on ? '1' : '0'); } catch (e) {}
       M.updateFramesCount();
+      document.body.classList.toggle('frames-collapsed', !!on);
       if (!silent) { M.fitZoom(); if (M.renderAll) M.renderAll(); }
+      if (M.renderQuickColors) M.renderQuickColors();
+      requestAnimationFrame(() => { if (M.syncQuickColorsRoom) M.syncQuickColorsRoom(); });
+      setTimeout(() => { if (M.syncQuickColorsRoom) M.syncQuickColorsRoom(); }, 220);
+    };
+    // جولة 112: شريط ألوان سريع تحت الكانفس — يظهر بس في الوضع المطوي ولما يكون فيه مساحة
+    M.renderQuickColors = function () {
+      const box = $('quick-colors');
+      if (!box) return;
+      const list = (M.recentColors || []).slice(0, 12);
+      box.innerHTML = '';
+      list.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'qc-sw'; b.style.background = c; b.dataset.c = c; b.title = c;
+        b.setAttribute('aria-label', 'اللون ' + c);
+        b.onclick = () => { M.setColor(c); M.pushRecent(c); };
+        box.appendChild(b);
+      });
+      if (!list.length) box.style.display = 'none';
+      else box.style.display = '';
+    };
+    M.syncQuickColorsRoom = function () {
+      const wrap = $('canvas-wrap'), holder = $('canvas-holder');
+      if (!wrap || !holder) return;
+      const wr = wrap.getBoundingClientRect(), hr = holder.getBoundingClientRect();
+      const room = wr.bottom - hr.bottom;
+      const on = document.body.classList.contains('frames-collapsed') && room >= 64;
+      document.body.classList.toggle('fc-room', on);
     };
     const fcol = $('frames-collapse');
     if (fcol) fcol.onclick = () => M.setFramesCollapsed(!$('frames-bar').classList.contains('collapsed'));

@@ -1695,6 +1695,7 @@ window.M = (function () {
       b.onclick = () => M.setColor(c);
       box.appendChild(b);
     });
+    if (M.renderQuickColors) M.renderQuickColors();
     M.syncColorSections();
   };
   M.saveCustomPalette = function () {

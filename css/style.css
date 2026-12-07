@@ -1215,7 +1215,36 @@ input, select { font-family: inherit; }
   #anim-controls .ac-row { display: contents; }
   #anim-controls .ac-row > * { flex: 0 0 auto; }
   #anim-controls .ac-durgrp { align-self: center; }
+  #anim-controls { gap: 4px; }
+  #anim-controls .ac-speed { gap: 4px; }
+  #anim-controls .ac-speed #anim-fps { width: 120px; height: 44px; }
+  #anim-controls #anim-dur { font-size: 10px; }
+  #anim-controls #anim-dur .ic { width: 12px; height: 12px; }
+  #anim-controls {
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, rgba(0,0,0,.5) 4px, #000 10px);
+    mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, rgba(0,0,0,.5) 4px, #000 10px);
+  }
 }
+
+/* جولة 112: على 320 كلمة «السرعة» بتاكل مساحة سطر الحركة — الرقم ٦ جنب السلايدر بيكفي */
+@media (max-width: 380px) {
+  #anim-controls .ac-speed .ac-lbl { display: none; }
+}
+
+/* جولة 112: شريط ألوان سريع تحت الكانفس في الوضع المطوي فقط — طبقة فوقية مش بتحرك الكانفس */
+#quick-colors {
+  display: none; position: absolute; left: 8px; right: 8px; bottom: 8px;
+  gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 2px; z-index: 5;
+  scrollbar-width: none;
+}
+#quick-colors::-webkit-scrollbar { display: none; }
+body.frames-collapsed.fc-room #quick-colors { display: flex; }
+#quick-colors .qc-sw {
+  flex: 0 0 auto; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  border-radius: 10px; border: 1px solid rgba(255,255,255,.28); cursor: pointer;
+  padding: 0; box-shadow: 0 2px 10px rgba(0,0,0,.45);
+}
+#quick-colors .qc-sw:active { transform: scale(.94); }
 
 /* جولة 111: الفيد على حرف شريط الأدوات بقى واضح (٣٦ بكسل) عشان القطع يبان إنه زحلقة */
 @media (max-width: 760px) {
