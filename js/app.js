@@ -1703,6 +1703,9 @@ window.M = (function () {
     M.color = hex;
     const sw = document.getElementById('fg-swatch');
     if (sw) sw.style.background = hex;
+    // جولة 132: الزرار الظاهر في شريط الأدوات بيعرض اللون الحالي
+    const dot = document.getElementById('c-dot');
+    if (dot) dot.style.background = hex;
     const hx = document.getElementById('color-hex');
     if (hx) hx.textContent = hex.toUpperCase();
     const ci = document.getElementById('color-input');
@@ -1796,14 +1799,15 @@ window.M = (function () {
   function paintSave(state, txt) {
     const el = snEl(); if (!el) return;
     el.classList.remove('sn-show', 'sn-ok', 'sn-err');
-    if (state === 'pending') { el.innerHTML = snIcon('save') + 'بيتحفظ…'; el.classList.add('sn-show'); }
-    else if (state === 'ok') { el.innerHTML = snIcon('check') + txt; el.classList.add('sn-show', 'sn-ok'); }
+    // جولة 132: التنبيه اللي فوق الكانفس ليه الأولوية على شارة الحفظ — مايتقاطعوش أبدًا
+    const _co = document.getElementById('coach');
+    const _coachUp = !!(_co && !_co.classList.contains('hidden'));
+    if (state === 'pending') { el.innerHTML = snIcon('save') + 'بيتحفظ…'; if (!_coachUp) el.classList.add('sn-show'); }
+    else if (state === 'ok') { el.innerHTML = snIcon('check') + txt; if (!_coachUp) el.classList.add('sn-show', 'sn-ok'); }
     else if (state === 'err') { el.innerHTML = snIcon('warn') + 'مش قادر أحفظ'; el.classList.add('sn-show', 'sn-err'); }
     // جولة 129: المثال الأصلي مفتوح = مفيش شارة حفظ خالص.
     // «اتحفظ 09:52» وهو مجرد مثال من المعرض بتوحي إن المستخدم حفظ شغله للتو، وده مش صحيح.
     else if (state === 'demo' || state === 'clear') { el.innerHTML = ''; }
-    // جولة 129: أول حفظ بعد التعديل بيمسح تنبيه «دورك…» — الشارة والتنبيه في نفس الشريط
-    if (state === 'ok') { const co = document.getElementById('coach'); if (co) co.classList.add('hidden'); }
     clearTimeout(saveNoteT);
     if (state === 'ok') saveNoteT = setTimeout(() => { el.classList.remove('sn-show'); }, 2600);
     // حالة الخطأ بتفضل ظاهرة لحد ما حفظ بعدها ينجح

@@ -138,6 +138,9 @@
     if (!el) return;
     try { if (localStorage.getItem('marsama:coached')) return; } catch (e) {}
     el.classList.remove('hidden');
+    // جولة 132: التنبيه بياخد مكانه لوحده — شارة الحفظ بتستخبى وهو ظاهر
+    const _badge = document.getElementById('save-note');
+    if (_badge && !_badge.classList.contains('sn-err')) _badge.classList.remove('sn-show');
     const hide = () => {
       el.classList.add('hidden');
       try { localStorage.setItem('marsama:coached', '1'); } catch (e) {}
@@ -248,6 +251,22 @@
       </div>`);
     document.getElementById('w-go').onclick = () => { M.closeModal(); coach(); };
     document.getElementById('w-demo').onclick = () => { M.closeModal(); demoAnim(); coach(); };
+  }
+
+  // جولة 132: زرار «ألوان» في شريط الأدوات بيفتح لوحة الألوان على طول
+  function initColorBtn() {
+    const btn = document.getElementById('btn-colors');
+    if (!btn) return;
+    const dot = document.getElementById('c-dot');
+    if (dot && M.color) dot.style.background = M.color;
+    btn.onclick = () => {
+      document.body.classList.remove('hide-side');
+      const tab = document.querySelector('#side-tabs [data-tab="colors"]');
+      if (tab) tab.click();
+      if (M.buzz) M.buzz(10);
+      setTimeout(() => { if (M.updateSideHint) M.updateSideHint(); }, 80);
+      setTimeout(() => { if (M.updateSideHint) M.updateSideHint(); }, 350);
+    };
   }
 
   function initSideToggle() {
@@ -363,6 +382,7 @@
     shortcuts();
     registerSW();
     welcome(shared);
+    initColorBtn();
     initSideToggle();
     // ضبط الزوم بعد ما التخطيط يستقر (خطوط عربية + درج الموبايل) عشان الكانفس يبان كامل
     const refit = () => { if (M.state) M.fitZoom(); };

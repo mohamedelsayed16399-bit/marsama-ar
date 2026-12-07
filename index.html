@@ -43,7 +43,7 @@ button,[role="button"],input[type="button"],input[type="submit"],input[type="res
     <button id="btn-gallery" class="tbtn" title="معرض أعمالك"><svg class="ic" aria-hidden="true"><use href="#i-gallery"></use></svg><span class="tl">المعرض</span></button>
     <button id="btn-templates" class="tbtn" title="قوالب جاهزة"><svg class="ic" aria-hidden="true"><use href="#i-templates"></use></svg><span class="tl">قوالب</span></button>
     <button id="btn-save" class="tbtn" title="حفظ في المعرض"><svg class="ic" aria-hidden="true"><use href="#i-save"></use></svg><span class="tl">حفظ</span></button>
-    <button id="btn-export" class="tbtn accent" title="تصدير الصورة أو الحركة"><svg class="ic" aria-hidden="true"><use href="#i-export"></use></svg><span class="tl">تصدير</span></button>
+    <button id="btn-export" class="tbtn" title="تصدير الصورة أو الحركة"><svg class="ic" aria-hidden="true"><use href="#i-export"></use></svg><span class="tl">تصدير</span></button>
     <button id="btn-share" class="tbtn accent2" title="لينك مشاركة لفنك"><svg class="ic" aria-hidden="true"><use href="#i-share"></use></svg><span class="tl">مشاركة</span></button>
     <button id="btn-tools" class="tbtn" title="أدوات إضافية: استيراد صورة، حجم اللوحة"><svg class="ic" aria-hidden="true"><use href="#i-tools"></use></svg><span class="tl">أدوات</span></button>
     <button id="btn-keys" class="tbtn" title="اختصارات لوحة المفاتيح"><svg class="ic" aria-hidden="true"><use href="#i-keys"></use></svg></button>
@@ -56,6 +56,7 @@ button,[role="button"],input[type="button"],input[type="submit"],input[type="res
   <!-- شريط الأدوات -->
   <aside id="toolbar" aria-label="الأدوات">
     <div class="tool-pinned" role="group" aria-label="تراجع وإعادة">
+    <button id="btn-colors" class="tool util color-btn" title="الألوان — غيّر لون الرسم" aria-label="الألوان — غيّر لون الرسم"><span class="c-dot" id="c-dot" aria-hidden="true"></span><span>ألوان</span></button>
     <button id="btn-undo" class="tool util" title="تراجع (Ctrl+Z)"><svg class="ic" aria-hidden="true"><use href="#i-undo"></use></svg><span>تراجع</span></button>
     <button id="btn-redo" class="tool util" title="إعادة (Ctrl+Y)"><svg class="ic" aria-hidden="true"><use href="#i-redo"></use></svg><span>إعادة</span></button>
     <button id="tools-more" class="tool util" title="كل أدوات الرسم" aria-label="كل أدوات الرسم"><svg class="ic" aria-hidden="true"><use href="#i-templates"></use></svg><span>أدوات</span></button>
@@ -158,7 +159,7 @@ button,[role="button"],input[type="button"],input[type="submit"],input[type="res
         <span>الفريمات</span>
         <!-- جولة 101: «فريم جديد» و«حذف» مثبّتين بره الصف اللي بيتزحلق — كانوا بيختفوا على 320 -->
         <div class="mini-btns fh-main">
-          <button id="frame-add" title="فريم جديد"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+          <button id="frame-add" title="فريم جديد"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg><span class="tl">فريم</span></button>
           <button id="frame-dup" title="تكرار الفريم"><svg class="ic" aria-hidden="true"><use href="#i-dup"></use></svg></button>
           <button id="frame-del" title="حذف الفريم"><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg></button>
           <button id="frame-right" title="قدّم الفريم"><svg class="ic" aria-hidden="true"><use href="#i-right"></use></svg></button>

@@ -1363,3 +1363,32 @@ body.frames-collapsed.fc-room #quick-colors { display: flex; }
   .ex-foot .mbtn { font-size: 12px; gap: 4px; }
   .ex-foot .mbtn .ic { width: 14px; height: 14px; }
 }
+
+/* ===== جولة 132: من لقطات المستخدم الجديد ===== */
+/* ١) زرار الألوان ظاهر على الشاشة وبيعرض اللون الحالي — مش جوه صف بيتزحلق */
+.color-btn { gap: 2px; }
+.color-btn .c-dot {
+  width: 22px; height: 22px; border-radius: 50%; background: #e43b44;
+  border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.55); display: block;
+}
+@media (max-width: 760px) {
+  /* ٢) كلمة صغيرة تحت أهم تلاتة: حفظ / تصدير / مشاركة */
+  .top-actions #btn-save .tl,
+  .top-actions #btn-export .tl,
+  .top-actions #btn-share .tl {
+    display: block; font-size: 9px; line-height: 1; margin-top: 2px; opacity: .95;
+  }
+  .top-actions #btn-save, .top-actions #btn-export, .top-actions #btn-share {
+    flex-direction: column; justify-content: center; gap: 0; padding: 3px 6px;
+  }
+  /* ١ب) كلمة «ألوان» تحت النقطة — الزرار يقول اسمه مش أيقونة بس */
+  #toolbar .color-btn > span:last-child { display: block; font-size: 9px; color: var(--txt); }
+  /* ٣) «فريم» تحت زائد الفريم — يتفرّق عن زائد التكبير */
+  #frame-add { flex-direction: column; justify-content: center; gap: 0; }
+  #frame-add .tl { display: block; font-size: 8px; line-height: 1; opacity: .85; }
+  /* ٤) الصفوف اللي بتتزحلق: الحافة الشمال بتبهت — إشارة إن فيه باقي */
+  #anim-controls, .tool-scroll, #frames-strip {
+    -webkit-mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 26px), rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 26px), rgba(0,0,0,0) 100%);
+  }
+}

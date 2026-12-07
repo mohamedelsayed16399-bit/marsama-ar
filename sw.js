@@ -1,4 +1,4 @@
-const CACHE = 'marsama-v131';
+const CACHE = 'marsama-v132';
 const ASSETS = [
   './',
   './index.html',
