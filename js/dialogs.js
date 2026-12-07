@@ -1269,6 +1269,49 @@
   }
 
   // ---------- التصدير ----------
+  // ---------- جولة 158: تحدّي رسم — لينك فيه كلمة واسم، وبس ----------
+  const CH_WORDS = ['قطة','بيت','شمس','شجرة','سيارة','سمكة','وردة','روبوت','سفينة','طيارة','تفاحة','قلب','نجمة','جبل','عين','كوب','قمر','مفتاح'];
+  function chPick(prev) {
+    let w = CH_WORDS[Math.floor(Math.random() * CH_WORDS.length)];
+    for (let i = 0; i < 8 && w === prev; i++) w = CH_WORDS[Math.floor(Math.random() * CH_WORDS.length)];
+    return w;
+  }
+  function chURL(word, name) {
+    return location.origin + location.pathname + '?ch=' + encodeURIComponent(word) + (name ? '&n=' + encodeURIComponent(name) : '');
+  }
+  function challengeDialog() {
+    let word = chPick('');
+    let name = '';
+    try { name = localStorage.getItem('marsama:who') || ''; } catch (e) {}
+    openModal(`
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg> تحدَّ صاحبك</h2>
+      <p style="font-size:13px;line-height:1.85;color:var(--muted);margin:0 0 10px">ابعت لينك. صاحبك يفتح مرسمة ويلاقي كانفس فاضي مكتوب فوقه إنك بتتحداه يرسم الكلمة دي، يرسم ويرد عليك.</p>
+      <div class="ch-word" id="ch-word">${word}</div>
+      <div class="mbtns" style="gap:8px"><button class="mbtn" id="ch-shuffle"><svg class="ic" aria-hidden="true"><use href="#i-loop"></use></svg> كلمة تانية</button></div>
+      <div class="mrow"><label for="ch-name">اسمك</label><input type="text" id="ch-name" maxlength="16" placeholder="اسمك في التحدي"></div>
+      <div class="mbtns" style="gap:8px;margin-top:10px"><button class="mbtn primary" id="ch-go" style="flex:1"><svg class="ic" aria-hidden="true"><use href="#i-copy"></use></svg> انسخ لينك التحدي</button></div>
+      <p class="ch-note" id="ch-note"></p>`);
+    const wEl = $('ch-word'), nEl = $('ch-name'), note = $('ch-note');
+    if (nEl) { nEl.value = name; }
+    const refresh = () => { if (note) note.textContent = chURL(word, (nEl && nEl.value || '').trim().slice(0, 16)); };
+    refresh();
+    if ($('ch-shuffle')) $('ch-shuffle').onclick = () => { word = chPick(word); if (wEl) wEl.textContent = word; refresh(); };
+    if (nEl) nEl.oninput = () => { try { localStorage.setItem('marsama:who', nEl.value.trim().slice(0, 16)); } catch (e) {} refresh(); };
+    if ($('ch-go')) $('ch-go').onclick = async () => {
+      const nm = (nEl && nEl.value || '').trim().slice(0, 16);
+      try { localStorage.setItem('marsama:who', nm); } catch (e) {}
+      const url = chURL(word, nm);
+      const txt = (nm || 'صاحبك') + ' بيتحداك ترسم: ' + word;
+      if (typeof navigator.share === 'function') {
+        try { await navigator.share({ title: 'تحدي رسم من مرسمة', text: txt, url }); M.toast('اتبعت التحدي — مستني رد صاحبك'); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      try { await navigator.clipboard.writeText(url); M.toast('اتنسخ اللينك — ابعتو لصاحبك'); }
+      catch (e) { M.toast('اللينك تحت — انسخه بإيدك'); }
+      if (note) { note.textContent = url; }
+    };
+  }
+
   function exportDialog() {
     openModal(`
       <div class="ex-head"><h2><svg class="ic" aria-hidden="true"><use href="#i-export"></use></svg> تصدير</h2></div>
@@ -1313,6 +1356,7 @@
       <div class="ex-close-row"><button class="mbtn" id="ex-close">إغلاق</button></div>
       <div class="ex-foot">
         <div class="ex-more" id="ex-more">احفظ أو شارك من تحت ↓</div>
+        <button class="mbtn primary" id="ex-challenge" style="grid-column:1/-1"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg><span class="fl">تحدَّ صاحبك — ابعت لينك يرسم فيه</span></button>
         <button class="mbtn primary" id="ex-f-png"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg><span class="fl">صورة PNG</span></button>
         <button class="mbtn primary" id="ex-f-gif"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg><span class="fl">صورة GIF</span></button>
         <button class="mbtn" id="ex-f-sticker"><svg class="ic" aria-hidden="true"><use href="#i-sticker"></use></svg><span class="fl">ستيكر واتساب</span></button>
@@ -1351,6 +1395,10 @@
       if (st) st.style.gridColumn = '1 / -1';
       const more = document.getElementById('ex-more');
       if (more) more.textContent = 'احفظ من تحت ↓';
+    })();
+    (function exChallenge() {
+      const b = $('ex-challenge');
+      if (b) b.onclick = () => { closeModal(); challengeDialog(); };
     })();
     // جولة 148: لو الفريم النشط فاضي، التصدير بيطلع ملف فاضي من غير أي تحذير — بنقولها قبل ما يصدّر
     (function exEmptyWarn() {
@@ -1862,6 +1910,8 @@
     document.getElementById('btn-gallery').onclick = galleryDialog;
     document.getElementById('btn-save').onclick = () => M.saveToGallery();
     document.getElementById('btn-export').onclick = exportDialog;
+    M.openExport = exportDialog;
+    M.openChallenge = challengeDialog;
     document.getElementById('btn-share').onclick = shareDialog;
     document.getElementById('btn-keys').onclick = keysDialog;
     document.getElementById('modal-backdrop').addEventListener('click', ev => {
