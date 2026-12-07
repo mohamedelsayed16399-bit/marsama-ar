@@ -962,3 +962,8 @@ input, select { font-family: inherit; }
 
 /* جولة 105ج: مربع الحالة الفاضي كان خفيف جدًا — بقى باين إنه «مقفول» من النظرة الأولى */
 #anim-controls label.chk .tg { border-color: #8b8ba8; background: rgba(255,255,255,.08); }
+
+/* جولة 105د: حلقة التركيز كانت بتظهر بعد اللمس فالمفتاح المضغوط شكله يختلف عن التانيين —
+   بقت تظهر للكيبورد بس */
+#anim-controls label.chk:focus-within { outline: none; }
+#anim-controls label.chk:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
