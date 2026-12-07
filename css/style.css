@@ -993,3 +993,26 @@ input, select { font-family: inherit; }
   #toolbar #tools-more > span { display: block; font-size: 9px; line-height: 1; font-weight: 800; }
   #toolbar #tools-more .ic { width: 18px; height: 18px; }
 }
+
+/* جولة 107: على الشاشات القصيرة كان شريط الفريمات أطول من المساحة المتاحة،
+   فسطر الحركة بيتغطى بشريط الأدوات (كان بينزل ٩٣ بكسل تحت على 360×640).
+   الحل: شريط الفريمات بيسحب من ارتفاعه هو، والفريمات بتتزحلق جواه، وسطر الحركة ثابت تحته */
+@media (max-width: 760px) {
+  #frames-bar {
+    flex: 0 1 auto; min-height: 0; max-height: none;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  #frames-bar .panel-head { flex: 0 0 auto; margin-bottom: 4px; }
+  #frames-strip { flex: 1 1 auto; min-height: 0; max-height: none; overflow-x: auto; overflow-y: auto; }
+  #frames-bar #anim-controls { flex: 0 0 auto; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  #canvas-wrap { min-height: 15vh; }
+  #stage-footer { flex-wrap: nowrap; overflow-x: auto; row-gap: 0; }
+  #frames-strip { min-height: 40px; }
+}
+
+/* جولة 107ب: على الشاشات القصيرة صورة الفريم كانت بتتقص (٥٨ بكسل في مساحة ٤٠) — المساحة بقت ٥٨ */
+@media (max-width: 760px) and (max-height: 700px) {
+  #frames-strip { min-height: 58px; }
+}
