@@ -544,15 +544,48 @@
     }},
   ];
 
-  function templatesDialog() {
+  function templatesDialog(firstRun) {
     openModal(`
-      <h2><svg class="ic" aria-hidden="true"><use href="#i-templates"></use></svg> قوالب جاهزة</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-templates"></use></svg> ${firstRun ? 'ابدأ بحاجة' : 'قوالب جاهزة'}</h2>
       <p style="font-size:13px;color:var(--muted);margin-bottom:10px">ابدأ من قالب وعدّل عليه بحرية. اختيار قالب يبدأ مشروعًا جديدًا.</p>
+      <div class="mbtns tpl-acts">
+        <button class="mbtn primary" id="tpl-go" disabled>ابدأ من القالب</button>
+        <button class="mbtn" id="tpl-move" disabled>شوفها بتتحرك</button>
+      </div>
       <div class="templates-grid" id="tpl-grid"></div>
-      <div class="mbtns"><button class="mbtn" id="tpl-cancel">إلغاء</button></div>`);
+      <div class="mbtns">
+        <button class="mbtn" id="tpl-empty">كانفس فاضي ٣٢×٣٢</button>
+        <button class="mbtn" id="tpl-cancel">إلغاء</button>
+      </div>`);
     const grid = document.getElementById('tpl-grid');
     const animatedCards = [];
-    TEMPLATES.forEach(t => {
+    let sel = null;
+    const loadT = (t, animate) => {
+      M.newProject(t.w, t.h, t.name);
+      const nf = t.frames || 1;
+      for (let fi = 0; fi < nf; fi++) {
+        if (fi > 0) {
+          const layers = M.frame().layers.map(l => M.makeLayer(l.name, t.w, t.h));
+          M.state.frames.push({ layers });
+        }
+        M.state.activeFrame = fi; M.state.activeLayer = 0;
+        t.draw(M.frame().layers[0].canvas.getContext('2d'), fi);
+      }
+      M.state.activeFrame = 0;
+      if (animate && nf === 1) {   // «شوفها بتتحرك»: فريم تاني بنسخة مزحزحة شوية
+        const layers = M.frame().layers.map(l => M.makeLayer(l.name, t.w, t.h));
+        M.state.frames.push({ layers });
+        M.state.activeFrame = 1; M.state.activeLayer = 0;
+        const c = M.frame().layers[0].canvas.getContext('2d');
+        c.save(); c.translate(1, -1); t.draw(c, 0); c.restore();
+        M.state.activeFrame = 0;
+      }
+      M.renderAll();
+      closeModal();
+      if (animate) { M.toast('شوفها بتتحرك — الفريم التاني جاهز'); if (M.togglePlay && !M.playing) M.togglePlay(); }
+      else M.toast('قالب "' + t.name + '" جاهز للتعديل');
+    };
+    (firstRun ? TEMPLATES.slice(0, 6) : TEMPLATES).forEach(t => {
       const card = document.createElement('div');
       card.className = 'tpl-card';
       const c = document.createElement('canvas');
@@ -574,23 +607,18 @@
       card.append(c, meta);
       if ((t.frames || 1) > 1) animatedCards.push({ c, t });
       card.onclick = () => {
-        M.newProject(t.w, t.h, t.name);
-        const nf = t.frames || 1;
-        for (let fi = 0; fi < nf; fi++) {
-          if (fi > 0) {
-            const layers = M.frame().layers.map(l => M.makeLayer(l.name, t.w, t.h));
-            M.state.frames.push({ layers });
-          }
-          M.state.activeFrame = fi; M.state.activeLayer = 0;
-          t.draw(M.frame().layers[0].canvas.getContext('2d'), fi);
-        }
-        M.state.activeFrame = 0;
-        M.renderAll();
-        closeModal();
-        M.toast('قالب "' + t.name + '" جاهز للتعديل');
+        sel = t;
+        [...grid.children].forEach(k => k.classList.toggle('sel', k === card));
+        $('tpl-go').disabled = false;
+        $('tpl-move').disabled = false;
       };
       grid.appendChild(card);
     });
+    $('tpl-go').onclick = () => { if (sel) loadT(sel, false); };
+    $('tpl-cancel').onclick = closeModal;
+    $('tpl-move').onclick = () => { if (sel) loadT(sel, true); };
+    $('tpl-empty').onclick = () => { M.newProject(32, 32, 'بدون عنوان'); M.renderAll(); closeModal(); M.toast('كانفس فاضي — ارسم براحتك'); };
+    $('tpl-cancel').onclick = closeModal;
     // جولة 79: القوالب المتحركة بتتحرك في المعرض نفسه عشان المستخدم يشوف الحركة قبل ما يختار
     if (animatedCards.length) {
       let fi = 0, last = 0;
@@ -1798,6 +1826,7 @@
     document.getElementById('btn-new').onclick = newProjectDialog;
     document.getElementById('btn-tools').onclick = toolsDialog;
     document.getElementById('btn-templates').onclick = templatesDialog;
+    M.openTemplates = templatesDialog;
     document.getElementById('btn-gallery').onclick = galleryDialog;
     document.getElementById('btn-save').onclick = () => M.saveToGallery();
     document.getElementById('btn-export').onclick = exportDialog;
