@@ -1764,7 +1764,7 @@ window.M = (function () {
       paintSave('err');
       if (!M._saveWarned) {
         M._saveWarned = true;
-        M.toast('مش قادر أحفظ — المساحة مليانة. نزّل ملف المشروع عشان متخسرش شغلك', { bottom: true, ms: 5000 });
+        M.toast('مش قادر أحفظ — نزّل ملف المشروع عشان متخسرش شغلك', { bottom: true, ms: 5000 });
       }
       return false;
     }

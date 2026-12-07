@@ -154,22 +154,44 @@
       const s = M.state;
       const mkFrame = () => ({ layers: s.frames[0].layers.map(l => M.makeLayer(l.name, s.w, s.h)) });
       while (s.frames.length < 6) s.frames.push(mkFrame());
-      const H = [0, 7, 13, 7, 0, 3];
+      const H = [0, 8, 15, 8, 0, 4];
+      const STARS = [[5, 4], [13, 9], [34, 5], [41, 11], [27, 3]];
       s.frames.forEach((f, i) => {
         const ctx = f.layers[0].canvas.getContext('2d');
         ctx.clearRect(0, 0, 48, 32);
-        ctx.fillStyle = '#23263a'; ctx.fillRect(0, 27, 48, 5);
-        ctx.fillStyle = '#3e8948'; ctx.fillRect(0, 27, 48, 1);
+        // سما بليل بتتدرّج + نجوم + قمر
+        ctx.fillStyle = '#171a2b'; ctx.fillRect(0, 0, 48, 27);
+        ctx.fillStyle = '#1d2138'; ctx.fillRect(0, 8, 48, 19);
+        ctx.fillStyle = '#252a45'; ctx.fillRect(0, 15, 48, 12);
+        STARS.forEach(([sx, sy], k) => {
+          ctx.fillStyle = (k + i) % 3 === 0 ? '#8fa2e0' : '#55639b';
+          ctx.fillRect(sx, sy, 1, 1);
+        });
+        ctx.fillStyle = '#f4ecb0';
+        ctx.beginPath(); ctx.arc(39, 7, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1d2138';
+        ctx.beginPath(); ctx.arc(41.5, 5.5, 3.6, 0, Math.PI * 2); ctx.fill();
+        // أرضية
+        ctx.fillStyle = '#2b3a2f'; ctx.fillRect(0, 27, 48, 5);
+        ctx.fillStyle = '#4f9e5c'; ctx.fillRect(0, 27, 48, 1);
         const y = 26 - H[i];
         const squash = (i === 0 || i === 4);
-        const shW = Math.max(2.5, 9 - H[i] * 0.42);
-        ctx.fillStyle = 'rgba(0,0,0,.35)';
+        const stretch = (i === 2);
+        const shW = Math.max(2.5, 9 - H[i] * 0.38);
+        ctx.fillStyle = 'rgba(0,0,0,.4)';
         ctx.beginPath(); ctx.ellipse(24, 27, shW, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+        // غبار عند اللمس
+        if (squash) {
+          ctx.fillStyle = 'rgba(200,220,255,.45)';
+          ctx.fillRect(16, 25, 1, 1); ctx.fillRect(31, 25, 1, 1);
+          ctx.fillRect(14, 26, 1, 1); ctx.fillRect(33, 26, 1, 1);
+        }
         ctx.fillStyle = '#e43b44';
-        if (squash) { ctx.beginPath(); ctx.ellipse(24, y - 2, 6, 3.2, 0, 0, Math.PI * 2); ctx.fill(); }
+        if (squash) { ctx.beginPath(); ctx.ellipse(24, y - 1, 6, 2.6, 0, 0, Math.PI * 2); ctx.fill(); }
+        else if (stretch) { ctx.beginPath(); ctx.ellipse(24, y - 5, 3.2, 5, 0, 0, Math.PI * 2); ctx.fill(); }
         else { ctx.beginPath(); ctx.arc(24, y - 4, 4, 0, Math.PI * 2); ctx.fill(); }
-        ctx.fillStyle = 'rgba(255,255,255,.6)';
-        ctx.fillRect(22, y - (squash ? 3 : 7), 2, 2);
+        ctx.fillStyle = 'rgba(255,255,255,.65)';
+        ctx.fillRect(22, y - (squash ? 2 : 7), 2, 2);
         f.delay = 1;
       });
       s.activeFrame = 0;

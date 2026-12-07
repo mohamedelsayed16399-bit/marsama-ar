@@ -420,7 +420,8 @@ input, select { font-family: inherit; }
 #stage { position: relative; }
 /* جولة 115: تنبيه الحفظ بينزل تحت فوق شريط الأدوات — مش فوق الرسمة */
 #toast.toast-bottom {
-  top: auto; bottom: 8px;
+  top: auto; bottom: 8px; right: auto; left: 8px; transform: none;
+  max-width: calc(100% - 124px);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   pointer-events: none;
 }
