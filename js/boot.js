@@ -368,6 +368,7 @@
       panel.insertBefore(tabs, panel.firstChild);
       panel.dataset.tab = 'colors';
       const closeDrawer = () => {
+        if (document.body.classList.contains('drawer-big') && M.setDrawerBig) M.setDrawerBig(false);
         document.body.classList.add('hide-side');
         syncTxt();
         if (M.buzz) M.buzz(10);
@@ -391,24 +392,64 @@
     handle.innerHTML = '<span></span>';
     handle.title = 'اسحب لتحت للقفل';
     panel.insertBefore(handle, panel.firstChild);
-    let sy = null;
+    let sy = null, sBig = false, moved = 0;
     const closeSheet = () => {
+      if (document.body.classList.contains('drawer-big') && M.setDrawerBig) M.setDrawerBig(false);
       document.body.classList.add('hide-side');
       syncTxt();
       if (M.buzz) M.buzz(10);
     };
+    // جولة 143: الدرج بيتمدّد لنص الشاشة بالسحب لفوق (صف ألوان ونص مش كفاية)،
+    // والكانفس بيصغر تلقائيًا عشان يفضل ظاهر كامل فوقه — عمر الدرج ما يغطيه
+    M.setDrawerBig = function (on) {
+      const wrap = document.getElementById('canvas-wrap');
+      const foot = document.getElementById('stage-footer');
+      document.body.classList.toggle('drawer-big', !!on);
+      if (!wrap) return;
+      if (!on) {
+        document.documentElement.style.removeProperty('--drawer-big-h');
+        wrap.style.maxHeight = ''; wrap.style.minHeight = '';
+        if (M.fitZoom) M.fitZoom();
+        if (M.updateSideHint) setTimeout(() => M.updateSideHint(), 60);
+        return;
+      }
+      const wrapTop = wrap.getBoundingClientRect().top;
+      const footH = foot ? foot.getBoundingClientRect().height : 49;
+      const bigH = Math.round(Math.min(window.innerHeight * 0.52, window.innerHeight - wrapTop - footH - 200));
+      document.documentElement.style.setProperty('--drawer-big-h', bigH + 'px');
+      const room = Math.max(150, Math.round(window.innerHeight - wrapTop - footH - bigH - 12));
+      wrap.style.minHeight = '0';
+      wrap.style.maxHeight = room + 'px';
+      if (M.fitZoom) M.fitZoom();
+      if (M.updateSideHint) setTimeout(() => M.updateSideHint(), 80);
+    };
+    const setBig = on => {
+      if (document.body.classList.contains('drawer-big') === !!on) return;
+      M.setDrawerBig(on);
+      handle.title = on ? 'اسحب لتحت للتصغير' : 'اسحب لفوق لتكبير اللوحة';
+      if (M.buzz) M.buzz(8);
+    };
+    handle.title = 'اسحب لفوق لتكبير اللوحة، ولتحت للقفل';
     handle.addEventListener('pointerdown', ev => {
-      sy = ev.clientY;
+      sy = ev.clientY; sBig = document.body.classList.contains('drawer-big'); moved = 0;
       try { handle.setPointerCapture(ev.pointerId); } catch (e) {}
       ev.preventDefault();
     });
     handle.addEventListener('pointermove', ev => {
       if (sy === null) return;
-      if (ev.clientY - sy > 40) { sy = null; closeSheet(); }
+      const dy = ev.clientY - sy;
+      moved = Math.max(moved, Math.abs(dy));
+      if (!sBig && dy < -28) { sy = null; setBig(true); return; }
+      if (sBig && dy > 28) { sy = null; setBig(false); return; }
+      if (!sBig && dy > 40) { sy = null; closeSheet(); }
     });
-    const endDrag = () => { sy = null; };
+    const endDrag = () => {
+      if (sy !== null && moved < 8) setBig(!sBig); // ضغطة صغيرة على المقبض = تبديل
+      sy = null;
+    };
     handle.addEventListener('pointerup', endDrag);
     handle.addEventListener('pointercancel', endDrag);
+    window.addEventListener('resize', () => { if (document.body.classList.contains('drawer-big')) M.setDrawerBig(true); });
   }
 
   function initTheme() {
