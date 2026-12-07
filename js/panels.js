@@ -664,6 +664,21 @@
       M.renderAll();
       M.toast('اتعمل بوميرانج: الحركة هتلف رايح جاي');
     };
+    // جولة 109: خمس أزرار فريمات ثابتة + «المزيد» بيفتح نفس الأيقونات في شبكة
+    const fmore = $('frames-more');
+    if (fmore) fmore.onclick = () => {
+      const items = [...document.querySelectorAll('#frames-bar .fh-extra button')];
+      const html = '<h2>فريمات إضافية</h2><div class="fs-grid">' + items.map(b => {
+        const use = b.querySelector('use');
+        const href = use ? use.getAttribute('href') : '';
+        const t2 = (b.getAttribute('title') || '').replace(/"/g, '&quot;');
+        return '<button class="fs-item" data-for="' + b.id + '" title="' + t2 + '"><svg class="ic" aria-hidden="true"><use href="' + href + '"></use></svg></button>';
+      }).join('') + '</div>';
+      M.openModal(html);
+      document.querySelectorAll('#modal .fs-item').forEach(el => {
+        el.onclick = () => { const src = document.getElementById(el.dataset.for); M.closeModal(); if (src) src.click(); };
+      });
+    };
     $('frame-right').onclick = () => moveFrame(1);
     $('frame-left').onclick = () => moveFrame(-1);
     function moveFrame(dir) {

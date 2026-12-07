@@ -1134,3 +1134,24 @@ input, select { font-family: inherit; }
     background: linear-gradient(to right, var(--bg2), transparent); pointer-events: none; z-index: 4;
   }
 }
+
+/* جولة 109ب: شريط الفريمات — خمس أزرار ثابتة (إضافة، تكرار، حذف، يمين، شمال) + «المزيد»،
+   بنفس العدد والترتيب على 320 و360، والباقي في شبكة «المزيد» بأيقونات بس */
+@media (max-width: 760px) {
+  #frames-bar .panel-head { flex-wrap: nowrap; overflow: visible; gap: 4px; }
+  #frames-bar .mini-btns { flex-wrap: nowrap; gap: 4px; flex: 0 0 auto; }
+  #frames-bar .mini-btns button { width: 44px; height: 44px; }
+  #frames-bar .fh-extra[hidden] { display: none; }
+}
+@media (max-width: 344px) {
+  #frames-bar .panel-head > span { display: none; }
+}
+.fs-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.fs-item {
+  display: flex; align-items: center; justify-content: center; min-height: 56px;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--bg3);
+  color: var(--txt); cursor: pointer;
+}
+.fs-item .ic { width: 22px; height: 22px; }
+.fs-item:active { transform: scale(.97); }
+@media (max-width: 380px) { .fs-grid { gap: 6px; } .fs-item { min-height: 52px; } }
