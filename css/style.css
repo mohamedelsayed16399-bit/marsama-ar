@@ -1366,7 +1366,11 @@ body.frames-collapsed.fc-room #quick-colors { display: flex; }
 
 /* ===== جولة 132: من لقطات المستخدم الجديد ===== */
 /* ١) زرار الألوان ظاهر على الشاشة وبيعرض اللون الحالي — مش جوه صف بيتزحلق */
-.color-btn { gap: 2px; }
+.color-btn {
+  gap: 2px; background: rgba(26,26,40,.95); border: 1px solid var(--line) !important;
+  border-radius: 10px;
+}
+.color-btn:active { background: rgba(124,92,255,.22); border-color: var(--accent) !important; }
 .color-btn .c-dot {
   width: 22px; height: 22px; border-radius: 50%; background: #e43b44;
   border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.55); display: block;
@@ -1381,7 +1385,8 @@ body.frames-collapsed.fc-room #quick-colors { display: flex; }
   .top-actions #btn-save, .top-actions #btn-export, .top-actions #btn-share {
     flex-direction: column; justify-content: center; gap: 0; padding: 3px 6px;
   }
-  /* ١ب) كلمة «ألوان» تحت النقطة — الزرار يقول اسمه مش أيقونة بس */
+  /* ١ب) النقطة والكلمة باينين جوه الزرار (قاعدة #toolbar .tool > span كانت بتخفيهم) */
+  #toolbar .color-btn > .c-dot { display: block; flex: 0 0 22px; width: 22px; height: 22px; }
   #toolbar .color-btn > span:last-child { display: block; font-size: 9px; color: var(--txt); }
   /* ٣) «فريم» تحت زائد الفريم — يتفرّق عن زائد التكبير */
   #frame-add { flex-direction: column; justify-content: center; gap: 0; }
@@ -1391,4 +1396,10 @@ body.frames-collapsed.fc-room #quick-colors { display: flex; }
     -webkit-mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 26px), rgba(0,0,0,0) 100%);
     mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 26px), rgba(0,0,0,0) 100%);
   }
+}
+
+/* جولة 133: حدود خفيفة لكل لون في اللوحة — اللون الغامق (#1a1c2c) كان بيبان كمربع شارد مش خانة */
+#palette-grid .swatch, .shades .swatch, #custom-palette .swatch {
+  border: 1px solid rgba(255,255,255,.24);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.35);
 }
