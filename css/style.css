@@ -183,6 +183,14 @@ input, select { font-family: inherit; }
   outline: none; -webkit-appearance: none; appearance: none;
 }
 #proj-name:focus { border-color: #7c5cff; color: #fff; }
+/* جولة 129: منطقة لمس 44px للحقل والشكل والـlayout زي ما هما —
+   الليبل شفاف وواقع تحت الكانفس في الترتيب، فالكانفس بيفضل ياخد لمسته */
+#proj-name-hit {
+  position: absolute; top: 0; left: 0; z-index: 0;
+  width: 120px; max-width: 40%; height: 44px;
+  background: transparent; border: 0; padding: 0; margin: 0;
+  -webkit-tap-highlight-color: transparent; cursor: text;
+}
 /* رسالة قصيرة في الشريط الفاضي فوق الكانفس — مش بتغطي أي زرار ولا الكانفس */
 #coach.tiny { font-size: 11px; padding: 3px 10px; animation: none; }
 #coach .ic { width: 13px; height: 13px; }

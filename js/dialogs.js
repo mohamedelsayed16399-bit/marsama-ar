@@ -628,6 +628,7 @@
       id: 'g' + Date.now().toString(36),
       name: M.state.name, date: Date.now(),
       w: M.state.w, h: M.state.h, frames: M.state.frames.length,
+      demo: (M.isDemo && M.isDemo()) ? 1 : 0,
       thumb, data: M.serialize(),
     };
     const ix = list.findIndex(g => g.name === M.state.name);
@@ -648,6 +649,13 @@
         <button class="mbtn" id="g-close">إغلاق</button>
       </div>
       <input type="file" id="g-file" accept=".json" class="hidden">`);
+    // جولة 129: المشروع المفتوح من المعرض بياخد علم «مثال» صح — وشارة الحفظ بتتمسح
+    const markDemo = it => {
+      const d = !!(it && (it.demo || it.name === 'كرة بتتنطط'));
+      try { if (d) localStorage.setItem('marsama:isDemo', '1'); else localStorage.removeItem('marsama:isDemo'); } catch (e) {}
+      if (M.paintSaveState) M.paintSaveState(d ? 'demo' : 'clear');
+      return d;
+    };
     const grid = document.getElementById('g-grid');
     if (grid) list.forEach(item => {
       const card = document.createElement('div');
@@ -668,12 +676,14 @@
       const del = document.createElement('button'); del.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg>';
       open.onclick = ev => {
         ev.stopPropagation();
+        markDemo(item);
         M.deserialize(JSON.parse(JSON.stringify(item.data)));
         M.renderAll(); closeModal();
         M.toast('فُتح "' + item.name + '"');
       };
       png.onclick = ev => {
         ev.stopPropagation();
+        markDemo(item);
         M.deserialize(JSON.parse(JSON.stringify(item.data)));
         flatCanvas(M.state.activeFrame, 8, true).toBlob(b => download(b, item.name + '.png'));
       };
@@ -698,6 +708,7 @@
         try {
           const obj = JSON.parse(r.result);
           if (obj.app !== 'marsama') throw 0;
+          markDemo(null);
           M.deserialize(obj); M.renderAll(); closeModal();
           M.toast('تم استيراد المشروع');
         } catch (e) { M.toast('ملف غير صالح'); }

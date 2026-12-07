@@ -176,6 +176,8 @@ window.M = (function () {
       activeFrame: 0, activeLayer: 0,
     };
     M.undoStack = []; M.redoStack = [];
+    // جولة 129: مشروع جديد مش مثال — العلم يتمسح عشان أول رسمة مايحوّلوش لـ«مشروعي»
+    try { localStorage.removeItem('marsama:isDemo'); } catch (e) {}
     if (M.syncNameField) M.syncNameField(true);
     M.fitZoom();
     M.renderAll();
@@ -821,6 +823,10 @@ window.M = (function () {
   };
 
   // ---------- اسم المشروع في الهيدر ----------
+  M.isDemo = function () {
+    try { return localStorage.getItem('marsama:isDemo') === '1'; } catch (e) { return false; }
+  };
+
   M.syncNameField = function (force) {
     const el = document.getElementById('proj-name');
     if (el && (force || document.activeElement !== el)) el.value = (M.state && M.state.name) || 'بدون عنوان';
@@ -828,7 +834,7 @@ window.M = (function () {
 
   // أول تعديل على المثال: المثال الأصلي بيفضل في المعرض، والشغل بيبقى نسخة اسمها «مشروعي»
   M.materializeDemo = function () {
-    try { if (localStorage.getItem('marsama:isDemo') !== '1') return false; } catch (e) { return false; }
+    if (!M.isDemo()) return false;
     try { localStorage.removeItem('marsama:isDemo'); } catch (e) {}
     if (M.state) M.state.name = 'مشروعي';
     M.syncNameField();
@@ -1793,6 +1799,11 @@ window.M = (function () {
     if (state === 'pending') { el.innerHTML = snIcon('save') + 'بيتحفظ…'; el.classList.add('sn-show'); }
     else if (state === 'ok') { el.innerHTML = snIcon('check') + txt; el.classList.add('sn-show', 'sn-ok'); }
     else if (state === 'err') { el.innerHTML = snIcon('warn') + 'مش قادر أحفظ'; el.classList.add('sn-show', 'sn-err'); }
+    // جولة 129: المثال الأصلي مفتوح = مفيش شارة حفظ خالص.
+    // «اتحفظ 09:52» وهو مجرد مثال من المعرض بتوحي إن المستخدم حفظ شغله للتو، وده مش صحيح.
+    else if (state === 'demo' || state === 'clear') { el.innerHTML = ''; }
+    // جولة 129: أول حفظ بعد التعديل بيمسح تنبيه «دورك…» — الشارة والتنبيه في نفس الشريط
+    if (state === 'ok') { const co = document.getElementById('coach'); if (co) co.classList.add('hidden'); }
     clearTimeout(saveNoteT);
     if (state === 'ok') saveNoteT = setTimeout(() => { el.classList.remove('sn-show'); }, 2600);
     // حالة الخطأ بتفضل ظاهرة لحد ما حفظ بعدها ينجح
@@ -1802,7 +1813,8 @@ window.M = (function () {
       localStorage.setItem('marsama:autosave', JSON.stringify(M.serialize()));
       M._saveFailed = false; M._saveWarned = false;
       M.saveAt = new Date();
-      paintSave('ok', 'اتحفظ ' + M.ltr(hhmm(M.saveAt)));
+      if (M.isDemo()) paintSave('demo');
+      else paintSave('ok', 'اتحفظ ' + M.ltr(hhmm(M.saveAt)));
       return true;
     } catch (e) {
       M._saveFailed = true;
@@ -1815,7 +1827,8 @@ window.M = (function () {
     }
   }
   M.autosave = function () {
-    if (M._saveFailed) paintSave('err'); else paintSave('pending');
+    // جولة 129: والمثال الأصلي مفتوح مفيش شارة خالص — لا «بيتحفظ…» ولا «اتحفظ»
+    if (M._saveFailed) paintSave('err'); else if (!M.isDemo()) paintSave('pending');
     clearTimeout(autosaveT);
     autosaveT = setTimeout(writeAutosave, 800);
   };
