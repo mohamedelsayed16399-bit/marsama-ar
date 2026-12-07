@@ -699,6 +699,14 @@ window.M = (function () {
     let sl = shadeLayerOf(f);
     if (!sl && n) { sl = M.makeLayer(M.SHADE_LAYER_NAME, W, H); sl.isShade = true; f.layers.push(sl); }
     if (sl) {
+      // جولة 96: طبقة الظل دايمًا فوق كل الطبقات — أي طبقة جديدة تتضاف بعدين ما تغطّيهاش
+      if (f.layers[f.layers.length - 1] !== sl) {
+        const act = f.layers[s.activeLayer];
+        f.layers = f.layers.filter(l => l !== sl);
+        f.layers.push(sl);
+        const ni = f.layers.indexOf(act);
+        s.activeLayer = ni >= 0 ? ni : Math.min(s.activeLayer, f.layers.length - 1);
+      }
       const sctx = sl.canvas.getContext('2d');
       sctx.clearRect(0, 0, W, H);
       if (n) sctx.putImageData(new ImageData(out, W, H), 0, 0);
@@ -793,6 +801,7 @@ window.M = (function () {
       M.deserialize(e.data);
     }
     M.renderAll();
+    if (M.refreshShade) setTimeout(() => M.refreshShade(), 200);
   };
   M.redo = function () {
     const e = M.redoStack.pop();
@@ -808,6 +817,7 @@ window.M = (function () {
       M.deserialize(e.data);
     }
     M.renderAll();
+    if (M.refreshShade) setTimeout(() => M.refreshShade(), 200);
   };
 
   // ---------- التسلسل (حفظ/تحميل) ----------
@@ -1557,8 +1567,26 @@ window.M = (function () {
     }, { passive: false });
   };
 
+  // جولة 96: لو الفريم فيه طبقة «ظل»، حدّثها بعد كل خطوة رسم عشان الظل يمشي مع الرسم
+  M.refreshShade = function () {
+    if (M._shadeSilent || !M.state) return;
+    const s = M.state, f = M.frame();
+    if (!f) return;
+    if (!shadeLayerOf(f)) return;
+    const lay = M.layer();
+    const wasLocked = !!(lay && lay.locked);
+    const af = s.activeFrame, al = s.activeLayer;
+    M._shadeSilent = true; M._shadeTotal = 0;
+    try { if (lay) lay.locked = false; M.autoShade(); }
+    catch (e) {}
+    finally { if (lay) lay.locked = wasLocked; s.activeFrame = af; s.activeLayer = al; M._shadeSilent = false; M._shadeTotal = 0; }
+    M.renderArt();
+    if (M.renderLayersList) M.renderLayersList();
+  };
+
   M.afterStroke = function () {
     M.buzz(6);
+    if (M.refreshShade) M.refreshShade();
     if (M.renderFramesStrip) M.renderFramesStrip();
     if (M.renderLayersList) M.renderLayersList();
     M.pushRecent(M.color);
