@@ -865,3 +865,49 @@ input, select { font-family: inherit; }
   #anim-controls label > button { min-width: 44px; min-height: 44px; }
   #frames-bar { max-height: 40vh; }
 }
+
+/* جولة 104: مفاتيح الحركة (جلد البصل / + التالي / ذهاب وعودة) بقت شرائح واضحة
+   — قبل كده كانت مستطيلات فاضية مفيش حاجة بتقول مفتوحة ولا مقفولة */
+#anim-controls label.chk {
+  display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+  padding: 6px 10px; border-radius: 11px; border: 1px solid var(--line);
+  background: var(--bg2); color: var(--muted); font-size: 12px; font-weight: 700;
+  transition: background .15s, border-color .15s, color .15s;
+}
+#anim-controls label.chk input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+#anim-controls label.chk .tg {
+  width: 20px; height: 20px; border-radius: 6px; flex: 0 0 auto;
+  border: 1.5px solid var(--line); background: var(--bg3);
+  display: grid; place-items: center; transition: background .15s, border-color .15s;
+}
+#anim-controls label.chk .tg::after {
+  content: ''; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) translateY(-1px) scale(0); transition: transform .12s;
+}
+#anim-controls label.chk:has(input:checked) {
+  background: rgba(124,92,255,.18); border-color: var(--accent); color: var(--txt);
+}
+#anim-controls label.chk:has(input:checked) .tg { background: var(--accent); border-color: var(--accent); }
+#anim-controls label.chk:has(input:checked) .tg::after { transform: rotate(-45deg) translateY(-1px) scale(1); }
+#anim-controls label.chk:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* جولة 104: شريط أزرار الهيدر على الموبايل بيلف على سطرين — قبل كده كان بيتزحلق
+   وآخر زرار كان بيتقص من حرف الشاشة على 320 */
+@media (max-width: 430px) {
+  .top-actions {
+    flex-wrap: wrap; overflow: visible; justify-content: flex-start;
+    row-gap: 6px; column-gap: 4px;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  #topbar { padding: 6px 8px; }
+}
+
+/* جولة 104ب: صف الحركة بلغة مختصرة على الموبايل + لوحة الفريمات بتطول قد ما محتاجة
+   (كانت max-height 34vh فالسطر التالت من خيارات الحركة بيتقص) */
+@media (max-width: 430px) {
+  #anim-controls .lg { display: none; }
+  #anim-controls .sh { display: inline; }
+  #anim-controls { gap: 6px; }
+  #anim-controls label.chk { padding: 6px 8px; font-size: 11px; }
+  #frames-bar { max-height: none; overflow: visible; }
+}
