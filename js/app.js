@@ -1775,6 +1775,11 @@ window.M = (function () {
     document.getElementById('preview-box').classList.remove('hidden');
     const pc = document.getElementById('preview-canvas');
     pc.width = M.state.w; pc.height = M.state.h;
+    // جولة 101: المعاينة بمقاس الرسمة الحقيقي وبقد الشاشة (كانت 128×128 ثابتة فبتشدّ الرسمة المستطيلة)
+    const pMaxW = Math.min(window.innerWidth - 48, 320), pMaxH = Math.min(window.innerHeight * 0.42, 320);
+    const pSc = Math.max(1, Math.min(pMaxW / M.state.w, pMaxH / M.state.h));
+    pc.style.width = Math.round(M.state.w * pSc) + 'px';
+    pc.style.height = Math.round(M.state.h * pSc) + 'px';
     const step = () => {
       const s = M.state, n = s.frames.length;
       const ctx = pc.getContext('2d');

@@ -148,13 +148,16 @@ button,[role="button"],input[type="button"],input[type="submit"],input[type="res
     <div id="frames-bar">
       <div class="panel-head">
         <span>الفريمات</span>
-        <div class="mini-btns">
+        <!-- جولة 101: «فريم جديد» و«حذف» مثبّتين بره الصف اللي بيتزحلق — كانوا بيختفوا على 320 -->
+        <div class="mini-btns fh-pinned">
           <button id="frame-add" title="فريم جديد"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+          <button id="frame-del" title="حذف الفريم"><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg></button>
+        </div>
+        <div class="mini-btns fh-scroll">
           <button id="frame-copy" title="نسخ الفريم"><svg class="ic" aria-hidden="true"><use href="#i-copy"></use></svg></button>
           <button id="frame-paste" title="لصق الفريم المنسوخ بعد الفريم الحالي"><svg class="ic" aria-hidden="true"><use href="#i-paste"></use></svg></button>
           <button id="frame-dup" title="تكرار الفريم"><svg class="ic" aria-hidden="true"><use href="#i-dup"></use></svg></button>
           <button id="frame-dupn" title="تكرار الفريم عدة نسخ دفعة واحدة — مفيدة لتثبيت وضعية في الأنيميشن"><svg class="ic" aria-hidden="true"><use href="#i-dupn"></use></svg></button>
-          <button id="frame-del" title="حذف الفريم"><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg></button>
           <button id="frame-right" title="قدّم الفريم"><svg class="ic" aria-hidden="true"><use href="#i-right"></use></svg></button>
           <button id="frame-left" title="أخّر الفريم"><svg class="ic" aria-hidden="true"><use href="#i-left"></use></svg></button>
           <button id="frame-rev" title="عكس ترتيب الفريمات"><svg class="ic" aria-hidden="true"><use href="#i-swap"></use></svg></button>

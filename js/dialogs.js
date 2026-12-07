@@ -4,7 +4,9 @@
   const $ = id => document.getElementById(id);
 
   function openModal(html) {
-    $('modal').innerHTML = html;
+    $('modal').innerHTML = '<button class="modal-x" aria-label="إغلاق النافذة" title="إغلاق (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg></button>' + html;
+    const xb = $('modal').querySelector('.modal-x');
+    if (xb) xb.onclick = closeModal;
     document.getElementById('modal-backdrop').classList.remove('hidden');
     if (M.sfx) M.sfx('open');
   }

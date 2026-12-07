@@ -803,3 +803,30 @@ input, select { font-family: inherit; }
   #frames-bar { padding: 4px 8px; }
   #frames-bar .panel-head { min-height: 40px; }
 }
+
+/* جولة 101: صف الفريمات — إضافة/حذف مثبّتين، والباقي بيتزحلق بتلاشي على الحرف */
+#frames-bar .panel-head { display: flex; align-items: center; gap: 6px; }
+.fh-pinned { flex: 0 0 auto; }
+.fh-scroll {
+  flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; justify-content: flex-start;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px);
+  mask-image: linear-gradient(to right, transparent 0, #000 14px);
+}
+.fh-scroll::-webkit-scrollbar { display: none; }
+
+/* جولة 101: زر إغلاق ثابت لكل النوافذ الطويلة — «إلغاء» كان تحت ٢٣٠٠ بكسل في نافذة القوالب */
+#modal { position: relative; }
+.modal-x {
+  position: sticky; top: 0; z-index: 6; margin: -8px -8px 4px auto;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  background: var(--bg3); border: 1px solid var(--line); border-radius: 10px;
+  color: var(--txt); cursor: pointer; font-family: inherit;
+}
+.modal-x:hover { background: #2c2c44; border-color: var(--accent); }
+.modal-x .ic { width: 20px; height: 20px; }
+
+/* جولة 101: معاينة التشغيل على الموبايل — أكبر وفي النص وبمقاس الرسمة الحقيقي */
+@media (max-width: 760px) {
+  #preview-box { left: 50%; transform: translateX(-50%); bottom: auto; top: 90px; padding: 10px; }
+}
