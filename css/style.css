@@ -164,7 +164,7 @@ input, select { font-family: inherit; }
   transition: opacity .18s ease;
 }
 #coach {
-  position: absolute; top: 4px; left: 108px; right: 6px; transform: none; justify-content: center;
+  position: absolute; top: 4px; left: auto; right: 6px; transform: none; justify-content: center;
   z-index: 41; pointer-events: none; display: inline-flex; align-items: center; gap: 6px;
   font-size: 12px; font-weight: 800; white-space: nowrap;
   padding: 4px 12px; border-radius: 999px;
@@ -192,7 +192,8 @@ input, select { font-family: inherit; }
   -webkit-tap-highlight-color: transparent; cursor: text;
 }
 /* رسالة قصيرة في الشريط الفاضي فوق الكانفس — مش بتغطي أي زرار ولا الكانفس */
-#coach.tiny { font-size: 11px; padding: 3px 10px; animation: none; }
+/* جولة 131: التنبيه بيلزق على اليمين وبقى بعرض نصه — مش بيركب على الحقل (لحد 102) ولا على منطقة لمسه (لحد 120) */
+#coach.tiny { font-size: 11px; padding: 3px 10px; animation: none; left: auto; right: 6px; }
 #coach .ic { width: 13px; height: 13px; }
 @keyframes coachPulse { 0%,100% { transform: translateY(0) } 50% { transform: translateY(3px) } }
 #save-note.sn-show { opacity: 1; }

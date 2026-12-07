@@ -220,7 +220,7 @@
           s.activeFrame = 2; s.activeLayer = 0;
           M.renderAll();
           if (M.renderTileView) M.renderTileView();
-          coachMsg('دورك: دوس على فريم ٣ وغيّر الكورة', 7000);
+          coachMsg('دورك: غيّر الكورة في فريم ٣', 7000);
         } catch (e) {}
       }, 2300);
       // المثال الأصلي بيتحفظ في المعرض باسمه — أول تعديل بيبقى نسخة اسمها «مشروعي»
