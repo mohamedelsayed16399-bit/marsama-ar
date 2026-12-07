@@ -262,10 +262,19 @@ window.M = (function () {
         fr.layers.forEach(l => { if (l.visible) tc.drawImage(l.canvas, 0, 0); });
         const mask = tc.getImageData(0, 0, s.w, s.h).data;
         const under = ctx.getImageData(0, 0, s.w, s.h).data;
+        // لو الفريم اللي قبله مليان بخلفية واحدة (رسم لحد الحواف) نشيلها — الشبح يبقى الرسم مش صبغة على الكل
+        const hist = new Map();
+        for (let k = 0; k < mask.length; k += 4) {
+          if (mask[k + 3] > 200) { const key = (mask[k] << 16) | (mask[k + 1] << 8) | mask[k + 2]; hist.set(key, (hist.get(key) || 0) + 1); }
+        }
+        let bgKey = -1, bgN = 0;
+        hist.forEach((v, k) => { if (v > bgN) { bgN = v; bgKey = k; } });
+        const dropBg = bgN > (mask.length / 4) * 0.4;
         const out = tc.createImageData(s.w, s.h);
         const o = out.data;
         for (let k = 0; k < mask.length; k += 4) {
           if (mask[k + 3] < 40) continue;
+          if (dropBg && ((mask[k] << 16) | (mask[k + 1] << 8) | mask[k + 2]) === bgKey) continue;
           const a = under[k + 3];
           const lum = a < 20 ? 18 : 0.299 * under[k] + 0.587 * under[k + 1] + 0.114 * under[k + 2];
           const c = lum > 128 ? dark : light;
