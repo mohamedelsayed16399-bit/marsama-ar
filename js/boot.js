@@ -342,9 +342,9 @@
     }
     const btn = document.createElement('button');
     btn.id = 'toggle-side';
-    btn.innerHTML = document.body.classList.contains('hide-side') ? '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> إظهار الألوان والطبقات' : '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> الألوان والطبقات';
+    btn.innerHTML = document.body.classList.contains('hide-side') ? '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg><span class="tl">إظهار الألوان والطبقات</span>' : '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg><span class="tl">الألوان والطبقات</span>';
     const syncTxt = () => {
-      btn.innerHTML = document.body.classList.contains('hide-side') ? '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> إظهار الألوان والطبقات' : '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> الألوان والطبقات';
+      btn.innerHTML = document.body.classList.contains('hide-side') ? '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg><span class="tl">إظهار الألوان والطبقات</span>' : '<svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg><span class="tl">الألوان والطبقات</span>';
     };
     btn.onclick = () => {
       document.body.classList.toggle('hide-side');
