@@ -857,7 +857,10 @@ input, select { font-family: inherit; }
     -webkit-mask-image: none; mask-image: none;
   }
   #anim-controls > * { flex: 0 0 auto; }
-  #anim-controls label.chk { min-height: 44px; }
+  #anim-controls { align-items: center; justify-content: flex-start; }
+  #anim-controls label { display: inline-flex; align-items: center; gap: 6px; }
+  #anim-controls label.chk { min-height: 44px; padding: 0 8px; border-radius: 10px; background: var(--bg3); }
+  #anim-controls input[type="checkbox"] { width: 22px; height: 22px; flex: 0 0 auto; align-self: center; }
   #anim-controls button { min-width: 44px; min-height: 44px; }
   #anim-controls label > button { min-width: 44px; min-height: 44px; }
   #frames-bar { max-height: 40vh; }
