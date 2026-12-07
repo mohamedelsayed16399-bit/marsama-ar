@@ -1274,35 +1274,24 @@
     })();
     // جولة 134: الصفوف التفصيلية كانت بتتزحلق من غير أي مؤشر — سطر «فيه خيارات تانية تحت»
     // بيختفي أول ما المستخدم يزحلق، والفيد فوق الفوتر بقى أوضح.
-    // جولة 144: الشريط السفلي الثابت كان بيغطّي آخر صفوف القائمة — القائمة بقت تاخد حشوة سفلية
-    // بقدر ارتفاع الشريط + مساحة الأمان، فآخر خيار بيطلع فوقه كامل
-    (function exFootRoom() {
-      const foot = document.querySelector('.ex-foot');
-      const list = document.querySelector('.export-list');
+    // جولة 145: القائمة كانت بتسكرول *تحت* الشريط السفلي، فالصف اللي على الحرف بيتقصّ في نصّ سطره
+    // (المستخدم شاف ده ورجع الشيت). المحتوى بقى في صندوق سكرول لوحده والشريط برّه الصندوق،
+    // فمفيش أي صف بيعدّي تحت الشريط ولا محتاج حشوة سفلية مزوّقة
+    (function exSheetSplit() {
       const mod = document.getElementById('modal');
-      if (!foot || !list || !mod) return;
-      const set = () => {
-        const keep = mod.scrollTop;
-        // نشيل الحشوة، ننزل لآخر الشيت، ونقيس قد إيه الشريط بيغطي آخر صف
-        list.style.paddingBottom = '0px';
-        mod.scrollTop = mod.scrollHeight;
-        const kids = [...list.children].filter(el => el.offsetParent !== null);
-        const lastB = kids.length ? kids[kids.length - 1].getBoundingClientRect().bottom : 0;
-        const need = Math.max(12, Math.ceil(lastB - foot.getBoundingClientRect().top) + 16);
-        list.style.paddingBottom = need ? 'calc(' + need + 'px + env(safe-area-inset-bottom, 0px))' : '0px';
-        mod.scrollTop = keep;
-      };
-      set();
-      setTimeout(set, 150);
-      setTimeout(set, 600);
-      window.addEventListener('resize', set);
+      const foot = mod && mod.querySelector('.ex-foot');
+      if (!mod || !foot) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'ex-scroll';
+      [...mod.childNodes].forEach(n => { if (n !== foot) wrap.appendChild(n); });
+      mod.insertBefore(wrap, foot);
+      mod.classList.add('ex-sheet');
     })();
     (function exMoreHint() {
       const more = $('ex-more');
       if (!more) return;
-      let box = more.parentElement;
-      while (box && box !== document.body && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
-      if (!box || box === document.body) box = $('modal');
+      // جولة 145: صندوق السكرول بقى .ex-scroll (الشريط برّه)، فالسطر ده بيقيس عليه
+      const box = document.querySelector('#modal .ex-scroll') || $('modal');
       // السطر يظهر بس لو فيه محتوى مخفي فعلًا تحت — سطر بيوعد بحاجة مش موجودة أسوأ من مفيش سطر
       const below = () => box ? (box.scrollHeight - box.scrollTop - box.clientHeight) : 0;
       const sync = () => { if (below() > 24) more.classList.add('on'); else more.classList.remove('on'); };
