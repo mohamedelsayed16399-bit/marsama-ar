@@ -1428,7 +1428,13 @@ body { overflow-x: clip; overscroll-behavior-x: none; }
   flex: 1 0 100%; text-align: center; font-size: 10px; font-weight: 700;
   color: var(--muted); padding-bottom: 2px;
 }
-.ex-foot::before { height: 26px; top: -26px; background: linear-gradient(to top, var(--bg2) 35%, rgba(0,0,0,0)); }
+/* جولة 137: الفوتر شبه شفاف مع بلور — الصف اللي تحته بيبان من وراه (زي إنستجرام)،
+   والفيد قصير عشان القطع يبان بدل ما يتغطى */
+.ex-foot {
+  background: rgba(24,24,38,.86) !important;
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+}
+.ex-foot::before { height: 10px; top: -10px; background: linear-gradient(to top, rgba(24,24,38,.75), rgba(0,0,0,0)); }
 /* جولة 135: الزرار المعطّل بيهدى، لكن السطر اللي بيقول السبب لازم يتقرأ */
 .export-item.need2 { opacity: 1; }
 .export-item.need2 .ei, .export-item.need2 .et b { opacity: .45; }

@@ -186,7 +186,8 @@ window.M = (function () {
   // ---------- العرض ----------
   M.fitZoom = function () {
     const wrap = document.getElementById('canvas-wrap');
-    const pad = window.innerWidth <= 760 ? 24 : 60;
+    // جولة 137: هامش أقل على الموبايل — الكانفس ياخد العرض كله (٣٥٢×٣٥٢ على ٣٦٠)
+    const pad = window.innerWidth <= 430 ? 8 : (window.innerWidth <= 760 ? 24 : 60);
     const zw = (wrap.clientWidth - pad) / M.state.w;
     const zh = (wrap.clientHeight - pad) / M.state.h;
     M.zoom = Math.max(2, Math.min(64, Math.floor(Math.min(zw, zh))));
