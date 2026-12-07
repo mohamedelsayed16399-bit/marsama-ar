@@ -1609,15 +1609,18 @@ body.drawer-big #coach { display: none; }
 .tpl-acts { margin-bottom: 6px; }
 /* جولة 153ب: الزراير اللي لسه مش مفعّلة تبان باهتة، و«كانفس فاضي» جنبهم فوق القوالب */
 .tpl-acts #tpl-go:disabled, .tpl-acts #tpl-move:disabled { opacity: .42; }
-/* جولة 154: الكروت هي الزراير — مفيش زرار كبير معطّل، ولكل قالب زرار «شوفها بتتحرك» ٤٤ بكسل */
-.tpl-card { padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+/* جولة 155: كارت واحد = أكشن واحد. الكارت كله «ابدأ»، وعلامة ▶ ٢٤×٢٤ في ركن الصورة «شوفها بتتحرك» */
+.tpl-card { padding: 6px; position: relative; }
 .tpl-tap { cursor: pointer; display: block; }
-.tpl-card .tpl-move {
-  min-height: 44px; width: 100%; border-radius: 9px; border: 1px solid var(--line);
-  background: var(--bg2); color: var(--txt); font-family: inherit; font-size: 11.5px; font-weight: 700;
-  cursor: pointer; padding: 2px 4px; line-height: 1.2;
+.tpl-card .tpl-play {
+  position: absolute; top: 10px; inset-inline-start: 10px; width: 24px; height: 24px; min-width: 24px; min-height: 24px;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(12,12,20,.72);
+  color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.tpl-card .tpl-move:hover { border-color: var(--accent); }
+.tpl-card .tpl-play .ic { width: 13px; height: 13px; }
+.tpl-card .tpl-play::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
+.tpl-card .tpl-play:hover { border-color: var(--accent); }
 @media (max-width: 430px) {
   #modal .templates-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .tpl-card canvas { width: 56px; height: 56px; }
