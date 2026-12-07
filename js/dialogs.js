@@ -1257,7 +1257,7 @@
         <button class="export-item" id="ex-copy"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg></span><span class="et"><b>نسخ PNG للحافظة</b><span>الصقها في أي شات أو برنامج على طول</span></span></button>
         <button class="export-item" id="ex-json"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-box"></use></svg></span><span class="et"><b>ملف مشروع</b><span>احتفظ بكل الطبقات والفريمات وارجع له لاحقًا</span></span></button>
       </div>
-      <div class="mbtns"><button class="mbtn" id="ex-close">إغلاق</button></div>
+      <div class="ex-close-row"><button class="mbtn" id="ex-close">إغلاق</button></div>
       <div class="ex-foot">
         <div class="ex-more" id="ex-more">احفظ أو شارك من تحت ↓</div>
         <button class="mbtn primary" id="ex-f-png"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg><span class="fl">صورة PNG</span></button>
@@ -1274,6 +1274,29 @@
     })();
     // جولة 134: الصفوف التفصيلية كانت بتتزحلق من غير أي مؤشر — سطر «فيه خيارات تانية تحت»
     // بيختفي أول ما المستخدم يزحلق، والفيد فوق الفوتر بقى أوضح.
+    // جولة 144: الشريط السفلي الثابت كان بيغطّي آخر صفوف القائمة — القائمة بقت تاخد حشوة سفلية
+    // بقدر ارتفاع الشريط + مساحة الأمان، فآخر خيار بيطلع فوقه كامل
+    (function exFootRoom() {
+      const foot = document.querySelector('.ex-foot');
+      const list = document.querySelector('.export-list');
+      const mod = document.getElementById('modal');
+      if (!foot || !list || !mod) return;
+      const set = () => {
+        const keep = mod.scrollTop;
+        // نشيل الحشوة، ننزل لآخر الشيت، ونقيس قد إيه الشريط بيغطي آخر صف
+        list.style.paddingBottom = '0px';
+        mod.scrollTop = mod.scrollHeight;
+        const kids = [...list.children].filter(el => el.offsetParent !== null);
+        const lastB = kids.length ? kids[kids.length - 1].getBoundingClientRect().bottom : 0;
+        const need = Math.max(12, Math.ceil(lastB - foot.getBoundingClientRect().top) + 16);
+        list.style.paddingBottom = need ? 'calc(' + need + 'px + env(safe-area-inset-bottom, 0px))' : '0px';
+        mod.scrollTop = keep;
+      };
+      set();
+      setTimeout(set, 150);
+      setTimeout(set, 600);
+      window.addEventListener('resize', set);
+    })();
     (function exMoreHint() {
       const more = $('ex-more');
       if (!more) return;
