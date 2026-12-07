@@ -1410,3 +1410,31 @@ body.frames-collapsed.fc-room #quick-colors { display: flex; }
   border: 1px solid rgba(255,255,255,.24);
   box-shadow: inset 0 0 0 1px rgba(0,0,0,.35);
 }
+
+
+/* ===== جولة 134: من تجربة المستخدم الجديد — المرحلة التانية ===== */
+/* ١) body كان بيتحوّل لـscroll container أفقي (عرضه 763 على شاشة 320 بسبب صفوف بتتزحلق)،
+   وأي scrollIntoView كان بيزحلق الصفحة كلها ويسيب الكانفس بره الشاشة. clip مش hidden:
+   مفيش تمرير خفي ومفيش إزاحة — العنصر نفسه مش بيتحرك خلاص. */
+body { overflow-x: clip; overscroll-behavior-x: none; }
+/* ٢) «نسخ» كلمة تحت أيقونة الفريم زي «فريم» */
+#frames-bar .fh-main button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+}
+#frames-bar .fh-main button .tl { display: block; font-size: 9px; line-height: 1; font-weight: 700; }
+/* ٣) شيت التصدير: سطر «فيه خيارات تانية تحت» + فيد أوضح فوق الفوتر */
+.ex-foot { flex-wrap: wrap; row-gap: 6px; }
+.ex-more {
+  flex: 1 0 100%; text-align: center; font-size: 10px; font-weight: 700;
+  color: var(--muted); padding-bottom: 2px;
+}
+.ex-foot::before { height: 26px; top: -26px; background: linear-gradient(to top, var(--bg2) 35%, rgba(0,0,0,0)); }
+.export-item.need2 { opacity: .45; }
+.ex-foot .mbtn.need2 { opacity: .5; }
+.gif-why { display: none; font-size: 9px; font-weight: 700; color: var(--muted); }
+.ex-foot .mbtn.need2 .gif-why { display: block; }
+.ex-foot .mbtn.need2 { flex-direction: column; gap: 0; }
+
+/* ١ب) صف الفريمات وسطر الحركة محتاجين paint containment: كانوا بيسرّبوا عرضهم (763 على شاشة 320)
+   لـbody فالصفحة كلها تبقى قابلة للإزاحة الأفقية. القص هنا على صندوق العنصر نفسه، مش إخفاء للعرض الزيادة. */
+#frames-bar, #anim-controls { contain: paint; }

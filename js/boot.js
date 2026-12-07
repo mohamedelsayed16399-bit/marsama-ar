@@ -151,6 +151,7 @@
   }
 
   // رسالة قصيرة في شريط فوق الكانفس (مش توست) — عشان ما تغطيش زرار ولا مصغّرة فريم
+  // جولة 134: متاحة لباقي الملفات (تلميح «نسخ» بعد أول فريم)
   function coachMsg(txt, ms) {
     const el = document.getElementById('coach');
     if (!el) return;
@@ -162,6 +163,9 @@
     clearTimeout(el._t);
     el._t = setTimeout(() => el.classList.add('hidden'), ms || 6000);
   }
+
+  window.M = window.M || {};
+  window.M.coachMsg = coachMsg;
 
   // مثال متحرك جاهز: كورة بتتنطط في ٦ فريمات — المستخدم يشوف قيمة التطبيق قبل ما يرسم حاجة
   let demoT = null;

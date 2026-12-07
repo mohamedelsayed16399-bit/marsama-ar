@@ -1253,6 +1253,7 @@
       </div>
       <div class="mbtns"><button class="mbtn" id="ex-close">إغلاق</button></div>
       <div class="ex-foot">
+        <div class="ex-more" id="ex-more">فيه خيارات تانية تحت ↓</div>
         <button class="mbtn primary" id="ex-f-png"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg> صورة PNG</button>
         <button class="mbtn primary" id="ex-f-gif"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg> صورة GIF</button>
         <button class="mbtn" id="ex-f-share"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg> مشاركة</button>
@@ -1264,6 +1265,30 @@
       if (mx && head) head.appendChild(mx);
       const wire = (fid, tid) => { const f = $(fid), t = $(tid); if (f && t) f.onclick = () => t.click(); };
       wire('ex-f-png', 'ex-png'); wire('ex-f-gif', 'ex-gif'); wire('ex-f-share', 'ex-share-gif');
+    })();
+    // جولة 134: الصفوف التفصيلية كانت بتتزحلق من غير أي مؤشر — سطر «فيه خيارات تانية تحت»
+    // بيختفي أول ما المستخدم يزحلق، والفيد فوق الفوتر بقى أوضح.
+    (function exMoreHint() {
+      const more = $('ex-more');
+      if (!more) return;
+      let box = more.parentElement;
+      while (box && box !== document.body && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      if (!box || box === document.body) box = $('modal');
+      const kill = () => { if (more.parentNode) more.remove(); };
+      if (box) box.addEventListener('scroll', () => { if (box.scrollTop > 8) kill(); }, { passive: true });
+      requestAnimationFrame(() => { if (!box || box.scrollHeight <= box.clientHeight + 4) kill(); });
+    })();
+    // جولة 134: بفريم واحد مفيش حركة — زرار GIF بيبان معطّل وبيقول السبب بدل ما يفشل بعد الضغط
+    (function exSingleFrame() {
+      const s = M.state;
+      const one = !s || !s.frames || s.frames.length < 2;
+      if (!one) return;
+      const row = $('ex-gif'), row2 = $('ex-share-gif'), fb = $('ex-f-gif');
+      if (row) { row.classList.add('need2'); row.disabled = true; const sp = row.querySelector('.et span'); if (sp) sp.textContent = 'محتاج فريمين على الأقل — ضيف فريم من شريط الفريمات'; }
+      if (row2) { row2.classList.add('need2'); row2.disabled = true; const sp = row2.querySelector('.et span'); if (sp) sp.textContent = 'محتاج فريمين على الأقل'; }
+      if (fb) { fb.classList.add('need2'); fb.disabled = true; fb.title = 'محتاج فريمين'; if (!fb.querySelector('.gif-why')) fb.insertAdjacentHTML('beforeend', '<span class="gif-why">محتاج فريمين</span>'); }
+      const share = $('ex-f-share');
+      if (share && $('ex-share-img')) { share.onclick = () => $('ex-share-img').click(); share.title = 'بفريم واحد بتبعت الصورة'; }
     })();
     // جولة 79: تلميح أول استخدام لأزرار المشاركة (مرة واحدة بس)
     try {

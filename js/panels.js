@@ -553,6 +553,13 @@
       s.frames.splice(s.activeFrame + 1, 0, { layers });
       s.activeFrame++;
       M.renderAll();
+      // جولة 134: أول مرة يضيف فريم — نلمّح له إن «نسخ» بتكمّل من نفس الرسمة بدل فريم فاضي
+      try {
+        if (!localStorage.getItem('marsama:hintCopyFrame')) {
+          localStorage.setItem('marsama:hintCopyFrame', '1');
+          if (M.coachMsg) M.coachMsg('عايز تكمل من الرسمة؟ استخدم نسخ', 8000);
+        }
+      } catch (e) {}
     };
     // جولة 81: نسخ فريم ولصقه في أي مكان (حتى بعد تغيير الفريم أو المشروع)
     $('frame-copy').onclick = () => {
@@ -870,9 +877,15 @@
     document.querySelectorAll('#toolbar .tool[data-tool]').forEach(b => {
       const on = b.dataset.tool === t;
       b.classList.toggle('active', on);
-      // الأداة المختارة لازم تبان في الشريط حتى لو كانت بره الشاشة
-      if (on && innerWidth <= 760 && b.scrollIntoView) {
-        try { b.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { /* متصفح قديم */ }
+      // جولة 134: الزحلقة تحصل جوه صف الأدوات نفسه بس. scrollIntoView كان بيحرّك الصفحة
+      // كلها أفقيًا فيسيب الكانفس بره الشاشة.
+      if (on && innerWidth <= 760) {
+        const sc = b.closest('.tool-scroll');
+        if (sc && sc.scrollWidth > sc.clientWidth + 2) {
+          const br = b.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+          const delta = (br.left + br.width / 2) - (sr.left + sr.width / 2);
+          try { sc.scrollBy({ left: delta, behavior: 'smooth' }); } catch (e) { sc.scrollLeft += delta; }
+        }
       }
     });
   };
