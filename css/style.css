@@ -115,8 +115,14 @@ input, select { font-family: inherit; }
 #stage-footer {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 6px 12px; background: var(--bg2); border-top: 1px solid var(--line);
-  flex-wrap: wrap;
+  flex-wrap: wrap; row-gap: 8px;
 }
+/* جولة 97: عناصر الفوتر ما تتقلّصش ولا تتقاطع — لو المساحة ضيقة تنزل سطر جديد */
+#stage-footer > * { flex: 0 0 auto; }
+#stage-footer button, #stage-footer .zoom-controls > * { flex: 0 0 auto; white-space: nowrap; }
+#zoom-fit, #opts-toggle { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#zoom-fit .tl { white-space: nowrap; }
+#brush-quick { flex: 0 0 auto; }
 .zoom-controls { display: flex; align-items: center; gap: 6px; }
 .zoom-controls button {
   background: var(--bg3); border: 1px solid var(--line); border-radius: 8px;
