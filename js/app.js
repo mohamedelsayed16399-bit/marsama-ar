@@ -616,10 +616,15 @@ window.M = (function () {
     }
 
     // خريطة مسافة (chamfer 1/1.4142) من حدود تحت/يمين بس — فوق وشمال صفر تغميق
-    const distMap = boundary => {
+    // capArr: أقصى عمق مسموح لكل بكسل بذرة، بيتنقل مع الانتشار (عشان الشكل الصغير ما ياخدش عمق كبير)
+    const distMap = (boundary, capArr) => {
       const dist = new Float32Array(N);
-      for (let i = 0; i < N; i++) dist[i] = boundary[i] ? 1 : (op[i] ? 1e9 : -1);
-      const relax = (i, j, w) => { if (dist[j] > 0 && reg[j] === reg[i] && dist[j] + w < dist[i]) dist[i] = dist[j] + w; };
+      const cap = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        dist[i] = boundary[i] ? 1 : (op[i] ? 1e9 : -1);
+        cap[i] = boundary[i] ? (capArr ? capArr[i] : 1e9) : 1e9;
+      }
+      const relax = (i, j, w) => { if (dist[j] > 0 && reg[j] === reg[i] && dist[j] + w < dist[i]) { dist[i] = dist[j] + w; cap[i] = cap[j]; } };
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const i = y * W + x;
         if (dist[i] <= 0) continue;
@@ -636,10 +641,10 @@ window.M = (function () {
         if (x < W - 1 && y < H - 1) relax(i, i + W + 1, 1.4142);
         if (x > 0 && y < H - 1) relax(i, i + W - 1, 1.4142);
       }
-      return dist;
+      return { dist, cap };
     };
 
-    const oBR = new Uint8Array(N), iBR = new Uint8Array(N);
+    const oBR = new Uint8Array(N), iBR = new Uint8Array(N), iCap = new Float32Array(N);
     const nb = (x, y) => (x < 0 || x >= W || y < 0 || y >= H) ? -1 : y * W + x;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x;
@@ -650,10 +655,13 @@ window.M = (function () {
       // ظل الشكل: البكسل اللي تحت/يمينه شفاف
       if (trans(below) || trans(right)) oBR[i] = 1;
       // ظل الحدود بين الألوان: البكسل اللي فوقه/شماله لون تاني (الجزء الغاطس بيتظلّل من فوق)
-      if (diffCol(above) || diffCol(left)) iBR[i] = 1;
+      let capI = 1e9;
+      if (diffCol(above)) capI = Math.min(capI, Math.min(regMin[reg[i]], regMin[reg[above]]));
+      if (diffCol(left)) capI = Math.min(capI, Math.min(regMin[reg[i]], regMin[reg[left]]));
+      if (capI < 1e8) { iBR[i] = 1; iCap[i] = Math.max(1, Math.min(lvl.depth, Math.floor(capI * 0.15))); }
     }
-    const dOBR = cfg.outer ? distMap(oBR) : null;
-    const dIBR = cfg.inner ? distMap(iBR) : null;
+    const dOBR = cfg.outer ? distMap(oBR, null) : null;
+    const dIBR = cfg.inner ? distMap(iBR, iCap) : null;
 
     // ordered dithering ٢×٢: ٥٠٪ شطرنج، ٢٥٪ بكسل من كل أربعة
     const BAY = [[0, 2], [3, 1]];
@@ -662,10 +670,9 @@ window.M = (function () {
     for (let i = 0; i < N; i++) {
       if (!op[i]) continue;
       const shapeCap = Math.max(1, Math.min(lvl.depth, Math.floor(compMin[comp[i]] * 0.15)));
-      const regCap = Math.max(1, Math.min(lvl.depth, Math.floor(regMin[reg[i]] * 0.15)));
       let dd = 1e9;
-      if (dOBR && dOBR[i] > 0 && dOBR[i] <= shapeCap) dd = Math.min(dd, dOBR[i]);
-      if (dIBR && dIBR[i] > 0 && dIBR[i] <= regCap) dd = Math.min(dd, dIBR[i]);
+      if (dOBR && dOBR.dist[i] > 0 && dOBR.dist[i] <= shapeCap) dd = Math.min(dd, dOBR.dist[i]);
+      if (dIBR && dIBR.dist[i] > 0 && dIBR.dist[i] <= dIBR.cap[i]) dd = Math.min(dd, dIBR.dist[i]);
       if (!(dd > 0) || dd > 1e8) continue;
       const p = dd <= 1.01 ? 1 : (dd <= 2.01 ? 0.5 : 0.25);
       if (p < 1) {
