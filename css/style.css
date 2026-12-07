@@ -163,6 +163,18 @@ input, select { font-family: inherit; }
   background: rgba(26, 26, 40, .92); border: 1px solid var(--line);
   transition: opacity .18s ease;
 }
+#coach {
+  position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+  z-index: 41; pointer-events: none; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 800; white-space: nowrap;
+  padding: 4px 12px; border-radius: 999px;
+  background: rgba(124,92,255,.96); color: #fff; border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 6px 18px rgba(124,92,255,.45);
+  animation: coachPulse 1.6s ease-in-out infinite;
+}
+#coach.hidden { display: none; }
+#coach .ic { width: 13px; height: 13px; }
+@keyframes coachPulse { 0%,100% { transform: translateX(-50%) translateY(0) } 50% { transform: translateX(-50%) translateY(3px) } }
 #save-note.sn-show { opacity: 1; }
 #save-note.sn-err { background: #7a1f2b; border-color: #ff6b6b; color: #ffe3e3; }
 #save-note.sn-ok { color: #9fe6b4; }
@@ -406,6 +418,12 @@ input, select { font-family: inherit; }
 
 /* توست */
 #stage { position: relative; }
+/* جولة 115: تنبيه الحفظ بينزل تحت فوق شريط الأدوات — مش فوق الرسمة */
+#toast.toast-bottom {
+  top: auto; bottom: 8px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  pointer-events: auto; cursor: pointer;
+}
 #toast {
   position: absolute; top: 8px; bottom: auto; right: 50%; transform: translateX(50%);
   background: #2c2c44; border: 1px solid var(--line); color: var(--txt);

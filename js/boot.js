@@ -132,22 +132,71 @@
     }
   }
 
+  // تلميح واحد بس على الكانفس، بيختفي أول ما المستخدم يلمس اللوحة
+  function coach() {
+    const el = document.getElementById('coach');
+    if (!el) return;
+    try { if (localStorage.getItem('marsama:coached')) return; } catch (e) {}
+    el.classList.remove('hidden');
+    const hide = () => {
+      el.classList.add('hidden');
+      try { localStorage.setItem('marsama:coached', '1'); } catch (e) {}
+    };
+    const t = setTimeout(hide, 12000);
+    const holder = document.getElementById('canvas-holder');
+    if (holder) holder.addEventListener('pointerdown', () => { clearTimeout(t); hide(); }, { once: true });
+  }
+
+  // مثال متحرك جاهز: كورة بتتنطط في ٦ فريمات — المستخدم يشوف قيمة التطبيق قبل ما يرسم حاجة
+  function demoAnim() {
+    try {
+      M.newProject(48, 32, 'كرة بتتنطط');
+      const s = M.state;
+      const mkFrame = () => ({ layers: s.frames[0].layers.map(l => M.makeLayer(l.name, s.w, s.h)) });
+      while (s.frames.length < 6) s.frames.push(mkFrame());
+      const H = [0, 7, 13, 7, 0, 3];
+      s.frames.forEach((f, i) => {
+        const ctx = f.layers[0].canvas.getContext('2d');
+        ctx.clearRect(0, 0, 48, 32);
+        ctx.fillStyle = '#23263a'; ctx.fillRect(0, 27, 48, 5);
+        ctx.fillStyle = '#3e8948'; ctx.fillRect(0, 27, 48, 1);
+        const y = 26 - H[i];
+        const squash = (i === 0 || i === 4);
+        const shW = Math.max(2.5, 9 - H[i] * 0.42);
+        ctx.fillStyle = 'rgba(0,0,0,.35)';
+        ctx.beginPath(); ctx.ellipse(24, 27, shW, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e43b44';
+        if (squash) { ctx.beginPath(); ctx.ellipse(24, y - 2, 6, 3.2, 0, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.beginPath(); ctx.arc(24, y - 4, 4, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = 'rgba(255,255,255,.6)';
+        ctx.fillRect(22, y - (squash ? 3 : 7), 2, 2);
+        f.delay = 1;
+      });
+      s.activeFrame = 0;
+      M.renderAll();
+      if (M.setFramesCollapsed) M.setFramesCollapsed(false, true);
+      if (M.togglePlay) M.togglePlay();
+      M.toast('ده مثال متحرك — دوس على أي فريم وارسم', { bottom: true, ms: 5000 });
+      if (M.autosave) M.autosave();
+    } catch (e) { if (M.toast) M.toast('مش قادر أفتح المثال — جرّب ترسم على طول'); }
+  }
+
   function welcome(shared) {
     let seen = false;
     try { seen = !!localStorage.getItem('marsama:seen'); } catch (e) {}
     // اللي داخل من لينك مشاركة يشوف الرسمة على طول — من غير مودال ترحيب يغطيها
     if (seen || shared) return;
     try { localStorage.setItem('marsama:seen', '1'); } catch (e) {}
+    // جولة 115: الترحيب بقى قرارين بدل صفحة كلام — المستخدم يرسم في أول ١٠ ثواني
     M.openModal(`
       <h2>أهلًا بيك في مرسمة</h2>
-      <div style="font-size:14px;line-height:2">
-        <p><svg class="ic" aria-hidden="true"><use href="#i-pencil"></use></svg> <b>ارسم</b> بالقلم والأدوات الجاهزة — وفعّل المرآة عشان ترسم نصين مرة واحدة.</p>
-        <p><svg class="ic" aria-hidden="true"><use href="#i-film"></use></svg> <b>حرّك</b> رسمتك: زوّد فريمات واضغط <svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg> تشوفها بتتحرك.</p>
-        <p><svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg> <b>صدّر</b> GIF متحرك أو PNG، أو <b>شارك</b> رسمتك بلينك يفتح عند أي حد.</p>
-        <p style="color:var(--muted);font-size:12px">كل شغلك بيتحفظ تلقائيًا على جهازك — من غير حساب ولا إنترنت.</p>
-      </div>
-      <div class="mbtns"><button class="mbtn primary" id="w-go">يلا نرسم</button></div>`);
-    document.getElementById('w-go').onclick = () => M.closeModal();
+      <p style="font-size:14px;line-height:1.9;margin:2px 0 10px">ارسم بكسل آرت وحرّكه في المتصفح. من غير حساب، وكل شغلك بيتحفظ تلقائيًا على جهازك.</p>
+      <div class="mbtns" style="flex-wrap:wrap;gap:8px">
+        <button class="mbtn primary" id="w-go" style="flex:1 1 100%"><svg class="ic" aria-hidden="true"><use href="#i-pencil"></use></svg> ارسم على طول</button>
+        <button class="mbtn" id="w-demo" style="flex:1 1 100%"><svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg> شوف مثال متحرك</button>
+      </div>`);
+    document.getElementById('w-go').onclick = () => { M.closeModal(); coach(); };
+    document.getElementById('w-demo').onclick = () => { M.closeModal(); demoAnim(); coach(); };
   }
 
   function initSideToggle() {
@@ -251,7 +300,9 @@
     let restored = false;
     if (!shared) { restored = loadAutosave(); if (!restored) starterArt(); else M.renderAll(); }
     else M.renderAll();
-    if (restored) {
+    let firstRun = false;
+    try { firstRun = !localStorage.getItem('marsama:seen'); } catch (e) {}
+    if (restored && !firstRun) {
       // المستخدم لازم يعرف إن شغله رجع، وإلا هيفتكر إنه فتح على رسمة قديمة
       setTimeout(() => { if (M.toast) M.toast('رجّعت شغلك اللي كان محفوظ على الجهاز'); }, 700);
       if (M.paintSaveState) setTimeout(() => M.paintSaveState('ok', 'اتحفظ ' + M.ltr(String(new Date().getHours()).padStart(2,'0') + ':' + String(new Date().getMinutes()).padStart(2,'0'))), 750);
@@ -267,6 +318,15 @@
     requestAnimationFrame(refit);
     setTimeout(refit, 300);
     window.addEventListener('load', () => setTimeout(refit, 60));
+    // جولة 115: لو الذاكرة مليانة من أول ما التطبيق يفتح، الشارة الحمرا تظهر فورًا من غير ما المستخدم يرسم
+    setTimeout(() => {
+      try { localStorage.setItem('marsama:probe', '1'); localStorage.removeItem('marsama:probe'); }
+      catch (e) {
+        M._saveFailed = true;
+        if (M.paintSaveState) M.paintSaveState('err');
+        if (M.toast) M.toast('مش قادر أحفظ — المساحة مليانة. نزّل ملف المشروع عشان متخسرش شغلك', { bottom: true, ms: 5000 });
+      }
+    }, 600);
     // جولة 115: اكتب فورًا قبل ما الصفحة تختفي (قفل الموبايل / تغيير التاب / إغلاق)
     const flush = () => { try { if (M.autosaveNow) M.autosaveNow(); } catch (e) {} };
     window.addEventListener('pagehide', flush);

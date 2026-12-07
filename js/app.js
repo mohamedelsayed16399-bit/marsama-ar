@@ -1764,9 +1764,7 @@ window.M = (function () {
       paintSave('err');
       if (!M._saveWarned) {
         M._saveWarned = true;
-        M.toast('مش قادر أحفظ على الجهاز — المساحة مليانة. نزّل ملف المشروع (تصدير ← ملف مشروع) عشان متخسرش شغلك');
-        // التنبيه بيغطي الشريط الأحمر — نخفيه لحد ما التنبيه يمشي وبعدها يفضل ظاهر
-        const el = snEl(); if (el) { el.classList.remove('sn-show'); setTimeout(() => paintSave('err'), 2400); }
+        M.toast('مش قادر أحفظ — المساحة مليانة. نزّل ملف المشروع عشان متخسرش شغلك', { bottom: true, ms: 5000 });
       }
       return false;
     }
@@ -1782,11 +1780,18 @@ window.M = (function () {
 
   // ---------- توست ----------
   let toastT = null;
-  M.toast = function (msg) {
+  M.toast = function (msg, opts) {
     const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.remove('hidden');
+    opts = opts || {};
+    t.textContent = msg;
+    t.classList.toggle('toast-bottom', !!opts.bottom);
+    t.classList.remove('hidden');
     clearTimeout(toastT);
-    toastT = setTimeout(() => t.classList.add('hidden'), 2200);
+    toastT = setTimeout(() => t.classList.add('hidden'), opts.ms || (opts.bottom ? 5000 : 2200));
+    if (opts.bottom && !t._tapBound) {
+      t._tapBound = true;
+      t.addEventListener('pointerdown', () => { clearTimeout(toastT); t.classList.add('hidden'); });
+    }
   };
 
   // ---------- تشغيل الحركة ----------
