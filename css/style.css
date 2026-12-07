@@ -1441,11 +1441,7 @@ body { overflow-x: clip; overscroll-behavior-x: none; }
   background: var(--bg2) !important;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-.ex-foot::before {
-  /* جولة 144: شريط معتم فوق الفوتر بدل الفيد الشفاف — الصف بيتقطع عند حرف نضيف مش نصّه باين */
-  height: 12px; top: -12px; background: var(--bg2);
-  border-top: 1px solid var(--line);
-}
+/* جولة 145: الشريط مش فوق المحتوى خلاص — شيلنا الفيد اللي كان بيحاول يداريه */
 /* جولة 135: الزرار المعطّل بيهدى، لكن السطر اللي بيقول السبب لازم يتقرأ */
 .export-item.need2 { opacity: 1; }
 .export-item.need2 .ei, .export-item.need2 .et b { opacity: .45; }
@@ -1545,3 +1541,15 @@ body.drawer-big #coach { display: none; }
 /* جولة 144: زر «إغلاق» كان بيطلع في آخر الشيت صغير لوحده على الشمال زي عنصر سايب — بقى صف كامل بعرض الشيت */
 .ex-close-row { display: grid; margin-top: 10px; margin-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .ex-close-row .mbtn { width: 100%; min-height: 46px; }
+
+/* ===== جولة 145: شيت التصدير — الشريط السفلي برّه منطقة السكرول ===== */
+/* المشكلة: المودال كله كان بيسكرول والشريط لاصق فوقه، فأي صف على الحرف كان بيتقصّ نصّه.
+   الحل: المودال بقى عمود، المحتوى في صندوق سكرول لوحده، والشريط تحته في التخطيط مش فوقه. */
+#modal.ex-sheet { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+#modal.ex-sheet .ex-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 28px;
+  /* آخر ٢٦ بكسل من منطقة السكرول بتخفّ تدريجيًا — الصف اللي على الحرف بيموت مش بيتقصّ نصّه */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 26px), transparent 100%);
+}
+#modal.ex-sheet .ex-foot { position: static; bottom: auto; margin: 0 -20px 0; }
