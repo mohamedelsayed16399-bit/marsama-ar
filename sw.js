@@ -1,4 +1,4 @@
-const CACHE = 'marsama-v139';
+const CACHE = 'marsama-v140';
 const PREFIX = 'marsama-';
 const ASSETS = [
   './',
