@@ -147,6 +147,19 @@
     if (holder) holder.addEventListener('pointerdown', () => { clearTimeout(t); hide(); }, { once: true });
   }
 
+  // رسالة قصيرة في شريط فوق الكانفس (مش توست) — عشان ما تغطيش زرار ولا مصغّرة فريم
+  function coachMsg(txt, ms) {
+    const el = document.getElementById('coach');
+    if (!el) return;
+    const badge = document.getElementById('save-note');
+    if (badge && badge.classList.contains('sn-err')) return;
+    el.textContent = txt;
+    el.classList.add('tiny');
+    el.classList.remove('hidden');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add('hidden'), ms || 6000);
+  }
+
   // مثال متحرك جاهز: كورة بتتنطط في ٦ فريمات — المستخدم يشوف قيمة التطبيق قبل ما يرسم حاجة
   let demoT = null;
   function demoAnim() {
@@ -199,7 +212,6 @@
       M.renderAll();
       if (M.setFramesCollapsed) M.setFramesCollapsed(false, true);
       if (M.togglePlay) M.togglePlay();
-      M.toast('ده مثال متحرك — دوس على أي فريم وارسم', { bottom: true, ms: 5000 });
       // بعد دورتين العرض بيقف لوحده وبيختار فريم ٣: الطريق من «شفت» لـ«عدّلت»
       clearTimeout(demoT);
       demoT = setTimeout(() => {
@@ -208,7 +220,7 @@
           s.activeFrame = 2; s.activeLayer = 0;
           M.renderAll();
           if (M.renderTileView) M.renderTileView();
-          M.toast('دورك: دوس على فريم ٣ وغيّر الكورة', { bottom: true, ms: 6000 });
+          coachMsg('دورك: دوس على فريم ٣ وغيّر الكورة', 7000);
         } catch (e) {}
       }, 2300);
       if (M.autosave) M.autosave();

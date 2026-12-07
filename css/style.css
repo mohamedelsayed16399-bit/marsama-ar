@@ -173,6 +173,8 @@ input, select { font-family: inherit; }
   animation: coachPulse 1.6s ease-in-out infinite;
 }
 #coach.hidden { display: none; }
+/* رسالة قصيرة في الشريط الفاضي فوق الكانفس — مش بتغطي أي زرار ولا الكانفس */
+#coach.tiny { font-size: 11px; padding: 3px 10px; animation: none; }
 #coach .ic { width: 13px; height: 13px; }
 @keyframes coachPulse { 0%,100% { transform: translateX(-50%) translateY(0) } 50% { transform: translateX(-50%) translateY(3px) } }
 #save-note.sn-show { opacity: 1; }
