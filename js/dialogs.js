@@ -551,10 +551,10 @@
       <div class="mbtns tpl-acts">
         <button class="mbtn primary" id="tpl-go" disabled>ابدأ من القالب</button>
         <button class="mbtn" id="tpl-move" disabled>شوفها بتتحرك</button>
+        <button class="mbtn" id="tpl-empty">كانفس فاضي</button>
       </div>
       <div class="templates-grid" id="tpl-grid"></div>
       <div class="mbtns">
-        <button class="mbtn" id="tpl-empty">كانفس فاضي ٣٢×٣٢</button>
         <button class="mbtn" id="tpl-cancel">إلغاء</button>
       </div>`);
     const grid = document.getElementById('tpl-grid');
