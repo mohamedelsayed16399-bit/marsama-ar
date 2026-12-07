@@ -527,11 +527,11 @@ window.M = (function () {
   function snapshotProject() { // للعمليات الهيكلية
     return M.serialize();
   }
-  // جولة 90: إعدادات الظل — ٣ شدات كل واحدة بعمق مختلف (مسافة الظل) مش لون مختلف
+  // جولة 91: ظل بكسل آرت — تحت/يمين بس، عمق ١/٢/٣ بكسل (بحد ١٥٪ من أصغر بعد للشكل)، وانتقال بـ ordered dithering
   M.SHADE_LEVELS = [
-    { key: 'light',  label: 'خفيف',  depth: 2, strength: 0.16 },
-    { key: 'medium', label: 'متوسط', depth: 4, strength: 0.24 },
-    { key: 'strong', label: 'قوي',   depth: 6, strength: 0.32 }
+    { key: 'light',  label: 'خفيف',  depth: 1 },
+    { key: 'medium', label: 'متوسط', depth: 2 },
+    { key: 'strong', label: 'قوي',   depth: 3 }
   ];
   M.shadeSettings = { level: 'medium', outer: true, inner: true };
   M.loadShadeSettings = function () {
@@ -556,11 +556,10 @@ window.M = (function () {
     if (lay.locked) { M.toast('الطبقة مقفولة — افتحها الأول'); return; }
     const cfg = Object.assign({ level: 'medium', outer: true, inner: true }, M.shadeSettings || {});
     const lvl = M.shadeLevel();
-    const depth = lvl.depth, strength = lvl.strength;
     const W = s.w, H = s.h, N = W * H;
     const ctx = lay.canvas.getContext('2d');
     const before = ctx.getImageData(0, 0, W, H);
-    // لو الكانفس لسه زي آخر نتيجة ظل، ابدأ من الأصل — عشان تدوس «ظل» تاني أو تغيّر الشدة ما يغمّقش فوق بعضه
+    // لو الكانفس لسه زي آخر نتيجة ظل، ابدأ من الأصل — عشان دوس «ظل» تاني أو تغيير العمق ما يغمّقش فوق بعضه
     let baseData = before.data;
     if (M._shadeBase && M._shadeOut && M._shadeF === s.activeFrame && M._shadeL === s.activeLayer && M._shadeOut.length === before.data.length) {
       let same = true;
@@ -573,11 +572,54 @@ window.M = (function () {
     for (let i = 0; i < N; i++) op[i] = d[i * 4 + 3] >= 20 ? 1 : 0;
     const differ = (a, b) => Math.abs(d[a * 4] - d[b * 4]) + Math.abs(d[a * 4 + 1] - d[b * 4 + 1]) + Math.abs(d[a * 4 + 2] - d[b * 4 + 2]) > 60;
 
-    // خريطة مسافات: boundary[i] يبدأ ١ وبعدين انتشار chamfer جوه البكسلات المعتمة بس
+    // كل شكل متصل لوحده: أصغر بعد ليه بيمنع العمق إنه يعدّي ١٥٪ منه
+    const comp = new Int32Array(N).fill(-1);
+    const compMin = [];
+    let nc = 0;
+    for (let i = 0; i < N; i++) {
+      if (!op[i] || comp[i] >= 0) continue;
+      const id = nc++;
+      const st = [i]; comp[i] = id;
+      let x0 = i % W, x1 = x0, y0 = (i / W) | 0, y1 = y0;
+      while (st.length) {
+        const j = st.pop(), x = j % W, y = (j / W) | 0;
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x > 0 && op[j - 1] && comp[j - 1] < 0) { comp[j - 1] = id; st.push(j - 1); }
+        if (x < W - 1 && op[j + 1] && comp[j + 1] < 0) { comp[j + 1] = id; st.push(j + 1); }
+        if (y > 0 && op[j - W] && comp[j - W] < 0) { comp[j - W] = id; st.push(j - W); }
+        if (y < H - 1 && op[j + W] && comp[j + W] < 0) { comp[j + W] = id; st.push(j + W); }
+      }
+      compMin[id] = Math.min(x1 - x0 + 1, y1 - y0 + 1);
+    }
+
+    // مناطق نفس اللون — عشان انتشار المسافة ما يعدّيش من لون للون (الظل ما يطلعش فوق الحد)
+    const reg = new Int32Array(N).fill(-1);
+    const regMin = [];
+    const same = (a, b) => d[a * 4] === d[b * 4] && d[a * 4 + 1] === d[b * 4 + 1] && d[a * 4 + 2] === d[b * 4 + 2] && d[a * 4 + 3] === d[b * 4 + 3];
+    let nr = 0;
+    for (let i = 0; i < N; i++) {
+      if (!op[i] || reg[i] >= 0) continue;
+      const id = nr++;
+      const st = [i]; reg[i] = id;
+      let x0 = i % W, x1 = x0, y0 = (i / W) | 0, y1 = y0;
+      while (st.length) {
+        const j = st.pop(), x = j % W, y = (j / W) | 0;
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x > 0 && op[j - 1] && reg[j - 1] < 0 && same(j, j - 1)) { reg[j - 1] = id; st.push(j - 1); }
+        if (x < W - 1 && op[j + 1] && reg[j + 1] < 0 && same(j, j + 1)) { reg[j + 1] = id; st.push(j + 1); }
+        if (y > 0 && op[j - W] && reg[j - W] < 0 && same(j, j - W)) { reg[j - W] = id; st.push(j - W); }
+        if (y < H - 1 && op[j + W] && reg[j + W] < 0 && same(j, j + W)) { reg[j + W] = id; st.push(j + W); }
+      }
+      regMin[id] = Math.min(x1 - x0 + 1, y1 - y0 + 1);
+    }
+
+    // خريطة مسافة (chamfer 1/1.4142) من حدود تحت/يمين بس — فوق وشمال صفر تغميق
     const distMap = boundary => {
       const dist = new Float32Array(N);
       for (let i = 0; i < N; i++) dist[i] = boundary[i] ? 1 : (op[i] ? 1e9 : -1);
-      const relax = (i, j, w) => { if (dist[j] > 0 && dist[j] + w < dist[i]) dist[i] = dist[j] + w; };
+      const relax = (i, j, w) => { if (dist[j] > 0 && reg[j] === reg[i] && dist[j] + w < dist[i]) dist[i] = dist[j] + w; };
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const i = y * W + x;
         if (dist[i] <= 0) continue;
@@ -597,42 +639,42 @@ window.M = (function () {
       return dist;
     };
 
-    // حواف اتجاهية: BR = تحت/يمين (الظل القوي)، TL = فوق/شمال (ظل خفيف) عشان الشكل يبان مستنير من فوق
-    const oBR = new Uint8Array(N), oTL = new Uint8Array(N), iBR = new Uint8Array(N), iTL = new Uint8Array(N);
+    const oBR = new Uint8Array(N), iBR = new Uint8Array(N);
     const nb = (x, y) => (x < 0 || x >= W || y < 0 || y >= H) ? -1 : y * W + x;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x;
       if (!op[i]) continue;
       const below = nb(x, y + 1), right = nb(x + 1, y), above = nb(x, y - 1), left = nb(x - 1, y);
       const trans = j => j < 0 || !op[j];
-      const diff = j => j >= 0 && op[j] && differ(i, j);
+      const diffCol = j => j >= 0 && op[j] && !same(i, j);
+      // ظل الشكل: البكسل اللي تحت/يمينه شفاف
       if (trans(below) || trans(right)) oBR[i] = 1;
-      if (trans(above) || trans(left)) oTL[i] = 1;
-      if (diff(below) || diff(right)) iBR[i] = 1;
-      if (diff(above) || diff(left)) iTL[i] = 1;
+      // ظل الحدود بين الألوان: البكسل اللي فوقه/شماله لون تاني (الجزء الغاطس بيتظلّل من فوق)
+      if (diffCol(above) || diffCol(left)) iBR[i] = 1;
     }
-
     const dOBR = cfg.outer ? distMap(oBR) : null;
-    const dOTL = cfg.outer ? distMap(oTL) : null;
     const dIBR = cfg.inner ? distMap(iBR) : null;
-    const dITL = cfg.inner ? distMap(iTL) : null;
-    // factor: ١ = بدون تغميق، وأغمق قيمة عند الحافة
-    const falloff = dd => {
-      if (!(dd > 0) || dd > 1e8) return 1;
-      const t = Math.min(1, (dd - 1) / depth);
-      return 1 - strength * (1 - t);
-    };
+
+    // ordered dithering ٢×٢: ٥٠٪ شطرنج، ٢٥٪ بكسل من كل أربعة
+    const BAY = [[0, 2], [3, 1]];
+    const DR = 0.70, DG = 0.76, DB = 0.86;   // تغميق مع إزاحة hue ناحية الأزرق، مش أسود
     let n = 0;
-    const soft = (f, w) => 1 - (1 - f) * w;   // تخفيف شدة اتجاه معيّن
     for (let i = 0; i < N; i++) {
       if (!op[i]) continue;
-      let f = 1;
-      if (dOBR) { f = Math.min(f, falloff(dOBR[i])); f = Math.min(f, soft(falloff(dOTL[i]), 0.45)); }
-      if (dIBR) { f = Math.min(f, soft(falloff(dIBR[i]), 0.85)); f = Math.min(f, soft(falloff(dITL[i]), 0.4)); }
-      if (f >= 0.999) continue;
-      out[i * 4] = Math.round(d[i * 4] * f);
-      out[i * 4 + 1] = Math.round(d[i * 4 + 1] * f);
-      out[i * 4 + 2] = Math.round(d[i * 4 + 2] * f);
+      const shapeCap = Math.max(1, Math.min(lvl.depth, Math.floor(compMin[comp[i]] * 0.15)));
+      const regCap = Math.max(1, Math.min(lvl.depth, Math.floor(regMin[reg[i]] * 0.15)));
+      let dd = 1e9;
+      if (dOBR && dOBR[i] > 0 && dOBR[i] <= shapeCap) dd = Math.min(dd, dOBR[i]);
+      if (dIBR && dIBR[i] > 0 && dIBR[i] <= regCap) dd = Math.min(dd, dIBR[i]);
+      if (!(dd > 0) || dd > 1e8) continue;
+      const p = dd <= 1.01 ? 1 : (dd <= 2.01 ? 0.5 : 0.25);
+      if (p < 1) {
+        const x = i % W, y = (i / W) | 0;
+        if (BAY[y & 1][x & 1] / 4 >= p) continue;
+      }
+      out[i * 4] = Math.round(d[i * 4] * DR);
+      out[i * 4 + 1] = Math.round(d[i * 4 + 1] * DG);
+      out[i * 4 + 2] = Math.round(d[i * 4 + 2] * DB);
       n++;
     }
     if (!n) { M.toast('مفيش شكل في الطبقة دي ياخد ظل'); return; }

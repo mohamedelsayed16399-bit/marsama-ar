@@ -106,12 +106,13 @@
   // جولة 90: نافذة إعدادات الظل + تصدير/استيراد لوحة الألوان (من لوحة الألوان نفسها)
   M.paletteMenuDialog = function () {
     const cfg = M.shadeSettings || { level: 'medium', outer: true, inner: true };
-    const levels = M.SHADE_LEVELS || [{ key: 'medium', label: 'متوسط', depth: 4, strength: 0.24 }];
+    const levels = M.SHADE_LEVELS || [{ key: 'medium', label: 'متوسط', depth: 2 }];
+    const arD = { 1: '١', 2: '٢', 3: '٣' };
     M.openModal(`
       <h2><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> لوحة الألوان والظل</h2>
-      <p style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:4px">قوة الظل التلقائي (بتغيّر عمق التدرّج):</p>
+      <p style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:4px">عمق الظل بالبكسل (تحت ويمين بس):</p>
       <div class="seg" id="sh-seg">
-        ${levels.map(l => `<button data-k="${l.key}" class="${cfg.level === l.key ? 'on' : ''}">${l.label}</button>`).join('')}
+        ${levels.map(l => `<button data-k="${l.key}" class="${cfg.level === l.key ? 'on' : ''}">${l.label} · ${arD[l.depth] || l.depth}</button>`).join('')}
       </div>
       <label class="chk"><input type="checkbox" id="sh-outer" ${cfg.outer ? 'checked' : ''}> ظل حواف الشكل</label>
       <label class="chk"><input type="checkbox" id="sh-inner" ${cfg.inner ? 'checked' : ''}> ظل الحدود بين الألوان جوه الشكل</label>
