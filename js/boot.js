@@ -282,7 +282,16 @@
         <button class="mbtn primary" id="w-go" style="flex:1 1 100%"><svg class="ic" aria-hidden="true"><use href="#i-pencil"></use></svg> ارسم على طول</button>
         <button class="mbtn" id="w-demo" style="flex:1 1 100%"><svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg> شوف مثال متحرك</button>
       </div>`);
-    document.getElementById('w-go').onclick = () => { M.closeModal(); coach(); };
+    document.getElementById('w-go').onclick = () => {
+      M.closeModal(); coach();
+      // جولة 153: أول مرة بس — «ابدأ بحاجة» بدل كانفس فاضي
+      try {
+        if (!localStorage.getItem('marsama:started')) {
+          localStorage.setItem('marsama:started', '1');
+          setTimeout(() => { if (M.openTemplates) M.openTemplates(true); }, 500);
+        }
+      } catch (e) {}
+    };
     document.getElementById('w-demo').onclick = () => { M.closeModal(); demoAnim(); coach(); };
   }
 
