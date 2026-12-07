@@ -390,6 +390,7 @@
   M.renderFramesStrip = function () {
     const strip = $('frames-strip');
     const s = M.state;
+    M.updateFramesCount();
     M.updateAnimDur();
     strip.innerHTML = '';
     s.frames.forEach((f, i) => {
@@ -679,6 +680,27 @@
         el.onclick = () => { const src = document.getElementById(el.dataset.for); M.closeModal(); if (src) src.click(); };
       });
     };
+    // جولة 110: زرار طي لوحة الفريمات — يفضى مساحة للرسم ويحفظ الحالة
+    const FC_KEY = 'marsama:frames-collapsed';
+    M.updateFramesCount = function () {
+      const el = $('frames-count');
+      if (el && M.state) el.textContent = M.ltr(M.state.frames.length + ' فريم');
+    };
+    M.setFramesCollapsed = function (on, silent) {
+      const bar = $('frames-bar');
+      if (!bar) return;
+      bar.classList.toggle('collapsed', !!on);
+      const btn = $('frames-collapse');
+      if (btn) btn.setAttribute('aria-expanded', on ? 'false' : 'true');
+      try { localStorage.setItem(FC_KEY, on ? '1' : '0'); } catch (e) {}
+      M.updateFramesCount();
+      if (!silent) { M.fitZoom(); if (M.renderAll) M.renderAll(); }
+    };
+    const fcol = $('frames-collapse');
+    if (fcol) fcol.onclick = () => M.setFramesCollapsed(!$('frames-bar').classList.contains('collapsed'));
+    let fcsaved = '0';
+    try { fcsaved = localStorage.getItem(FC_KEY) || '0'; } catch (e) {}
+    M.setFramesCollapsed(fcsaved === '1', true);
     $('frame-right').onclick = () => moveFrame(1);
     $('frame-left').onclick = () => moveFrame(-1);
     function moveFrame(dir) {

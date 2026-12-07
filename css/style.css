@@ -1155,3 +1155,37 @@ input, select { font-family: inherit; }
 .fs-item .ic { width: 22px; height: 22px; }
 .fs-item:active { transform: scale(.97); }
 @media (max-width: 380px) { .fs-grid { gap: 6px; } .fs-item { min-height: 52px; } }
+
+/* جولة 110: عنوان «الفريمات» بنفس الشكل على 320 و360 (اتشال من الاتنين)،
+   وفيد على حد شريط الأدوات السفلي عشان أي زرار مقطوع يبان مقصود */
+@media (max-width: 760px) {
+  #frames-bar .panel-head > span { display: none; }
+  body:not(.opts-open) #stage-footer {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px);
+    mask-image: linear-gradient(to right, transparent 0, #000 16px);
+  }
+}
+
+/* جولة 110: زرار طي لوحة الفريمات (44×44) — يفضى مساحة للكانفس ويحفظ الحالة */
+.frames-row { display: flex; align-items: center; gap: 6px; }
+.frames-row #frames-strip { flex: 1 1 auto; min-width: 0; }
+#frames-collapse {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 44px; min-height: 44px; padding: 0 6px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg3); color: var(--muted);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#frames-collapse { flex-direction: column; gap: 0; }
+#frames-collapse .ic { width: 20px; height: 20px; transition: transform .18s ease; }
+#frames-collapse .fcl-x { display: block; font-size: 9px; font-weight: 800; line-height: 1; }
+#frames-collapse .fcl, #frames-collapse #frames-count { display: none; white-space: nowrap; }
+#frames-bar.collapsed .panel-head,
+#frames-bar.collapsed #frames-strip,
+#frames-bar.collapsed #anim-controls { display: none; }
+#frames-bar.collapsed #frames-collapse { width: 100%; flex-direction: row; gap: 6px; justify-content: center; color: var(--txt); background: var(--bg2); }
+#frames-bar.collapsed #frames-collapse .fcl-x { display: none; }
+#frames-bar.collapsed #frames-collapse .fcl,
+#frames-bar.collapsed #frames-collapse #frames-count { display: inline; }
+#frames-bar.collapsed #frames-collapse .fcl { font-size: 12px; font-weight: 800; }
+#frames-bar.collapsed #frames-collapse #frames-count { font-size: 11px; opacity: .75; }
+#frames-bar.collapsed #frames-collapse .ic { transform: rotate(180deg); }
