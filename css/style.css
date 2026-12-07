@@ -1248,7 +1248,7 @@ input, select { font-family: inherit; }
 #frames-bar.collapsed .panel-head,
 #frames-bar.collapsed #frames-strip,
 #frames-bar.collapsed #anim-controls { display: none; }
-#frames-bar.collapsed #frames-collapse { width: 100%; flex-direction: row; gap: 6px; justify-content: center; color: var(--txt); background: var(--bg2); }
+#frames-bar.collapsed #frames-collapse { width: auto; flex: 1 1 auto; min-width: 0; flex-direction: row; gap: 6px; justify-content: center; color: var(--txt); background: var(--bg2); }
 #frames-bar.collapsed #frames-collapse .fcl-x { display: none; }
 #frames-bar.collapsed #frames-collapse .fcl,
 #frames-bar.collapsed #frames-collapse #frames-count { display: inline; }
@@ -1580,3 +1580,10 @@ body.drawer-big #coach { display: none; }
   background: rgba(228,59,68,.14); border: 1px solid rgba(228,59,68,.5);
   color: #ffd9dc; font-size: 13px; font-weight: 700; line-height: 1.5;
 }
+
+/* جولة 150: زرار شفافية الفريم السابق في شريط الفريمات */
+#frame-onion { color: #9aa0b5; }
+#frame-onion.on { background: rgba(95,176,255,.22); border-color: #5fb0ff; color: #dceeff; box-shadow: 0 0 0 1px rgba(95,176,255,.45) inset; }
+#frame-onion.onion-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 44px; height: 44px; min-width: 44px; flex: 0 0 auto; padding: 0; border-radius: 10px; background: var(--bg3); border: 1px solid var(--line); color: #9aa0b5; }
+#frame-onion.onion-btn.on { background: rgba(95,176,255,.2); border-color: #5fb0ff; color: #dceeff; }
+#frame-onion .ic { width: 20px; height: 20px; }
