@@ -560,11 +560,14 @@ window.M = (function () {
     const ctx = lay.canvas.getContext('2d');
     const before = ctx.getImageData(0, 0, W, H);
     // لو الكانفس لسه زي آخر نتيجة ظل، ابدأ من الأصل — عشان دوس «ظل» تاني أو تغيير العمق ما يغمّقش فوق بعضه
+    M._shadeCache = M._shadeCache || new Map();
+    const ck = s.activeFrame + ':' + s.activeLayer;
+    const cached = M._shadeCache.get(ck);
     let baseData = before.data;
-    if (M._shadeBase && M._shadeOut && M._shadeF === s.activeFrame && M._shadeL === s.activeLayer && M._shadeOut.length === before.data.length) {
+    if (cached && cached.out && cached.out.length === before.data.length) {
       let same = true;
-      for (let i = 0; i < before.data.length; i++) { if (before.data[i] !== M._shadeOut[i]) { same = false; break; } }
-      if (same) baseData = M._shadeBase;
+      for (let i = 0; i < before.data.length; i++) { if (before.data[i] !== cached.out[i]) { same = false; break; } }
+      if (same) baseData = cached.base;
     }
     const d = baseData;
     const out = new Uint8ClampedArray(d);
@@ -670,7 +673,11 @@ window.M = (function () {
     for (let i = 0; i < N; i++) {
       if (!op[i]) continue;
       // العمق محدود بـ١٥٪ من أصغر بعد للشكل الكبير وأصغر بعد للمنطقة اللونية نفسها (السقف الرفيع ياخد ١ بكسل بس)
-      const shapeCap = Math.max(1, Math.min(lvl.depth, Math.floor(Math.min(compMin[comp[i]], regMin[reg[i]]) * 0.15)));
+      const dim = Math.min(compMin[comp[i]], regMin[reg[i]]);
+      // جولة 94: شكل أقل من ٣ بكسل في أصغر بعد (خط ١ بكسل، ٢×٢) ماياخدش ظل خالص —
+      // عمق ١ بكسل كان بيغطي الشكل كله فيبان كأنه اتلوّن بلون تاني مش متظلّل
+      if (dim < 3) continue;
+      const shapeCap = Math.max(1, Math.min(lvl.depth, Math.floor(dim * 0.15)));
       let dd = 1e9;
       if (dOBR && dOBR.dist[i] > 0 && dOBR.dist[i] <= shapeCap) dd = Math.min(dd, dOBR.dist[i]);
       if (dIBR && dIBR.dist[i] > 0 && dIBR.dist[i] <= dIBR.cap[i]) dd = Math.min(dd, dIBR.dist[i]);
@@ -685,16 +692,52 @@ window.M = (function () {
       out[i * 4 + 2] = Math.round(d[i * 4 + 2] * DB);
       n++;
     }
-    if (!n) { M.toast('مفيش شكل في الطبقة دي ياخد ظل'); return; }
+    if (!n) { if (!M._shadeSilent) M.toast('مفيش شكل في الطبقة دي ياخد ظل — الأشكال أقل من ٣ بكسل مابتتظلّلش'); return; }
     ctx.putImageData(new ImageData(out, W, H), 0, 0);
-    M._shadeBase = new Uint8ClampedArray(d);
-    M._shadeOut = new Uint8ClampedArray(out);
-    M._shadeF = s.activeFrame; M._shadeL = s.activeLayer;
+    M._shadeCache.set(ck, { base: new Uint8ClampedArray(d), out: new Uint8ClampedArray(out) });
+    if (M._shadeSilent) { M._shadeTotal = (M._shadeTotal || 0) + n; return; }
     M.pushUndo({ label: 'ظل تلقائي', type: 'pixels', f: s.activeFrame, l: s.activeLayer, before });
     M.renderAll();
     if (M.renderUsedColors) M.renderUsedColors();
     M.autosave();
     M.toast('اتظلّل ' + n + ' بكسل (' + lvl.label + ') — Ctrl+Z يرجّعهم');
+  };
+
+  // جولة 94: ظل بضغطة واحدة على كل الفريمات والطبقات (للأنيميشن) — تراجع واحد يرجّع الكل
+  M.autoShadeAllFrames = function () {
+    const s = M.state;
+    if (!s || !s.frames || !s.frames.length) return;
+    const af = s.activeFrame, al = s.activeLayer;
+    M.pushUndo({ label: 'ظل لكل الفريمات', type: 'project', data: M.serialize() });
+    M._shadeSilent = true; M._shadeTotal = 0;
+    let framesTouched = 0;
+    try {
+      s.frames.forEach((f, fi) => {
+        s.activeFrame = fi;
+        const mark = M._shadeTotal;
+        f.layers.forEach((L, li) => {
+          if (L.locked) return;
+          s.activeLayer = li;
+          try { M.autoShade(); } catch (e) {}
+        });
+        if (M._shadeTotal > mark) framesTouched++;
+      });
+    } finally {
+      s.activeFrame = af;
+      s.activeLayer = Math.min(al, s.frames[af].layers.length - 1);
+      M._shadeSilent = false;
+    }
+    const n = M._shadeTotal || 0;
+    M._shadeTotal = 0;
+    if (!n) {
+      M.undoStack.pop();
+      M.toast('مفيش شكل ياخد ظل في الفريمات دي');
+      return;
+    }
+    M.renderAll();
+    if (M.renderUsedColors) M.renderUsedColors();
+    M.autosave();
+    M.toast('اتظلّل ' + n + ' بكسل في ' + framesTouched + ' فريم (' + M.shadeLevel().label + ') — Ctrl+Z يرجّع الكل');
   };
 
   // جولة 88: تصدير/استيراد اللوحة المخصصة كملف

@@ -86,6 +86,12 @@
         if (d) M.nudgeLayer(d[0] * (ev.shiftKey ? 10 : 1), d[1] * (ev.shiftKey ? 10 : 1));
         return;
       }
+      // جولة 94: Shift+S = ظل تلقائي للطبقة
+      if (ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key.toLowerCase() === 's') {
+        ev.preventDefault();
+        if (M.autoShade) M.autoShade();
+        return;
+      }
       if (M.selFloat) {
         const fk = ev.key.toLowerCase();
         if (fk === 'h') { M.flipFloat('x'); return; }

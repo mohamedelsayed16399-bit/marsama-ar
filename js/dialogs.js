@@ -686,6 +686,7 @@
         <button class="export-item" id="tl-clear"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-broom"></use></svg></span><span class="et"><b>مسح الطبقة الحالية</b><span>يمسح كل اللي على الطبقة (يتحفظ في التراجع)</span></span></button>
         <button class="export-item" id="tl-grad"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-gradient"></use></svg></span><span class="et"><b>لون التدرج الثاني</b><span>التدرج (A) يمتد من لونك الحالي لهذا اللون</span></span></button>
         <button class="export-item" id="tl-autoshade"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-shade"></use></svg></span><span class="et"><b>ظل تلقائي للطبقة</b><span>يغمّق حواف الشكل السفلية بضغطة — يتحفظ في التراجع</span></span></button>
+        <button class="export-item" id="tl-autoshade-all"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-film"></use></svg></span><span class="et"><b>ظل تلقائي لكل الفريمات</b><span>نفس الظل على كل الفريمات والطبقات مرة واحدة — تراجع واحد يرجّع الكل</span></span></button>
         <button class="export-item" id="tl-pal-export"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg></span><span class="et"><b>تصدير لوحة الألوان المخصصة</b><span>ملف JSON فيه ألوانك — تشاركه أو تحتفظ بيه</span></span></button>
         <button class="export-item" id="tl-pal-import"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-new"></use></svg></span><span class="et"><b>استيراد لوحة ألوان</b><span>اختار ملف JSON وضيف ألوانه للوحة «مخصصة»</span></span></button>
         <button class="export-item" id="tl-ref"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-pin"></use></svg></span><span class="et"><b>صورة مرجعية</b><span>ثبّت صورة تحت اللوحة ترسم عليها زي الكالك — لا تدخل في التصدير</span></span></button>
@@ -708,6 +709,7 @@
       $('gc-cancel').onclick = closeModal;
     };
     $('tl-autoshade').onclick = () => { closeModal(); M.autoShade(); };
+    $('tl-autoshade-all').onclick = () => { closeModal(); M.autoShadeAllFrames(); };
     $('tl-pal-export').onclick = () => { M.exportCustomPalette(); };
     $('tl-pal-import').onclick = () => $('tl-paljson').click();
     $('tl-paljson').onchange = ev => {
@@ -1591,6 +1593,7 @@
       ['[ أو ]', 'تصغير/تكبير الفرشاة'],
       ['Shift + سحب', 'خط مستقيم بالقلم/الممحاة'],
       ['Shift + تظليل', 'تغميق بدل التفتيح'],
+      ['Shift + S', 'ظل تلقائي للطبقة (تحت ويمين بس)'],
       ['زر أيمن على اللوحة', 'التقاط لون سريع'],
       ['Ctrl + Z', 'تراجع'], ['Ctrl + Shift + Z أو Ctrl + Y', 'إعادة'],
       ['Ctrl + S', 'حفظ في المعرض'],
