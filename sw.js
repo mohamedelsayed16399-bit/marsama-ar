@@ -1,4 +1,4 @@
-const CACHE = 'marsama-v137';
+const CACHE = 'marsama-v138';
 const PREFIX = 'marsama-';
 const ASSETS = [
   './',
@@ -31,15 +31,22 @@ self.addEventListener('activate', e => {
   );
 });
 self.addEventListener('fetch', e => {
+  // جولة 138: stale-while-revalidate — الكاش بيرجّع فورًا (يفتح أوفلاين وفي نفس اللحظة)
+  // والنسخة الجديدة بتتجاب في الخلفية وتتكتب، فمفيش نسخة قديمة مقفولة ومفيش انتظار للشبكة
+  if (e.request.method !== 'GET') return;
+  const req = e.request;
+  const sameOrigin = new URL(req.url).origin === location.origin;
+  const net = fetch(req).then(res => {
+    if (sameOrigin && res && res.ok) {
+      const copy = res.clone();
+      return caches.open(CACHE).then(c => c.put(req, copy)).then(() => res);
+    }
+    return res;
+  });
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then(hit =>
-      hit || fetch(e.request).then(res => {
-        if (e.request.method === 'GET' && res.ok && new URL(e.request.url).origin === location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
-        }
-        return res;
-      }).catch(() => caches.match('./index.html'))
-    )
+    caches.match(req, { ignoreSearch: true }).then(hit => {
+      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+      return net.catch(() => caches.match('./index.html'));
+    })
   );
 });
