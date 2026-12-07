@@ -552,9 +552,7 @@
         <button class="mbtn" id="tpl-empty">كانفس فاضي</button>
       </div>
       <div class="templates-grid" id="tpl-grid"></div>
-      <div class="mbtns">
-        <button class="mbtn" id="tpl-cancel">إلغاء</button>
-      </div>`);
+`);
     const grid = document.getElementById('tpl-grid');
     const animatedCards = [];
     const loadT = (t, animate) => {
@@ -616,9 +614,7 @@
       mv.onclick = ev => { ev.stopPropagation(); loadT(t, true); };
       grid.appendChild(card);
     });
-    $('tpl-cancel').onclick = closeModal;
     $('tpl-empty').onclick = () => { M.newProject(32, 32, 'بدون عنوان'); M.renderAll(); closeModal(); M.toast('كانفس فاضي — ارسم براحتك'); };
-    $('tpl-cancel').onclick = closeModal;
     // جولة 79: القوالب المتحركة بتتحرك في المعرض نفسه عشان المستخدم يشوف الحركة قبل ما يختار
     if (animatedCards.length) {
       let fi = 0, last = 0;
@@ -636,7 +632,6 @@
       };
       requestAnimationFrame(tick);
     }
-    $('tpl-cancel').onclick = closeModal;
   }
 
   // ---------- المعرض ----------
