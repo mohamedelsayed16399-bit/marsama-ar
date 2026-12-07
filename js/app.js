@@ -247,28 +247,36 @@ window.M = (function () {
   M.flatten = function (ctx, fi, skipOnion) {
     const s = M.state, f = s.frames[fi];
     ctx.clearRect(0, 0, s.w, s.h);
-    // جلد البصل: السابق أزرق فاتح والتالي برتقالي، ٣٠% — معاينة بس (skipOnion في كل مسارات التصدير)
-    if (!skipOnion && M.onion && fi === s.activeFrame && s.frames.length > 1) {
-      const n = s.frames.length;
-      const tinted = (fr, color) => {
-        const t = document.createElement('canvas'); t.width = s.w; t.height = s.h;
-        const tc = t.getContext('2d');
-        fr.layers.forEach(l => { if (l.visible) tc.drawImage(l.canvas, 0, 0); });
-        // نصبغ فوق الرسم نفسه (مش نستبدل ألوانه) عشان الشبح يبان شكله مش مربع مصبوغ
-        tc.globalCompositeOperation = 'source-atop';
-        tc.globalAlpha = 0.5; tc.fillStyle = color; tc.fillRect(0, 0, s.w, s.h);
-        tc.globalAlpha = 1; tc.globalCompositeOperation = 'source-over';
-        ctx.save(); ctx.globalAlpha = 0.3; ctx.drawImage(t, 0, 0); ctx.restore();
-      };
-      if (fi > 0) tinted(s.frames[fi - 1], '#5fb0ff');
-      if (M.onionNext && fi < n - 1) tinted(s.frames[fi + 1], '#ff9a3c');
-    }
     f.layers.forEach(l => {
       if (!l.visible) return;
       ctx.save(); ctx.globalAlpha = l.opacity / 100;
       ctx.drawImage(l.canvas, 0, 0);
       ctx.restore();
     });
+    // جلد البصل: شبح الفريم السابق بلون معاكس للي تحته (غامق ← فاتح، فاتح ← غامق)
+    if (!skipOnion && M.onion && fi === s.activeFrame && s.frames.length > 1) {
+      const n = s.frames.length;
+      const ghost = (fr, dark, light) => {
+        const t = document.createElement('canvas'); t.width = s.w; t.height = s.h;
+        const tc = t.getContext('2d');
+        fr.layers.forEach(l => { if (l.visible) tc.drawImage(l.canvas, 0, 0); });
+        const mask = tc.getImageData(0, 0, s.w, s.h).data;
+        const under = ctx.getImageData(0, 0, s.w, s.h).data;
+        const out = tc.createImageData(s.w, s.h);
+        const o = out.data;
+        for (let k = 0; k < mask.length; k += 4) {
+          if (mask[k + 3] < 40) continue;
+          const a = under[k + 3];
+          const lum = a < 20 ? 18 : 0.299 * under[k] + 0.587 * under[k + 1] + 0.114 * under[k + 2];
+          const c = lum > 128 ? dark : light;
+          o[k] = c[0]; o[k + 1] = c[1]; o[k + 2] = c[2]; o[k + 3] = Math.round(mask[k + 3] * 0.62);
+        }
+        tc.putImageData(out, 0, 0);
+        ctx.save(); ctx.drawImage(t, 0, 0); ctx.restore();
+      };
+      if (fi > 0) ghost(s.frames[fi - 1], [8, 10, 24], [235, 248, 255]);
+      if (M.onionNext && fi < n - 1) ghost(s.frames[fi + 1], [70, 20, 0], [255, 205, 150]);
+    }
   };
 
   // ---------- التدرج اللوني المنقّط (Bayer 4x4) ----------
