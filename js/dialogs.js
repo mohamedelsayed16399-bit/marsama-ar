@@ -1232,39 +1232,45 @@
           <span id="ex-prev-dur"></span>
         </div>
       </div>
-      <div class="mrow"><label>مقياس التكبير للصور</label>
-        <select id="ex-scale" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
-          <option value="1">${M.ltr('1×')} (الحجم الأصلي)</option>
-          <option value="4">${M.ltr('4×')}</option>
-          <option value="8" selected>${M.ltr('8×')} (للمشاركة)</option>
-          <option value="16">${M.ltr('16×')} (كبير جدًا)</option>
-        </select></div>
+      <!-- جولة 139: تلات صفوف إعدادات (المقياس، خلفية الحركة، حجم الملف) كانوا دايمًا فوق القائمة،
+           فالشيت على ٣٢٠ كان معاينة + ٤ إعدادات + ١٠ صفوف + فوتر. الإعدادات بقت مطوية تحت سطر واحد
+           والملخّص جنبه بيقول الاختيار الحالي من غير ما يفتحها -->
+      <button class="ex-adv" id="ex-adv" aria-expanded="false" aria-controls="ex-adv-body">
+        <svg class="ic" aria-hidden="true"><use href="#i-tools"></use></svg>
+        <span class="ea-t">إعدادات أكتر</span>
+        <span class="ea-sum" id="ex-adv-sum"></span>
+        <svg class="ic ea-caret" aria-hidden="true"><use href="#i-chev"></use></svg>
+      </button>
+      <div class="ex-adv-body" id="ex-adv-body" hidden>
+        <div class="mrow"><label>مقياس التكبير للصور</label>
+          <select id="ex-scale" style="background:var(--bg3);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px">
+            <option value="1">${M.ltr('1×')} (الحجم الأصلي)</option>
+            <option value="4">${M.ltr('4×')}</option>
+            <option value="8" selected>${M.ltr('8×')} (للمشاركة)</option>
+            <option value="16">${M.ltr('16×')} (كبير جدًا)</option>
+          </select></div>
+      </div>
       <div class="export-list">
-        <button class="export-item" id="ex-png"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg></span><span class="et"><b>صورة PNG</b><span>الفريم الحالي بجودة كاملة وخلفية شفافة</span></span></button>
-        <button class="export-item" id="ex-share-img"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg></span><span class="et"><b>شارك الصورة على طول</b><span>تفتح قائمة المشاركة في موبايلك (واتساب، تلجرام، رسايل…) بالصورة نفسها جاهزة</span></span></button>
         <button class="export-item" id="ex-sheet"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-film"></use></svg></span><span class="et"><b>ورقة سبرايتات PNG</b><span>كل الفريمات في صورة واحدة بجانب بعض</span></span></button>
-        <button class="export-item" id="ex-gif"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg></span><span class="et"><b>صورة متحركة GIF</b><span>كل الفريمات كحركة — مثالية للمشاركة</span></span></button>
-        <button class="export-item" id="ex-share-gif"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg></span><span class="et"><b>شارك الحركة GIF على طول</b><span>تبعت الأنيميشن نفسه (مش صورة) على واتساب أو تلجرام من غير ما تنزّله الأول</span></span></button>
         <button class="export-item" id="ex-frames"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-cards"></use></svg></span><span class="et"><b>كل الفريمات PNG منفصلة</b><span>كل فريم يتنزّل كصورة لوحده بالترتيب — بالمقياس المختار</span></span></button>
-        <button class="export-item" id="ex-video"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg></span><span class="et"><b>فيديو WebM</b><span>حركتك كفيديو حقيقي بجودة عالية — مثالي لتويتر والريلز</span></span></button>
-        <button class="export-item" id="ex-sticker"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-sticker"></use></svg></span><span class="et"><b>ستيكر واتساب</b><span>الفريم الحالي بحجم 512×512 بخلفية شفافة — جاهز لتطبيقات الستيكرز</span></span></button>
-        <button class="export-item" id="ex-copy"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg></span><span class="et"><b>نسخ PNG للحافظة</b><span>الصقها في أي شات أو برنامج على طول — بالمقياس المختار</span></span></button>
+        <button class="export-item" id="ex-video"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-video"></use></svg></span><span class="et"><b>فيديو WebM</b><span>حركتك كفيديو حقيقي — للتويتر والريلز</span></span></button>
+        <button class="export-item" id="ex-copy"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg></span><span class="et"><b>نسخ PNG للحافظة</b><span>الصقها في أي شات أو برنامج على طول</span></span></button>
         <button class="export-item" id="ex-json"><span class="ei"><svg class="ic" aria-hidden="true"><use href="#i-box"></use></svg></span><span class="et"><b>ملف مشروع</b><span>احتفظ بكل الطبقات والفريمات وارجع له لاحقًا</span></span></button>
       </div>
       <div class="mbtns"><button class="mbtn" id="ex-close">إغلاق</button></div>
       <div class="ex-foot">
         <div class="ex-more" id="ex-more">احفظ أو شارك من تحت ↓</div>
-        <button class="mbtn primary" id="ex-f-png"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg> صورة PNG</button>
-        <button class="mbtn primary" id="ex-f-gif"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg> صورة GIF</button>
-        <button class="mbtn" id="ex-f-share"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg> مشاركة</button>
+        <button class="mbtn primary" id="ex-f-png"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg><span class="fl">صورة PNG</span></button>
+        <button class="mbtn primary" id="ex-f-gif"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg><span class="fl">صورة GIF</span></button>
+        <button class="mbtn" id="ex-f-sticker"><svg class="ic" aria-hidden="true"><use href="#i-sticker"></use></svg><span class="fl">ستيكر واتساب</span></button>
+        <button class="mbtn" id="ex-f-share"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg><span class="fl">مشاركة</span></button>
       </div>`);
     // جولة 113: العنوان والـX في سطر واحد + فوتر ثابت بأزرار التصدير الأساسية
+    // جولة 139: أزرار الفوتر بقت هي نفسها اللي بتنفّذ (مش بتضغط صف مخفي فوق) — الصفوف المتكررة اتشالت
     (function exportChrome() {
       const mx = $('modal').querySelector('.modal-x');
       const head = $('modal').querySelector('.ex-head');
       if (mx && head) head.appendChild(mx);
-      const wire = (fid, tid) => { const f = $(fid), t = $(tid); if (f && t) f.onclick = () => t.click(); };
-      wire('ex-f-png', 'ex-png'); wire('ex-f-gif', 'ex-gif'); wire('ex-f-share', 'ex-share-gif');
     })();
     // جولة 134: الصفوف التفصيلية كانت بتتزحلق من غير أي مؤشر — سطر «فيه خيارات تانية تحت»
     // بيختفي أول ما المستخدم يزحلق، والفيد فوق الفوتر بقى أوضح.
@@ -1286,32 +1292,16 @@
       const s = M.state;
       const one = !s || !s.frames || s.frames.length < 2;
       if (!one) return;
-      const row = $('ex-gif'), row2 = $('ex-share-gif'), fb = $('ex-f-gif');
-      if (row) { row.classList.add('need2'); row.disabled = true; const sp = row.querySelector('.et span'); if (sp) sp.textContent = 'محتاج فريمين على الأقل — ضيف فريم من شريط الفريمات'; }
-      if (row2) { row2.classList.add('need2'); row2.disabled = true; const sp = row2.querySelector('.et span'); if (sp) sp.textContent = 'محتاج فريمين على الأقل'; }
+      const fb = $('ex-f-gif');
       if (fb) {
-        const u = fb.querySelector('use');
-        const href = u ? u.getAttribute('href') : '#i-sparkle';
-        fb.innerHTML = '<svg class="ic" aria-hidden="true"><use href="' + href + '"></use></svg>' +
+        fb.classList.add('need2'); fb.disabled = true;
+        fb.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg>' +
           '<span class="fl">صورة GIF</span><span class="gif-why">محتاج فريمين</span>';
-        fb.classList.add('need2'); fb.disabled = true; fb.title = 'محتاج فريمين — ضيف فريم تاني';
+        fb.title = 'محتاج فريمين — ضيف فريم تاني';
       }
       const share = $('ex-f-share');
-      if (share && $('ex-share-img')) { share.onclick = () => $('ex-share-img').click(); share.title = 'بفريم واحد بتبعت الصورة'; }
+      if (share) share.title = 'بفريم واحد بتبعت الصورة';
     })();
-    // جولة 79: تلميح أول استخدام لأزرار المشاركة (مرة واحدة بس)
-    try {
-      if (!localStorage.getItem('marsama:hintShare')) {
-        const hint = document.createElement('div');
-        hint.className = 'hint-card';
-        hint.innerHTML = '<span class="hc-ic"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg></span>' +
-          '<span class="hc-t"><b>جديد: ابعت فنك على طول</b><span>أزرار «شارك» بتفتح قائمة واتساب/تلجرام في موبايلك بالصورة أو الحركة نفسها، من غير ما تنزّل حاجة الأول.</span></span>' +
-          '<button class="hc-x" aria-label="إخفاء التلميح"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg></button>';
-        const list = document.querySelector('.export-list');
-        if (list && list.parentNode) list.parentNode.insertBefore(hint, list);
-        hint.querySelector('.hc-x').onclick = () => { try { localStorage.setItem('marsama:hintShare', '1'); } catch (e) {} hint.remove(); };
-      }
-    } catch (e) {}
     // جولة 76: معاينة الحركة جوه حوار التصدير — المستخدم يشوف اللي هيصدّره قبل ما يضغط
     (function exPreview() {
       const cv = $('ex-prev');
@@ -1364,6 +1354,28 @@
       '<option value="2">نص الحجم — أخف للإرسال</option>' +
       '<option value="3">ثلث الحجم — أسرع تحميل</option></select>';
     bgRow.after(qRow);
+    // جولة 139: «إعدادات أكتر» — مطوية افتراضيًا، والملخّص بيقول الاختيار الحالي من غير ما تفتحها
+    (function exAdv() {
+      const btn = $('ex-adv'), body = $('ex-adv-body'), sum = $('ex-adv-sum');
+      const syncSum = () => {
+        if (!sum) return;
+        const sc = $('ex-scale') ? $('ex-scale').value : '8';
+        const bgOn = $('ex-bg') && $('ex-bg').checked;
+        const q = $('ex-quality') ? $('ex-quality').value : '1';
+        const qTxt = q === '2' ? 'نص الحجم' : (q === '3' ? 'ثلث الحجم' : 'أوضح جودة');
+        sum.textContent = M.ltr(sc + '×') + ' · ' + (bgOn ? 'خلفية' : 'شفاف') + (q === '1' ? '' : ' · ' + qTxt);
+      };
+      if (btn && body) btn.onclick = () => {
+        const open = body.hidden;
+        body.hidden = !open;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      ['ex-scale', 'ex-bg', 'ex-quality'].forEach(id => {
+        const el = $(id);
+        if (el) { el.addEventListener('change', syncSum); el.addEventListener('input', syncSum); }
+      });
+      syncSum();
+    })();
     // جولة 78: قياس حجم الحركة فعليًا وعرضه في المعاينة قبل التصدير
     const sizeEl = document.createElement('span');
     sizeEl.id = 'ex-prev-size';
@@ -1408,13 +1420,14 @@
     const syncPrev = () => { if (window.__exPrevRebuild) window.__exPrevRebuild(); queueMeasure(); };
     $('ex-bg').onchange = syncPrev;
     $('ex-bg-color').oninput = syncPrev;
-    $('ex-png').onclick = () => {
+    const pngExport = () => {
       flatCanvas(M.state.activeFrame, scale(), true).toBlob(b => {
         download(b, M.state.name + '.png');
         M.toast('نزّلت الصورة');
       });
     };
-    $('ex-share-img').onclick = () => {
+    $('ex-f-png').onclick = pngExport;
+    const shareImg = () => {
       try { localStorage.setItem('marsama:hintShare', '1'); } catch (e) {}
       const sc = scale();
       flatCanvas(M.state.activeFrame, sc, true).toBlob(async b => {
@@ -1435,6 +1448,7 @@
         M.toast('جهازك مش بيدعم المشاركة المباشرة — نزّلت الصورة');
       }, 'image/png');
     };
+    
     $('ex-sheet').onclick = () => {
       const s = M.state, sc = scale();
       const c = document.createElement('canvas');
@@ -1459,7 +1473,7 @@
       }
       M.toast('نزّلت ' + M.ltr(String(s.frames.length)) + ' صورة PNG');
     };
-    $('ex-gif').onclick = () => {
+    const gifExport = () => {
       const s = M.state, sc = gifScale();
       document.getElementById('ex-progress').classList.remove('hidden');
       const gif = new GIF({
@@ -1486,8 +1500,9 @@
       });
       gif.render();
     };
+    $('ex-f-gif').onclick = gifExport;
     // جولة 75: مشاركة الحركة نفسها (GIF) من غير تنزيل
-    $('ex-share-gif').onclick = () => {
+    const shareGif = () => {
       try { localStorage.setItem('marsama:hintShare', '1'); } catch (e) {}
       const s = M.state, sc = gifScale();
       const bgOn = document.getElementById('ex-bg') && document.getElementById('ex-bg').checked;
@@ -1525,6 +1540,11 @@
         M.toast('جهازك مش بيدعم المشاركة المباشرة — نزّلنا الحركة (' + window.__fmtSize(outBlob.size) + ')');
       });
       gif.render();
+    };
+    // جولة 139: زرار مشاركة واحد — حركة لو فيه فريمين، صورة لو فريم واحد
+    $('ex-f-share').onclick = () => {
+      const s = M.state;
+      if (s && s.frames && s.frames.length >= 2) shareGif(); else shareImg();
     };
     $('ex-video').onclick = async () => {
       if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
@@ -1568,7 +1588,7 @@
       }
       btn.disabled = false; btn.style.opacity = '';
     };
-    $('ex-sticker').onclick = () => {
+    const stickerExport = () => {
       const s = M.state;
       const flat = flatCanvas(s.activeFrame, 1, true);
       const c = document.createElement('canvas');
@@ -1580,6 +1600,7 @@
       ctx.drawImage(flat, Math.round((512 - dw) / 2), Math.round((512 - dh) / 2), dw, dh);
       c.toBlob(b => { download(b, s.name + '-sticker.png'); M.toast('نزّل الستيكر 512×512'); });
     };
+    $('ex-f-sticker').onclick = stickerExport;
     $('ex-copy').onclick = () => {
       if (!navigator.clipboard || !window.ClipboardItem) { M.toast('متصفحك لا يدعم نسخ الصور'); return; }
       flatCanvas(M.state.activeFrame, scale(), true).toBlob(async b => {

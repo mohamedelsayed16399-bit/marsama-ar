@@ -181,6 +181,8 @@ input, select { font-family: inherit; }
   background: rgba(26, 26, 40, .92); border: 1px solid var(--line);
   border-radius: 999px; padding: 0 8px; text-align: center;
   outline: none; -webkit-appearance: none; appearance: none;
+  /* جولة 141: اسم طويل كان بيتقطع في نص الكلمة («رسمة الفريق ال») — بقى «…» */
+  text-overflow: ellipsis;
 }
 #proj-name:focus { border-color: #7c5cff; color: #fff; }
 /* جولة 129: منطقة لمس 44px للحقل والشكل والـlayout زي ما هما —
@@ -553,6 +555,8 @@ input, select { font-family: inherit; }
     border-radius: 14px 14px 0 0; box-shadow: 0 -10px 34px rgba(0,0,0,.55);
     flex-direction: column; gap: 8px; padding: 8px;
   }
+  /* جولة 140: الدرج بيقف تحت الكانفس بالظبط — عمره ما يغطي الرسمة */
+  body:not(.hide-side) #sidepanel { max-height: var(--drawer-h, 46vh); }
   #toggle-side { min-height: 44px; }
 }
 
@@ -1346,7 +1350,8 @@ body.frames-collapsed.fc-room #quick-colors { display: flex; }
   background: var(--bg2);
 }
 .ex-foot {
-  position: sticky; bottom: -20px; z-index: 7; display: flex; gap: 8px; flex-wrap: nowrap;
+  position: sticky; bottom: -20px; z-index: 7; display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
   margin: 10px -20px -20px; padding: 10px 20px;
   background: var(--bg2); border-top: 1px solid var(--line);
   box-shadow: 0 -8px 20px rgba(0,0,0,.45);
@@ -1364,7 +1369,7 @@ body.frames-collapsed.fc-room #quick-colors { display: flex; }
   background: var(--bg3); border: 1px solid var(--line);
 }
 #ex-progress p { margin: 0 0 6px; }
-.ex-foot .mbtn { flex: 1 1 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; padding: 8px 6px; }
+.ex-foot .mbtn { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; padding: 8px 6px; }
 .ex-foot .mbtn .ic { width: 16px; height: 16px; }
 @media (max-width: 380px) {
   .ex-foot .mbtn { font-size: 12px; gap: 4px; }
@@ -1457,6 +1462,26 @@ body { overflow-x: clip; overscroll-behavior-x: none; }
 /* السطر مش بيظهر غير لما يكون فيه محتوى مخفي فعلًا تحت (بيتحسب بالبكسل في dialogs.js) */
 .ex-more { display: none; }
 .ex-more.on { display: block; }
+/* جولة 139: الفوتر ٢×٢ على الموبايل (٤ أزرار في صف واحد على ٣٢٠ = ٦٤ بكسل للزرار = نص مبتقراش) */
+.ex-foot .ex-more { grid-column: 1 / -1; }
+@media (min-width: 431px) { .ex-foot { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ===== جولة 139: «إعدادات أكتر» — الإعدادات مطوية تحت سطر واحد ===== */
+.ex-adv {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px;
+  background: var(--bg3); border: 1px solid var(--line); border-radius: 12px;
+  padding: 8px 12px; color: var(--txt); font-family: inherit; font-size: 13px;
+  font-weight: 700; text-align: right; cursor: pointer;
+}
+.ex-adv .ic { width: 16px; height: 16px; color: var(--muted); flex: 0 0 auto; }
+.ex-adv .ea-t { flex: 0 0 auto; }
+.ex-adv .ea-sum { flex: 1 1 auto; font-size: 11px; font-weight: 600; color: var(--muted); text-align: left; }
+.ex-adv .ea-caret { transition: transform .18s; }
+.ex-adv[aria-expanded="true"] .ea-caret { transform: rotate(180deg); }
+.ex-adv[aria-expanded="true"] { border-color: var(--accent); }
+.ex-adv-body { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.ex-adv-body[hidden] { display: none; }
+.ex-adv-body .mrow { margin: 0; }
 .top-m { display: none; }
 @media (max-width: 430px) {
   .top-m { display: flex; }

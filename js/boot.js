@@ -286,6 +286,29 @@
     document.getElementById('w-demo').onclick = () => { M.closeModal(); demoAnim(); coach(); };
   }
 
+  // جولة 140: الدرج اللي بيتفتح من تحت كان بيغطّي آخر الكانفس (واللي تحته كان مقصوص).
+  // دلوقتي الدرج بياخد المساحة اللي تحت الكانفس بالظبط، والكانفس بيفضل ظاهر كامل.
+  function initDrawerRoom() {
+    const sp = document.getElementById('sidepanel');
+    if (!sp) return;
+    let t = null;
+    const apply = () => {
+      const open = window.innerWidth <= 430 && !document.body.classList.contains('hide-side');
+      if (!open) { document.documentElement.style.removeProperty('--drawer-h'); return; }
+      const cv = document.getElementById('art-canvas');
+      const cr = cv ? cv.getBoundingClientRect() : null;
+      if (!cr || !cr.height) return;
+      const room = Math.max(150, Math.round(window.innerHeight - cr.bottom - 10));
+      document.documentElement.style.setProperty('--drawer-h', room + 'px');
+    };
+    const queue = () => { clearTimeout(t); t = setTimeout(apply, 60); };
+    new MutationObserver(queue).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    if (window.ResizeObserver) new ResizeObserver(queue).observe(sp);
+    window.addEventListener('resize', queue);
+    window.addEventListener('orientationchange', queue);
+    queue();
+  }
+
   // جولة 132: زرار «ألوان» في شريط الأدوات بيفتح لوحة الألوان على طول
   function initColorBtn() {
     const btn = document.getElementById('btn-colors');
@@ -427,6 +450,7 @@
     welcome(shared);
     initColorBtn();
     initSideToggle();
+    initDrawerRoom();
     initTopMore();
     // ضبط الزوم بعد ما التخطيط يستقر (خطوط عربية + درج الموبايل) عشان الكانفس يبان كامل
     const refit = () => { if (M.state) M.fitZoom(); };
