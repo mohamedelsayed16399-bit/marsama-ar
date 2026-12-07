@@ -68,24 +68,33 @@
   // جولة 157: شريط صغير في آخر الصورة المصدَّرة — إعلان مجاني في كل صورة اللاعب بينشرها
   function addWatermark(c) {
     const ctx = c.getContext('2d');
-    const h = Math.max(26, Math.round(c.height * 0.125));
-    // جولة 157ب: شريط غامق صريح (مش تدرّج) عشان النص يبان على أي خلفية فاتحة
+    const W = c.width, H = c.height;
+    // جولة 158: الشريط بيتقاس بنسبة من الصورة بحد أقصى وأدنى — التصدير الصغير كان الشريط بياكل خمُسه
+    const h = Math.max(10, Math.min(40, Math.round(H * 0.125)));
     ctx.fillStyle = 'rgba(10,10,16,.90)';
-    ctx.fillRect(0, c.height - h, c.width, h);
-    // النص بيترسم ٣× وبعدين يتصغّر — الحروف العربية تطلع موصولة ونضيفة
+    ctx.fillRect(0, H - h, W, h);
     const S = 3, t = document.createElement('canvas');
-    t.width = c.width * S; t.height = h * S;
+    t.width = W * S; t.height = h * S;
     const g = t.getContext('2d');
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    const f1 = Math.max(11, Math.round(h * 0.40)), f2 = Math.max(8, Math.round(h * 0.27));
+    const fam = ' Cairo, system-ui, sans-serif';
+    const fits = (txt, f) => { g.font = '400 ' + (f * S) + 'px' + fam; return g.measureText(txt).width <= t.width * 0.94; };
+    const NAME = 'رُسمت بـ مرسمة', LINK = 'mohamedelsayed16399-bit.github.io/marsama-ar';
+    let f1 = Math.max(7, Math.round(h * 0.40));
+    while (f1 > 7 && !fits(NAME, f1)) f1--;
+    let f2 = Math.max(6, Math.round(h * 0.28));
+    let showLink = fits(LINK, f2);
+    while (!showLink && f2 > 6) { f2--; showLink = fits(LINK, f2); }
     g.fillStyle = '#ffffff';
-    g.font = '700 ' + (f1 * S) + 'px Cairo, system-ui, sans-serif';
-    g.fillText('رُسمت بـ مرسمة', t.width / 2, h * S * 0.36);
-    g.fillStyle = 'rgba(255,255,255,.80)';
-    g.font = '400 ' + (f2 * S) + 'px Cairo, system-ui, sans-serif';
-    g.fillText('mohamedelsayed16399-bit.github.io/marsama-ar', t.width / 2, h * S * 0.72);
+    g.font = '700 ' + (f1 * S) + 'px' + fam;
+    g.fillText(NAME, t.width / 2, h * S * (showLink ? 0.36 : 0.5));
+    if (showLink) {
+      g.fillStyle = 'rgba(255,255,255,.80)';
+      g.font = '400 ' + (f2 * S) + 'px' + fam;
+      g.fillText(LINK, t.width / 2, h * S * 0.72);
+    }
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(t, 0, c.height - h, c.width, h);
+    ctx.drawImage(t, 0, H - h, W, h);
   }
 
   function flatCanvas(fi, scale, transparent, bgColor, wm) {
