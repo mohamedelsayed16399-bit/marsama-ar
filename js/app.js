@@ -663,8 +663,8 @@ window.M = (function () {
     const dOBR = cfg.outer ? distMap(oBR, null) : null;
     const dIBR = cfg.inner ? distMap(iBR, iCap) : null;
 
-    // ordered dithering ٢×٢: ٥٠٪ شطرنج، ٢٥٪ بكسل من كل أربعة
-    const BAY = [[0, 2], [3, 1]];
+    // ordered dithering: ٥٠٪ شطرنج كامل، ٢٥٪ بكسل من كل أربعة على قطر
+    const ditherHit = (x, y, p) => p >= 1 ? true : (p >= 0.5 ? ((x + y) & 1) === 0 : ((x + y) % 4) === 0);
     const DR = 0.70, DG = 0.76, DB = 0.86;   // تغميق مع إزاحة hue ناحية الأزرق، مش أسود
     let n = 0;
     for (let i = 0; i < N; i++) {
@@ -677,7 +677,7 @@ window.M = (function () {
       const p = dd <= 1.01 ? 1 : (dd <= 2.01 ? 0.5 : 0.25);
       if (p < 1) {
         const x = i % W, y = (i / W) | 0;
-        if (BAY[y & 1][x & 1] / 4 >= p) continue;
+        if (!ditherHit(x, y, p)) continue;
       }
       out[i * 4] = Math.round(d[i * 4] * DR);
       out[i * 4 + 1] = Math.round(d[i * 4 + 1] * DG);
