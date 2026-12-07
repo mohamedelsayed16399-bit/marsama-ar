@@ -96,6 +96,7 @@ window.M = (function () {
   M.showGrid = true;
   M.gridStep = 1; // خطوة الخطوط الأقوى في الشبكة (بالبكسل)
   M.zoom = 16; // بكسل شاشة لكل بكسل رسم
+  M.panX = 0; M.panY = 0; // إزاحة اللوحة داخل المسرح بالسنتيمتر الشاشي (للتحريك بإصبعين)
   M.fps = 6;
   M.onion = false;
   M.onionNext = false;
@@ -186,20 +187,56 @@ window.M = (function () {
     const zw = (wrap.clientWidth - pad) / M.state.w;
     const zh = (wrap.clientHeight - pad) / M.state.h;
     M.zoom = Math.max(2, Math.min(64, Math.floor(Math.min(zw, zh))));
+    M.panX = 0; M.panY = 0;
     M.applyZoom();
   };
-  M.applyZoom = function () {
+
+  // جولة 99: حدود تحريك اللوحة — مينفعش تخرج بره المسرح وميتسابش منها جزء ظاهر
+  M.panLimits = function () {
+    const wrap = document.getElementById('canvas-wrap');
+    const w = M.state.w * M.zoom, h = M.state.h * M.zoom;
+    return {
+      mx: Math.max(0, (w - wrap.clientWidth) / 2),
+      my: Math.max(0, (h - wrap.clientHeight) / 2),
+      clipX: w > wrap.clientWidth + 1, clipY: h > wrap.clientHeight + 1,
+    };
+  };
+  M.clampPan = function () {
+    const L = M.panLimits();
+    M.panX = Math.max(-L.mx, Math.min(L.mx, M.panX || 0));
+    M.panY = Math.max(-L.my, Math.min(L.my, M.panY || 0));
+    if (!L.mx) M.panX = 0;
+    if (!L.my) M.panY = 0;
+    return L;
+  };
+  M.applyView = function () {
     const w = M.state.w * M.zoom, h = M.state.h * M.zoom;
     const holder = document.getElementById('canvas-holder');
+    const L = M.clampPan();
     holder.style.width = w + 'px'; holder.style.height = h + 'px';
+    holder.style.transform = 'translate(' + M.panX.toFixed(1) + 'px,' + M.panY.toFixed(1) + 'px)';
     [art(), grid(), over()].forEach(c => {
       c.style.width = w + 'px'; c.style.height = h + 'px';
       c.width = M.state.w; c.height = M.state.h;
     });
     const zl = document.getElementById('zoom-label');
     if (zl) zl.textContent = M.ltr('×' + M.zoom);
+    const wrap = document.getElementById('canvas-wrap');
+    if (wrap) {
+      wrap.classList.toggle('pannable', L.clipX || L.clipY);
+      if ((L.clipX || L.clipY) && !M._panHint) {
+        M._panHint = true;
+        try {
+          if (!localStorage.getItem('marsama_pan_hint')) {
+            localStorage.setItem('marsama_pan_hint', '1');
+            if (M.toast) M.toast('اللوحة أكبر من الشاشة — حرّكها بإصبعين، أو اضغط «ضبط العرض»');
+          }
+        } catch (e) {}
+      }
+    }
     M.renderAll();
   };
+  M.applyZoom = function () { M.applyView(); };
 
   // دمج الطبقات الظاهرة لفريم على سياق
   M.flatten = function (ctx, fi, skipOnion) {
@@ -879,6 +916,7 @@ window.M = (function () {
       const fl = document.getElementById('fps-label'); if (fl) fl.textContent = String(M.fps);
     }
     M.state = s;
+    M.panX = 0; M.panY = 0;
     M.applyZoom();
   };
 
@@ -1373,7 +1411,14 @@ window.M = (function () {
         drawing = false; selDragging = false; selMoving = false; strokeBefore = null;
         clearOverlay();
         const pts = [...activePtrs.values()];
-        pinch = { d0: pDist(pts[0], pts[1]), z0: M.zoom };
+        const wrap = document.getElementById('canvas-wrap'), wr = wrap.getBoundingClientRect();
+        pinch = {
+          d0: pDist(pts[0], pts[1]), z0: M.zoom,
+          mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 },
+          px: M.panX, py: M.panY,
+          w0: M.state.w * M.zoom, h0: M.state.h * M.zoom,
+          cx: wr.left + wr.width / 2, cy: wr.top + wr.height / 2,
+        };
         return;
       }
       // جولة 81: الطبقة المقفولة مينفعش ترسم عليها
@@ -1466,8 +1511,16 @@ window.M = (function () {
       if (activePtrs.has(ev.pointerId)) activePtrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       if (pinch && activePtrs.size === 2) {
         const pts = [...activePtrs.values()];
-        M.zoom = Math.max(2, Math.min(64, Math.round(pinch.z0 * pDist(pts[0], pts[1]) / Math.max(1, pinch.d0))));
-        M.applyZoom();
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        const d = pDist(pts[0], pts[1]);
+        const z = Math.max(2, Math.min(64, Math.round(pinch.z0 * d / Math.max(1, pinch.d0))));
+        // البكسل اللي كان تحت صوابع المستخدم يفضل تحتها بالظبط بعد التكبير/التحريك
+        const ax = (pinch.mid.x - (pinch.cx - pinch.w0 / 2 + pinch.px)) / pinch.z0;
+        const ay = (pinch.mid.y - (pinch.cy - pinch.h0 / 2 + pinch.py)) / pinch.z0;
+        M.zoom = z;
+        M.panX = mid.x - ax * z - (pinch.cx - (M.state.w * z) / 2);
+        M.panY = mid.y - ay * z - (pinch.cy - (M.state.h * z) / 2);
+        M.applyView();
         return;
       }
       const p = canvasPos(ev);
@@ -1509,8 +1562,7 @@ window.M = (function () {
     });
     const endStroke = ev => {
       activePtrs.delete(ev.pointerId);
-      if (activePtrs.size < 2) pinch = null;
-      if (selMoving) { selMoving = false; return; } // العائم يفضل لحد ما يتثبت
+      if (activePtrs.size < 2) pinch = null;      if (selMoving) { selMoving = false; return; } // العائم يفضل لحد ما يتثبت
       if (selDragging) { selDragging = false; if (M.sel) drawSelOverlay(); return; }
       if (!drawing) return;
       drawing = false;
