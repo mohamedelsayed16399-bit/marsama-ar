@@ -1287,6 +1287,23 @@
       mod.insertBefore(wrap, foot);
       mod.classList.add('ex-sheet');
     })();
+    // جولة 148: لو الفريم النشط فاضي، التصدير بيطلع ملف فاضي من غير أي تحذير — بنقولها قبل ما يصدّر
+    (function exEmptyWarn() {
+      const cv = document.getElementById('art-canvas');
+      const list = document.querySelector('.export-list');
+      if (!cv || !list) return;
+      let empty = true;
+      try {
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        for (let i = 3; i < d.length; i += 4) { if (d[i] > 0) { empty = false; break; } }
+      } catch (e) { return; }
+      if (!empty) return;
+      const w = document.createElement('div');
+      w.className = 'ex-empty';
+      w.setAttribute('role', 'status');
+      w.textContent = 'الفريم ده فاضي — أي حاجة هتصدّرها منه هتطلع فاضية';
+      list.parentElement.insertBefore(w, list);
+    })();
     (function exMoreHint() {
       const more = $('ex-more');
       if (!more) return;
