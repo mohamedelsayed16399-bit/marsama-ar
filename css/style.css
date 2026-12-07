@@ -487,9 +487,9 @@ input, select { font-family: inherit; }
   #anim-controls > * { flex: 0 0 auto; }
   #sidepanel {
     position: fixed; inset-inline: 0; bottom: 0; top: auto; width: 100%;
-    max-height: 54vh; z-index: 60; border-right: none; border-top: 1px solid var(--line);
+    max-height: 46vh; z-index: 60; border-right: none; border-top: 1px solid var(--line);
     border-radius: 14px 14px 0 0; box-shadow: 0 -10px 34px rgba(0,0,0,.55);
-    flex-direction: row; gap: 8px; padding: 8px;
+    flex-direction: column; gap: 8px; padding: 8px;
   }
   #toggle-side { min-height: 44px; }
 }
@@ -751,7 +751,7 @@ input, select { font-family: inherit; }
 
 /* جولة 81: لوحة الطبقات بعرض كامل على الموبايل عشان صف الطبقة يدخل كامل (اسم + قفل + إظهار) */
 @media (max-width: 430px) {
-  #sidepanel { flex-direction: column; max-height: 80vh; }
+  #sidepanel { flex-direction: column; max-height: 46vh; }
   #sidepanel .panel { flex: 0 0 auto; max-height: none; }
   .layer-row { min-height: 44px; gap: 5px; }
   .layer-row .lup, .layer-row .ldown { display: none; }
@@ -768,7 +768,7 @@ input, select { font-family: inherit; }
 
 /* جولة 82: تابات الألوان/الطبقات على الموبايل — مفيش قص ولا تمرير جوه اللوحة */
 #side-tabs { display: none; }
-@media (max-width: 430px) {
+@media (max-width: 760px) {
   #side-tabs {
     display: flex; gap: 6px; position: sticky; top: 0; z-index: 3;
     background: var(--bg2); padding: 2px 0 6px; margin-bottom: 2px;
@@ -781,6 +781,11 @@ input, select { font-family: inherit; }
   #side-tabs .st.on { background: rgba(124,92,255,.22); color: var(--txt); border-color: var(--accent); }
   #sidepanel[data-tab="colors"] #layers-panel { display: none; }
   #sidepanel[data-tab="layers"] #color-panel { display: none; }
+  /* جولة 100: زر «تم» يقفل الدرج — قبل كده الزر اللي فتحه كان بيتغطى والوحيد كان سحب المقبض */
+  #side-tabs .st-x {
+    flex: 0 0 auto; min-width: 74px; background: rgba(124,92,255,.22);
+    color: var(--txt); border-color: var(--accent); font-weight: 800;
+  }
 }
 
 /* جولة 99: مساحة رسم أكبر على الموبايل — سطر واحد لكل شريط بدل اللف والزحلقة */

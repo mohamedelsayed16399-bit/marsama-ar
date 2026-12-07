@@ -15,12 +15,32 @@
   M.closeModal = closeModal;
   M.openModal = openModal;
 
+  // جولة 100: المتصفح بيحوّل اسم الملف العربي لـ«download» من غير امتداد، فالملف مابيفتحش كصورة
+  // على الموبايل. بقى كل تنزيل بياخد اسم لاتيني مضمون + وقت التنزيل + الامتداد الصح.
+  function fileStamp() {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+  function safeName(name, ext) {
+    let base = String(name == null ? '' : name).replace(/[\u200e\u200f\u2066-\u2069\u202a-\u202e]/g, '');
+    base = base.replace(/[^A-Za-z0-9 _-]+/g, ' ').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 40).replace(/^-|-$/g, '');
+    if (!base) base = 'marsama';
+    ext = String(ext == null ? '' : ext).replace(/^\./, '');
+    return base + '-' + fileStamp() + (ext ? '.' + ext : '');
+  }
+  M.safeName = safeName;
   function download(blob, filename) {
+    const raw = String(filename == null ? '' : filename);
+    const m = /\.([A-Za-z0-9]{1,5})$/.exec(raw);
+    const fname = safeName(m ? raw.slice(0, -m[0].length) : raw, m ? m[1] : 'png');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = filename;
+    a.download = fname;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
     a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 4000);
+    return fname;
   }
   M.download = download;
 

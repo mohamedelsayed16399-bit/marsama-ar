@@ -177,10 +177,19 @@
       const tabs = document.createElement('div');
       tabs.id = 'side-tabs';
       tabs.innerHTML = '<button data-tab="colors" class="st on"><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> الألوان</button>' +
-        '<button data-tab="layers" class="st"><svg class="ic" aria-hidden="true"><use href="#i-cards"></use></svg> الطبقات</button>';
+        '<button data-tab="layers" class="st"><svg class="ic" aria-hidden="true"><use href="#i-cards"></use></svg> الطبقات</button>' +
+        '<button id="side-close" class="st st-x" title="إغلاق الدرج والرجوع للرسم" aria-label="إغلاق"><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg> تم</button>';
       panel.insertBefore(tabs, panel.firstChild);
       panel.dataset.tab = 'colors';
-      tabs.querySelectorAll('.st').forEach(btn => {
+      const closeDrawer = () => {
+        document.body.classList.add('hide-side');
+        syncTxt();
+        if (M.buzz) M.buzz(10);
+        if (M.updateSideHint) setTimeout(() => M.updateSideHint(), 60);
+      };
+      const xBtn = document.getElementById('side-close');
+      if (xBtn) xBtn.onclick = ev => { ev.stopPropagation(); closeDrawer(); };
+      tabs.querySelectorAll('.st[data-tab]').forEach(btn => {
         btn.onclick = () => {
           panel.dataset.tab = btn.dataset.tab;
           tabs.querySelectorAll('.st').forEach(b => b.classList.toggle('on', b === btn));
