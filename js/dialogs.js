@@ -451,6 +451,57 @@
       ctx.fillStyle = '#fee761'; ctx.fillRect(spots[0], spots[1], 2, 2);
       ctx.fillStyle = '#fff'; ctx.fillRect(spots[0], spots[1], 1, 1);
     }},
+    { name: 'شخصية بتقفز (٤ فريمات)', w: 16, h: 24, frames: 4, draw: (ctx, fi) => {
+      const f = fi % 4;
+      const lift = [0, 3, 5, 2][f];          // ارتفاع الجسم في كل فريم
+      const tuck = [0, 1, 2, 1][f];          // ضم الرجلين
+      const y0 = 8 - lift;
+      ctx.fillStyle = '#f4d58d'; ctx.fillRect(6, y0, 5, 5);                 // رأس
+      ctx.fillStyle = '#000'; ctx.fillRect(7, y0 + 2, 1, 1); ctx.fillRect(9, y0 + 2, 1, 1);
+      ctx.fillStyle = '#e43b44'; ctx.fillRect(5, y0 + 5, 7, 6);             // جسم
+      ctx.fillStyle = '#f4d58d'; ctx.fillRect(3, y0 + 5 - (f === 2 ? 3 : 0), 2, 5);  // ذراع
+      ctx.fillRect(12, y0 + 5 - (f === 2 ? 3 : 0), 2, 5);
+      ctx.fillStyle = '#29366f';
+      ctx.fillRect(5, y0 + 11, 3, 5 - tuck); ctx.fillRect(9, y0 + 11, 3, 5 - tuck);  // رجلين
+      ctx.fillRect(4 - tuck, y0 + 16 - tuck, 4, 2); ctx.fillRect(9, y0 + 16 - tuck, 4, 2); // قدمين
+      // ظل على الأرض بيصغر وقت القفزة
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(4 + f, 22, 8 - f * 2, 1);
+    }},
+    { name: 'صندوق كنز (٤ فريمات)', w: 16, h: 16, frames: 4, draw: (ctx, fi) => {
+      const f = fi % 4;
+      ctx.fillStyle = '#7a4b2a'; ctx.fillRect(2, 7, 12, 8);          // جسم الصندوق
+      ctx.fillStyle = '#5a3520'; ctx.fillRect(2, 12, 12, 1);
+      ctx.fillStyle = '#f4d58d'; ctx.fillRect(2, 10, 12, 1);         // حزام
+      ctx.fillRect(7, 7, 2, 8);                                      // قفل
+      // الغطاء: مقفول → مفتوح
+      const lidY = [4, 2, 0, 0][f];
+      const lidH = [3, 3, 3, 3][f];
+      ctx.fillStyle = '#8a5a33'; ctx.fillRect(2, lidY, 12, lidH);
+      ctx.fillStyle = '#f4d58d'; ctx.fillRect(2, lidY + 1, 12, 1);
+      if (f >= 1) { // كنز بيلمع من جوه
+        ctx.fillStyle = '#fee761'; ctx.fillRect(4, 7 - (f === 2 ? 1 : 0), 8, 1);
+      }
+      if (f >= 2) { ctx.fillStyle = '#fff'; ctx.fillRect(6, 3, 2, 2); ctx.fillRect(10, 2, 1, 1); }
+    }},
+    { name: 'ساعة رملية (٤ فريمات)', w: 16, h: 16, frames: 4, draw: (ctx, fi) => {
+      const f = fi % 4;
+      ctx.fillStyle = '#94b0c2';
+      ctx.fillRect(3, 1, 10, 1); ctx.fillRect(3, 14, 10, 1);         // قاعدة وفوق
+      ctx.fillRect(4, 2, 1, 12); ctx.fillRect(11, 2, 1, 12);         // قوائم
+      // الرمل العلوي (مثلث بيضيق لتحت) بيقل، والسفلي (مثلث بيوسع) بيزيد
+      const topRows = 4 - f, botRows = 1 + f;
+      ctx.fillStyle = '#fee761';
+      for (let r = 0; r < topRows; r++) {
+        const wRow = Math.max(1, 6 - r * 2);
+        ctx.fillRect(8 - Math.ceil(wRow / 2), 2 + r, wRow, 1);
+      }
+      for (let r = 0; r < botRows; r++) {
+        const wRow = Math.max(1, 2 + r * 2);
+        ctx.fillRect(8 - Math.ceil(wRow / 2), 13 - botRows + 1 + r, wRow, 1);
+      }
+      ctx.fillRect(7, 5, 2, 5);                                      // الخيط النازل
+      if (f === 3) { ctx.fillStyle = '#fff'; ctx.fillRect(7, 6, 1, 1); }
+    }},
   ];
 
   function templatesDialog() {
