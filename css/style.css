@@ -1560,3 +1560,22 @@ body.drawer-big #coach { display: none; }
 #modal.ex-sheet .ex-foot { position: static; bottom: auto; margin: 0 -20px 0; }
 /* جولة 146: الفيد بيتشال عند آخر الشيت — مفيش محتوى تحت خلاص فمش محتاج يخفّف حاجة */
 #modal.ex-sheet .ex-scroll.at-end { -webkit-mask-image: none; mask-image: none; }
+/* جولة 148: صف الأدوات تحت الكانفس على ٣٢٠ كان بيفيض (٦٧٥ بكسل في ٣٢٠) فـ«خيارات»
+   و«إظهار الألوان والطبقات» كانوا بره الشاشة (x سالب). بيلفّ سطرين، والفرشاة بقت ٤ شرائح
+   و«ضبط العرض» أيقونة بس — نفس الوظايف، صفر عنصر بره الشاشة من غير سحب. */
+@media (max-width: 430px) {
+  #stage-footer { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; column-gap: 8px; padding: 6px 8px; }
+  #stage-footer > * { flex: 0 0 auto; }
+  #stage-footer #brush-quick .bq[data-brush="6"] { display: none; }
+  #stage-footer #zoom-fit .tl { display: none; }
+  #stage-footer #zoom-controls { gap: 6px; order: 1; }
+  #stage-footer #opts-toggle { order: 2; }
+  #stage-footer #brush-quick { order: 3; }
+  #stage-footer #toggle-side { order: 4; min-height: 44px; padding-inline: 10px; }
+}
+/* جولة 148: تحذير الفريم الفاضي جوّه شيت التصدير */
+.ex-empty {
+  display: block; margin: 0 0 10px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(228,59,68,.14); border: 1px solid rgba(228,59,68,.5);
+  color: #ffd9dc; font-size: 13px; font-weight: 700; line-height: 1.5;
+}
