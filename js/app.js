@@ -669,7 +669,8 @@ window.M = (function () {
     let n = 0;
     for (let i = 0; i < N; i++) {
       if (!op[i]) continue;
-      const shapeCap = Math.max(1, Math.min(lvl.depth, Math.floor(compMin[comp[i]] * 0.15)));
+      // العمق محدود بـ١٥٪ من أصغر بعد للشكل الكبير وأصغر بعد للمنطقة اللونية نفسها (السقف الرفيع ياخد ١ بكسل بس)
+      const shapeCap = Math.max(1, Math.min(lvl.depth, Math.floor(Math.min(compMin[comp[i]], regMin[reg[i]]) * 0.15)));
       let dd = 1e9;
       if (dOBR && dOBR.dist[i] > 0 && dOBR.dist[i] <= shapeCap) dd = Math.min(dd, dOBR.dist[i]);
       if (dIBR && dIBR.dist[i] > 0 && dIBR.dist[i] <= dIBR.cap[i]) dd = Math.min(dd, dIBR.dist[i]);
