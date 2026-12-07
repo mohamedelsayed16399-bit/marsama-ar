@@ -83,15 +83,15 @@
         M.pushRecent(c);
         // جولة 86: الظل/الضوء بيتحفظوا في اللوحة المخصصة على طول
         if (!M.PALETTES['مخصصة']) M.PALETTES['مخصصة'] = [];
-        const label = (id === 'shade-dark' ? 'ظل ' : 'ضوء ') + c.toUpperCase();
+        const label = (id === 'shade-dark' ? 'ظل ' : 'ضوء ') + M.ltr(c.toUpperCase());
         if (M.PALETTES['مخصصة'].includes(c)) {
-          M.toast(label + ' — موجود في «مخصصة»');
+          M.toast(label + ' — موجود');
         } else {
           M.PALETTES['مخصصة'].push(c);
           M.saveCustomPalette();
           if (M.paletteName === 'مخصصة') { M.palette = M.PALETTES['مخصصة'].slice(); if (M.renderPalette) M.renderPalette(); }
           M.rebuildPaletteSelect(M.paletteName);
-          M.toast(label + ' — اتحفظ في لوحة «مخصصة»');
+          M.toast(label + ' — اتحفظ في «مخصصة»');
         }
       };
     });
@@ -115,7 +115,7 @@
     top.forEach(([c, n]) => {
       const b = document.createElement('button');
       b.className = 'swatch' + (c === M.color.toLowerCase() ? ' active' : '');
-      b.style.background = c; b.title = c + ' (' + n + ' بكسل)';
+      b.style.background = c; b.title = M.ltr(c) + ' (' + n + ' بكسل)';
       b.onclick = () => M.setColor(c);
       box.appendChild(b);
     });

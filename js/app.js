@@ -374,6 +374,8 @@ window.M = (function () {
     return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join('');
   }
   M.shadeHex = shadeHex;
+  // جولة 87: عزل الأكواد اللاتينية (زي #9B282E) جوه نص عربي عشان bidi مبيقلبهاش
+  M.ltr = function (s) { return '\u2066' + s + '\u2069'; };
 
   // نقاط المرآة (+ التكرار البلاطي: الرسم يلف حوالين الحواف)
   function mirrorPoints(x, y) {
@@ -1338,8 +1340,8 @@ window.M = (function () {
     const d = M.shadeHex(M.color, -32), l = M.shadeHex(M.color, 34);
     dark.style.background = d; dark.dataset.c = d;
     light.style.background = l; light.dataset.c = l;
-    dark.title = 'ظل: ' + d.toUpperCase();
-    light.title = 'ضوء: ' + l.toUpperCase();
+    dark.title = 'ظل: ' + M.ltr(d.toUpperCase());
+    light.title = 'ضوء: ' + M.ltr(l.toUpperCase());
   };
   // جولة 82: نخفي أقسام الألوان الفاضية بدل ما تاخد مساحة فاضية في اللوحة
   M.syncColorSections = function () {
