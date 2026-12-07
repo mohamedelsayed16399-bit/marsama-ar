@@ -166,14 +166,24 @@ button,[role="button"],input[type="button"],input[type="submit"],input[type="res
       </div>
       <div id="frames-strip"></div>
       <div id="anim-controls">
-        <button id="anim-play" title="تشغيل/إيقاف"><svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg></button>
-        <button id="anim-present" title="عرض الأنيميشن بملء الشاشة"><svg class="ic" aria-hidden="true"><use href="#i-full"></use></svg></button>
-        <label><span class="lg">السرعة</span><span class="sh">سرعة</span> <input type="range" id="anim-fps" min="1" max="24" value="6"> <span id="fps-label">6</span></label>
-        <span id="anim-dur" style="font-size:11px;color:var(--muted)">0.2 ث</span>
-        <label style="font-size:12px"><span class="lg">مدة الفريم</span><span class="sh">المدة</span> <button id="fd-dec" title="أقصر">−</button> <span id="fd-val">1×</span> <button id="fd-inc" title="أطول">＋</button> <button id="fd-all" title="طبّق مدة الفريم الحالي على كل الفريمات دفعة واحدة">للكل</button></label>
-        <label class="chk"><input type="checkbox" id="anim-onion"><span class="tg" aria-hidden="true"></span> <span class="lg">جلد البصل</span><span class="sh">بصل</span></label>
-        <label class="chk" title="إظهار الفريم التالي أيضًا (بالأزرق)"><input type="checkbox" id="anim-onion-next"><span class="tg" aria-hidden="true"></span> <span class="lg">+ التالي</span><span class="sh">+ت</span></label>
-        <label class="chk"><input type="checkbox" id="anim-pingpong"><span class="tg" aria-hidden="true"></span> <span class="lg">ذهاب وعودة</span><span class="sh">عودة</span></label>
+        <div class="ac-row ac-play">
+          <button id="anim-play" title="تشغيل/إيقاف"><svg class="ic" aria-hidden="true"><use href="#i-play"></use></svg></button>
+          <button id="anim-present" title="عرض الأنيميشن بملء الشاشة"><svg class="ic" aria-hidden="true"><use href="#i-full"></use></svg></button>
+          <label class="ac-speed"><span class="ac-lbl">السرعة</span><input type="range" id="anim-fps" min="1" max="24" value="6"><span id="fps-label">6</span></label>
+          <span id="anim-dur">0.2 ث</span>
+        </div>
+        <div class="ac-row ac-durgrp">
+          <span class="ac-lbl">مدة الفريم</span>
+          <button id="fd-dec" title="أقصر">−</button>
+          <span id="fd-val">1×</span>
+          <button id="fd-inc" title="أطول">＋</button>
+          <button id="fd-all" title="طبّق مدة الفريم الحالي على كل الفريمات دفعة واحدة">للكل</button>
+        </div>
+        <div class="ac-row ac-chips">
+          <label class="chk"><input type="checkbox" id="anim-onion"><span class="tg" aria-hidden="true"></span><span class="ac-lbl">جلد البصل</span></label>
+          <label class="chk" title="إظهار الفريم التالي أيضًا (بالأزرق)"><input type="checkbox" id="anim-onion-next"><span class="tg" aria-hidden="true"></span><span class="ac-lbl">+ التالي</span></label>
+          <label class="chk" title="ذهاب وعودة في التشغيل"><input type="checkbox" id="anim-pingpong"><span class="tg" aria-hidden="true"></span><span class="ac-lbl">ذهاب وعودة</span></label>
+        </div>
       </div>
     </div>
   </section>

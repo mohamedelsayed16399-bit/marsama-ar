@@ -714,24 +714,12 @@
     $('zoom-out').onclick = () => { M.zoom = Math.max(2, M.zoom - 2); M.applyZoom(); };
     $('zoom-fit').onclick = () => M.fitZoom();
     // قياس فعلي: لو صف الحركة أوسع من الشاشة نختصر تدريجيًا لحد ما يدخل
+    // جولة 105: صف الحركة بقى ٣ سطور مرتبة (تشغيل/سرعة، مدة الفريم، المفاتيح التلاتة)
+    // فمفيش داعي نختصر اللابل أو نخفي أي مفتاح — بس بنشيل كلاسات الاختصار القديمة
     M.fitAnimControls = function () {
       const ac = $('anim-controls');
       if (!ac) return;
       ac.classList.remove('ac-l1', 'ac-l2', 'ac-l3');
-      const fits = () => {
-        const box = ac.getBoundingClientRect();
-        return [...ac.children].every(c => {
-          if (getComputedStyle(c).display === 'none') return true;
-          const b = c.getBoundingClientRect();
-          return b.width === 0 || (b.left >= box.left - 0.5 && b.right <= box.right + 0.5);
-        });
-      };
-      if (fits()) return;
-      ac.classList.add('ac-l1');
-      if (fits()) return;
-      ac.classList.add('ac-l2');
-      if (fits()) return;
-      ac.classList.add('ac-l3');
     };
     M.fitAnimControls();
     let acT = null;

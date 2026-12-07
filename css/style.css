@@ -920,3 +920,45 @@ input, select { font-family: inherit; }
   #stage-footer { padding: 2px 8px; row-gap: 4px; }
   #frames-strip { padding: 2px 6px; }
 }
+
+/* جولة 105: صف الحركة اتقسم ٣ سطور واضحة بدل ما كان بيلف عشوائي:
+   (١) تشغيل + عرض + السرعة   (٢) مدة الفريم كمجموعة واحدة مترابطة   (٣) المفاتيح التلاتة على سطر واحد */
+#anim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#anim-controls .ac-row { display: contents; }
+#anim-controls .ac-row > * { flex: 0 0 auto; }
+#anim-controls .ac-lbl { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+#anim-controls .ac-speed { display: inline-flex; align-items: center; gap: 6px; }
+#anim-controls #anim-dur { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+@media (max-width: 760px) {
+  #anim-controls {
+    display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch;
+    gap: 4px; padding: 2px 0 0; margin: 0 0 8px;
+    overflow: visible; height: auto; max-height: none;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  #anim-controls .ac-row {
+    display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; min-width: 0;
+  }
+  #anim-controls .ac-row > * { flex: 0 0 auto; }
+  #anim-controls .ac-speed { min-height: 44px; gap: 6px; }
+  #anim-controls .ac-speed #anim-fps { width: 78px; height: 44px; }
+  #anim-controls .ac-durgrp {
+    align-self: flex-start; gap: 4px; padding: 0 6px; min-height: 44px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--bg2);
+  }
+  #anim-controls .ac-chips { gap: 6px; justify-content: flex-start; }
+  #anim-controls .ac-chips label.chk { padding: 0 8px; gap: 6px; }
+  #anim-controls .ac-lbl { font-size: 12px; }
+  #anim-controls label.chk .ac-lbl { font-size: 12px; }
+  /* المفاتيح ما تتخفيش أبدًا مهما ضاق العرض — هي أساس الشغل */
+  #anim-controls.ac-l1 label.chk, #anim-controls.ac-l2 label.chk, #anim-controls.ac-l3 label.chk { display: inline-flex; }
+}
+
+/* جولة 105ب: على 320 «إجمالي المدة» كان بيخرج ٩ بكسل من الشمال — ضيّقنا شريط السرعة عشان يدخل */
+@media (max-width: 344px) {
+  #anim-controls .ac-speed #anim-fps { width: 54px; }
+}
+
+/* جولة 105ج: مربع الحالة الفاضي كان خفيف جدًا — بقى باين إنه «مقفول» من النظرة الأولى */
+#anim-controls label.chk .tg { border-color: #8b8ba8; background: rgba(255,255,255,.08); }
