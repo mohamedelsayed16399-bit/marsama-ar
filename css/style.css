@@ -1587,3 +1587,20 @@ body.drawer-big #coach { display: none; }
 #frame-onion.onion-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 44px; height: 44px; min-width: 44px; flex: 0 0 auto; padding: 0; border-radius: 10px; background: var(--bg3); border: 1px solid var(--line); color: #9aa0b5; }
 #frame-onion.onion-btn.on { background: rgba(95,176,255,.2); border-color: #5fb0ff; color: #dceeff; }
 #frame-onion .ic { width: 20px; height: 20px; }
+/* جولة 152: شيت التصدير على ٣٢٠ من غير سكرول — كل الخيارات ظاهرة
+   المعاينة بتتشال (اللوحة نفسها قدام اللاعب)، والخيارات بقت شبكة عمودين بأيقونة واسم،
+   ووصف كل خيار بيتشال على الموبايل، وصف «إغلاق» السفلي اتشال (الفوتَر فيه الخيارات وX فوق). */
+@media (max-width: 430px) {
+  #modal.ex-sheet .ex-prev-wrap { display: none; }
+  #modal.ex-sheet .export-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #modal.ex-sheet .export-item { min-height: 44px; padding: 6px 8px; gap: 8px; align-items: center; }
+  #modal.ex-sheet .export-item .et span { display: none; }
+  #modal.ex-sheet .export-item .et b { font-size: 12px; line-height: 1.3; }
+  #modal.ex-sheet .export-item .ei { font-size: 18px; }
+  #modal.ex-sheet .export-item .ei .ic { width: 18px; height: 18px; }
+  #modal.ex-sheet .ex-close-row { display: none; }
+  #modal.ex-sheet .ex-head h2 { font-size: 15px; }
+  #modal.ex-sheet .ex-head { padding: 2px 0 4px; }
+  #modal.ex-sheet .ex-scroll { padding-bottom: 6px; }
+  #modal.ex-sheet .ex-adv { min-height: 40px; }
+}
