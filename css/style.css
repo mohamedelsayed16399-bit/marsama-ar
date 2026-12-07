@@ -1273,11 +1273,28 @@ body.frames-collapsed.fc-room #quick-colors { display: flex; }
 }
 .ex-head h2 { margin: 0; display: flex; align-items: center; gap: 8px; }
 .ex-head .modal-x { position: static; margin: 0; flex: 0 0 auto; }
+/* جولة 114: فيد ناعم تحت العنوان كمان، عشان الصفوف اللي بتزحلق تحته ما تتقطعش بحرف حاد */
+.ex-head::after {
+  content: ''; position: absolute; left: -20px; right: -20px; bottom: -16px; height: 16px;
+  background: linear-gradient(to bottom, var(--bg2), rgba(0,0,0,0));
+  pointer-events: none;
+}
+/* جولة 114: فوق العنوان كان بيبان شريط من صف بيتزحلق (حشو المودال ٢٠ بكسل) مقطوع بحرف حاد — اتغطّى */
+.ex-head::before {
+  content: ''; position: absolute; left: -20px; right: -20px; top: -22px; height: 24px;
+  background: var(--bg2);
+}
 .ex-foot {
   position: sticky; bottom: -20px; z-index: 7; display: flex; gap: 8px; flex-wrap: nowrap;
   margin: 10px -20px -20px; padding: 10px 20px;
   background: var(--bg2); border-top: 1px solid var(--line);
   box-shadow: 0 -8px 20px rgba(0,0,0,.45);
+}
+/* جولة 114: صف كان بيتقطع نصّه تحت الفوتر أثناء السكرول — فيد فوق الفوتر عشان القطع يبان «فيه تحت» مش مقطوع */
+.ex-foot::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -18px; height: 18px;
+  background: linear-gradient(to top, var(--bg2), rgba(0,0,0,0));
+  pointer-events: none;
 }
 /* جولة 114: شريط تقدّم الترميز كان تحت آخر عنصر في المودال (بره الشاشة) — بقى تحت العنوان وثابت */
 #ex-progress {

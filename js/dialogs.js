@@ -1308,7 +1308,7 @@
     const scaleRow = $('ex-scale').closest('.mrow');
     const bgRow = document.createElement('div');
     bgRow.className = 'mrow';
-    bgRow.innerHTML = '<label class="chk"><input type="checkbox" id="ex-bg"> خلفية للـ GIF (بدل الشفافية):</label> <input type="color" id="ex-bg-color" value="#ffffff" style="width:44px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--bg3);padding:2px">';
+    bgRow.innerHTML = '<label class="chk"><input type="checkbox" id="ex-bg"> خلفية الـ GIF (بدل الشفافية):</label> <input type="color" id="ex-bg-color" value="#ffffff" style="width:44px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--bg3);padding:2px">';
     scaleRow.after(bgRow);
     // جولة 77: جودة الـ GIF — أوضح / متوازنة / أصغر ملف
     const qRow = document.createElement('div');
