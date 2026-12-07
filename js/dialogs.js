@@ -1253,7 +1253,7 @@
       </div>
       <div class="mbtns"><button class="mbtn" id="ex-close">إغلاق</button></div>
       <div class="ex-foot">
-        <div class="ex-more" id="ex-more">فيه خيارات تانية تحت ↓</div>
+        <div class="ex-more" id="ex-more">احفظ أو شارك من تحت ↓</div>
         <button class="mbtn primary" id="ex-f-png"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg> صورة PNG</button>
         <button class="mbtn primary" id="ex-f-gif"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg> صورة GIF</button>
         <button class="mbtn" id="ex-f-share"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg> مشاركة</button>
