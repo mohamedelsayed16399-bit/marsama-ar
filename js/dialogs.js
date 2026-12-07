@@ -81,11 +81,11 @@
     const fam = ' Cairo, system-ui, sans-serif';
     const fits = (txt, f) => { g.font = '400 ' + (f * S) + 'px' + fam; return g.measureText(txt).width <= t.width * 0.94; };
     const NAME = 'رُسمت بـ مرسمة', LINK = 'mohamedelsayed16399-bit.github.io/marsama-ar';
-    let f1 = Math.max(7, Math.round(h * 0.40));
-    while (f1 > 7 && !fits(NAME, f1)) f1--;
-    let f2 = Math.max(6, Math.round(h * 0.28));
+    let f1 = Math.max(10, Math.round(h * 0.40));
+    while (f1 > 8 && !fits(NAME, f1)) f1--;
+    // جولة 158د: اللينك ما ينزلش عن ١٠ بكسل — تحت كده غبار مش إعلان، فبيتشال والاسم يتوسّط
+    let f2 = Math.max(10, Math.round(h * 0.30));
     let showLink = fits(LINK, f2);
-    while (!showLink && f2 > 6) { f2--; showLink = fits(LINK, f2); }
     g.fillStyle = '#ffffff';
     g.font = '700 ' + (f1 * S) + 'px' + fam;
     g.fillText(NAME, t.width / 2, h * S * (showLink ? 0.36 : 0.5));
