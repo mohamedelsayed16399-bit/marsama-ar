@@ -290,5 +290,19 @@ button,[role="button"],input[type="button"],input[type="submit"],input[type="res
     <canvas id="present-canvas"></canvas>
     <div id="present-hint">اضغط Esc أو اضغط في أي مكان للخروج</div>
   </div>
+<style id="native-dark">
+:root{color-scheme:dark}
+select{background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 10px;font:inherit;font-size:14px;max-width:100%}
+select option{background:#1b1f2e;color:#f2f4ff}
+input[type="checkbox"],input[type="radio"]{accent-color:#7aa2ff}
+</style>
+<style id="ctrl-dark">
+input[type="checkbox"]{-webkit-appearance:none;appearance:none;width:26px;height:26px;border:2px solid #4a5170;border-radius:6px;background:#12141c;position:relative;flex:0 0 auto}
+input[type="checkbox"]:checked{background:#7aa2ff;border-color:#7aa2ff}
+input[type="checkbox"]:checked::after{content:"";position:absolute;left:8px;top:2px;width:6px;height:12px;border:solid #12141c;border-width:0 3px 3px 0;transform:rotate(45deg)}
+input[type="range"]{-webkit-appearance:none;appearance:none;background:transparent;height:24px}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;background:#2a2f45;border-radius:3px}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#7aa2ff;margin-top:-7px}
+</style>
 </body>
 </html>
