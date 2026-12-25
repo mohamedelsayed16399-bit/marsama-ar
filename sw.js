@@ -1,4 +1,4 @@
-const CACHE = 'marsama-v162';
+const CACHE = 'marsama-v163';
 const PREFIX = 'marsama-';
 const ASSETS = [
   './',
@@ -46,7 +46,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => {
       if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
-      return net.catch(() => caches.match('./index.html'));
+      return net.catch(() => req.mode === 'navigate' ? caches.match('./index.html') : new Response('offline', { status: 504, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }));
     })
   );
 });
